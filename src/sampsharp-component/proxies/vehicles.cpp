@@ -31,3 +31,9 @@ extern "C" SDK_EXPORT uint8_t vehicles_getVehiclePassengerSeats(int model)
 {
     return Impl::getVehiclePassengerSeats(model);
 }
+ABI_SIGNATURE(vehicles_isValidComponentForVehicleModel)
+ABI_SIGNATURE(vehicles_getVehicleComponentSlot)
+ABI_SIGNATURE(vehicles_getVehicleModelInfo)
+ABI_SIGNATURE(vehicles_getRandomVehicleColour)
+ABI_SIGNATURE(vehicles_carColourIndexToColour)
+ABI_SIGNATURE(vehicles_getVehiclePassengerSeats)

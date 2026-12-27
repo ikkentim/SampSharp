@@ -21,3 +21,11 @@ matching description in `ExpectedValues.cs`.
 
 Not covered: calls from C# to open.mp, whether open.mp raises the events, and the registration with the event
 dispatchers. Entity arguments are fake addresses, so only the pointer is verified.
+
+## Signatures
+
+`SignatureAbiTests` compares every P/Invoke declaration with the export it calls. The proxy macros describe their exports
+automatically; a handwritten export needs an `ABI_SIGNATURE(name)` line.
+
+It finds differences in width, int versus float and by value versus pointer. It does not find swapped parameters of the
+same type, differences in signedness, or different field layouts in structs of equal size.

@@ -6,6 +6,12 @@
 
 #include "platform.hpp"
 
+#ifdef SAMPSHARP_ABI_TESTS
+#include "abi-tests/signature.hpp"
+#else
+#define ABI_SIGNATURE(name)
+#endif
+
 //
 // Proxy signatures.
 //
@@ -205,7 +211,8 @@ namespace sampsharp
             return ::sampsharp::proxy_default<type_return>(#proxy_name);                                               \
         }                                                                                                              \
         return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__)));                                              \
-    }
+    }                                                                                                                  \
+    ABI_SIGNATURE(proxy_name)
 
 #define __PROXY_IMPL_RESULT_PTR(type_subject, type_return, method, proxy_name, ...)                                    \
     extern "C" SDK_EXPORT void __CDECL proxy_name(type_subject* subject __VA_OPT__(, _EXPAND_PARAM(, , __VA_ARGS__)),  \
@@ -220,7 +227,8 @@ namespace sampsharp
             return;                                                                                                    \
         }                                                                                                              \
         *result = subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__)));                                           \
-    }
+    }                                                                                                                  \
+    ABI_SIGNATURE(proxy_name)
 
 //
 // macros for definition of exported proxy functions
@@ -230,7 +238,8 @@ namespace sampsharp
     extern "C" SDK_EXPORT type_to* __CDECL cast_##type_from_name##_to_##type_to_name(type_from* from)                  \
     {                                                                                                                  \
         return static_cast<type_to*>(from);                                                                            \
-    }
+    }                                                                                                                  \
+    ABI_SIGNATURE(cast_##type_from_name##_to_##type_to_name)
 
 /// proxy function for casting from one type to another and vice versa e.g. PROXY_CAST_NAMED(IFoo, foo, IBar, bar) ->
 /// IBar * cast_foo_to_bar(IFoo * from) { return static_cast<IBar *>(from); }
@@ -313,7 +322,9 @@ public:                                                                         
     extern "C" SDK_EXPORT void __CDECL handler_type##Impl_delete(handler_type##Impl* handler)                          \
     {                                                                                                                  \
         delete handler;                                                                                                \
-    }
+    }                                                                                                                  \
+    ABI_SIGNATURE(handler_type##Impl_create)                                                                           \
+    ABI_SIGNATURE(handler_type##Impl_delete)
 
 /// event handler function in event handler proxy class
 #define PROXY_EVENT_HANDLER_EVENT(type_return, name, ...)                                                              \
