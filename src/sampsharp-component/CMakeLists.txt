@@ -3,6 +3,8 @@ project(sampsharp LANGUAGES CXX VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 
+# The SDK bundles a glm which declares a minimum older than 3.5, which CMake 4 no longer accepts.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 add_subdirectory("../../external/sdk" "${CMAKE_BINARY_DIR}/external/sdk")
 include_directories(SYSTEM "../../external/dotnet")
 include_directories(SYSTEM "../../external/sdk/include")

@@ -9,7 +9,7 @@ extern "C" SDK_EXPORT bool __CDECL vehicles_isValidComponentForVehicleModel(int 
 {
     return Impl::isValidComponentForVehicleModel(vehicleModel, componentId);
 }
-extern "C" SDK_EXPORT bool __CDECL vehicles_getVehicleComponentSlot(int component)
+extern "C" SDK_EXPORT int __CDECL vehicles_getVehicleComponentSlot(int component)
 {
     return Impl::getVehicleComponentSlot(component);
 }

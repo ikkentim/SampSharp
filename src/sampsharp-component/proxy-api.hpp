@@ -7,6 +7,17 @@
 #include "platform.hpp"
 
 //
+// Proxy signatures.
+//
+// The types listed in a PROXY() macro are the ABI contract with the C# declaration, not a copy of the open.mp SDK
+// signature. The proxy translates between the two; the compiler handles the call into the SDK.
+//
+// Do not copy signatures from the SDK headers verbatim. For example, when C# passes a struct by value, take it by value
+// here as well, even if the SDK takes a `const T&`. Such a mismatch may appear to work on Windows x64, but fails on
+// Linux x64. Neither the compiler nor the linker can detect it.
+//
+
+//
 // Null-subject guard. Used by PROXY() macros to avoid dereferencing a null
 // pointer when gamemode code calls a method on a destroyed/disconnected
 // open.mp entity (IPlayer, IVehicle, etc.). Every proxy export goes through

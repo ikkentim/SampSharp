@@ -742,7 +742,7 @@ public class Vehicle : WorldEntity
     public virtual IEnumerable<Vehicle> GetCarriages()
     {
         var array = Resource.GetCarriages();
-        foreach (var raw in array.Values)
+        foreach (var raw in array.Values.ToArray())
         {
             var component = _entityProvider.GetComponent(raw);
             if (component != null)

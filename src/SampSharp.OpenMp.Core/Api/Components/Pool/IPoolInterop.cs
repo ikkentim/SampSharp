@@ -16,7 +16,7 @@ internal static partial class IPoolInterop
 
     [LibraryImport("SampSharp", EntryPoint = "IPool_unlock")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    [return: MarshalAs(UnmanagedType.Bool)]
+    [return: MarshalAs(UnmanagedType.I1)]
     public static partial bool IPool_unlock(nint handle, int index);
 
     [LibraryImport("SampSharp", EntryPoint = "IPool_getPoolEventDispatcher")]

@@ -24,7 +24,7 @@ public readonly partial struct ICheckpointDataBase
     /// Gets the radius of this checkpoint.
     /// </summary>
     /// <returns>The checkpoint radius.</returns>
-    public partial float EtRadius();
+    public partial float GetRadius();
 
     /// <summary>
     /// Sets the radius of this checkpoint.

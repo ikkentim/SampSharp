@@ -38,7 +38,10 @@
 // Type aliases to prevent them from breaking proxy macros
 using IntPair = Pair<int, int>;
 using BoolStringPair = Pair<bool, StringView>;
-using HoursMinutesPair = Pair<Hours, Minutes>;
+// std::chrono::hours and minutes are 64-bit in libstdc++ and 32-bit in MSVC; the managed side always uses 32-bit.
+using HoursAbi = std::chrono::duration<int32_t, std::ratio<3600>>;
+using MinutesAbi = std::chrono::duration<int32_t, std::ratio<60>>;
+using HoursMinutesPair = Pair<HoursAbi, MinutesAbi>;
 using SizePair = Pair<size_t, size_t>;
 using NewConnectionPlayerPair = Pair<NewConnectionResult, IPlayer*>;
 using CarriagesArray = StaticArray<IVehicle*, MAX_VEHICLE_CARRIAGES>;
@@ -118,6 +121,8 @@ PROXY_EVENT_HANDLER_END(ClassEventHandler, onPlayerRequestClass)
 // include/Server/Components/Console
 PROXY(IConsoleComponent, void, send, StringView, ConsoleCommandSenderData&);
 PROXY(IConsoleComponent, void, sendMessage, ConsoleCommandSenderData&, StringView);
+
+PROXY(ConsoleMessageHandler, void, handleConsoleMessage, StringView);
 
 PROXY_EVENT_DISPATCHER(IConsoleComponent, ConsoleEventHandler, getEventDispatcher);
 PROXY_EVENT_HANDLER_BEGIN(ConsoleEventHandler)
@@ -250,11 +255,14 @@ PROXY_EVENT_HANDLER_EVENT(void, onPlayerExitedMenu, IPlayer&)
 PROXY_EVENT_HANDLER_END(MenuEventHandler, onPlayerSelectedMenuRow, onPlayerExitedMenu)
 
 // include/Server/Components/NPCs
+// The vectors taken by const reference are proxied by value, as declared on the managed side: by value, a Vector3
+// is passed by hidden pointer on Windows x64 but in SSE registers on Linux x64 (System V), where a reference
+// parameter reads a wrong address (crash in NPC::setPosition).
 PROXY(INPC, IPlayer*, getPlayer);
 PROXY(INPC, Vector3, getPosition);
-PROXY(INPC, void, setPosition, const Vector3&, bool);
+PROXY(INPC, void, setPosition, Vector3, bool);
 PROXY(INPC, GTAQuat, getRotation);
-PROXY(INPC, void, setRotation, const GTAQuat&, bool);
+PROXY(INPC, void, setRotation, GTAQuat, bool);
 PROXY(INPC, int, getVirtualWorld);
 PROXY(INPC, void, setVirtualWorld, int);
 PROXY(INPC, unsigned, getInterior);
@@ -301,10 +309,10 @@ PROXY(INPC, PlayerWeaponState, getWeaponState);
 PROXY(INPC, void, setWeaponState, PlayerWeaponState);
 PROXY(INPC, void, setAmmoInClip, int);
 PROXY(INPC, int, getAmmoInClip);
-PROXY(INPC, void, shoot, int, PlayerBulletHitType, uint8_t, const Vector3&, const Vector3&, bool, EntityCheckType);
+PROXY(INPC, void, shoot, int, PlayerBulletHitType, uint8_t, Vector3, Vector3, bool, EntityCheckType);
 PROXY(INPC, bool, isShooting);
-PROXY(INPC, void, aimAt, const Vector3&, bool, int, bool, const Vector3&, EntityCheckType);
-PROXY(INPC, void, aimAtPlayer, IPlayer&, bool, int, bool, const Vector3&, const Vector3&, EntityCheckType);
+PROXY(INPC, void, aimAt, Vector3, bool, int, bool, Vector3, EntityCheckType);
+PROXY(INPC, void, aimAtPlayer, IPlayer&, bool, int, bool, Vector3, Vector3, EntityCheckType);
 PROXY(INPC, void, stopAim);
 PROXY(INPC, bool, isAiming);
 PROXY(INPC, bool, isAimingAtPlayer, IPlayer&);
@@ -363,7 +371,7 @@ PROXY(INPC, bool, isPlayingNodePaused);
 PROXY(INPC, bool, isPlayingNode);
 PROXY(INPC, uint16_t, changeNode, int, uint16_t);
 PROXY(INPC, bool, updateNodePoint, uint16_t);
-PROXY(INPC, void, setSurfingData, const PlayerSurfingData&);
+PROXY(INPC, void, setSurfingData, PlayerSurfingData);
 PROXY(INPC, PlayerSurfingData, getSurfingData);
 PROXY(INPC, void, resetSurfingData);
 PROXY(INPC, bool, isMovingToPlayer, IPlayer&);
@@ -378,12 +386,12 @@ PROXY(INPCComponent, int, createPath);
 PROXY(INPCComponent, bool, destroyPath, int);
 PROXY(INPCComponent, void, destroyAllPaths);
 PROXY(INPCComponent, size_t, getPathCount);
-PROXY(INPCComponent, bool, addPointToPath, int, const Vector3&, float);
+PROXY(INPCComponent, bool, addPointToPath, int, Vector3, float);
 PROXY(INPCComponent, bool, removePointFromPath, int, size_t);
 PROXY(INPCComponent, bool, clearPath, int);
 PROXY(INPCComponent, size_t, getPathPointCount, int);
 PROXY(INPCComponent, bool, getPathPoint, int, size_t, Vector3&, float&);
-PROXY(INPCComponent, bool, hasPathPointInRange, int, const Vector3&, float);
+PROXY(INPCComponent, bool, hasPathPointInRange, int, Vector3, float);
 PROXY(INPCComponent, bool, isValidPath, int);
 PROXY(INPCComponent, int, loadRecord, StringView);
 PROXY(INPCComponent, bool, unloadRecord, int);
@@ -745,6 +753,8 @@ PROXY_OVERLOAD(IExtensible, bool, removeExtension, _uid, UID);
 
 PROXY(IComponent, int, supportedVersion);
 PROXY(IComponent, StringView, componentName);
+PROXY(IComponent, ComponentType, componentType);
+PROXY(IComponent, SemanticVersion, componentVersion);
 PROXY_CAST(IComponent, IUIDProvider);
 
 PROXY(IComponentList, IComponent*, queryComponent, UID);
@@ -777,7 +787,7 @@ PROXY(ICore, unsigned, getTickCount);
 PROXY(ICore, void, setGravity, float);
 PROXY(ICore, float, getGravity);
 PROXY(ICore, void, setWeather, int);
-PROXY(ICore, void, setWorldTime, Hours);
+PROXY(ICore, void, setWorldTime, HoursAbi);
 PROXY(ICore, void, useStuntBonuses, bool);
 PROXY(ICore, void, setData, SettableCoreDataType, StringView);
 PROXY(ICore, void, setThreadSleep, Microseconds);
@@ -807,16 +817,16 @@ PROXY(IEntity, void, setVirtualWorld, int);
 
 // include/events
 PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, bool, addEventHandler, void**, event_order_t);
-PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, bool, hasEventHandler, void**, event_order_t);
+PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, bool, hasEventHandler, void**, event_order_t&);
 PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, bool, removeEventHandler, void**);
 PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, size_t, count);
 
 PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, bool, addEventHandler, void**, size_t,
             event_order_t);
 PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, bool, hasEventHandler, void**, size_t,
-            event_order_t);
+            event_order_t&);
 PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, bool, removeEventHandler, void**, size_t);
-PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, size_t, count, size_t);
+PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, size_t, count);
 PROXY_NAMED_OVERLOAD(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, size_t, count, _index, size_t);
 
 // include/network
@@ -898,7 +908,7 @@ PROXY(IPlayer, StringView, getSerial);
 PROXY(IPlayer, void, giveWeapon, WeaponSlotData);
 PROXY(IPlayer, void, removeWeapon, uint8_t);
 PROXY(IPlayer, void, setWeaponAmmo, WeaponSlotData);
-PROXY(IPlayer, WeaponSlots, getWeapons);
+PROXY(IPlayer, const WeaponSlots&, getWeapons);
 PROXY_PTR(IPlayer, WeaponSlotData, getWeaponSlot, int);
 PROXY(IPlayer, void, resetWeapons);
 PROXY(IPlayer, void, setArmedWeapon, uint32_t);
@@ -936,7 +946,7 @@ PROXY(IPlayer, void, setMapIcon, int, Vector3, int, Colour, MapIconStyle);
 PROXY(IPlayer, void, unsetMapIcon, int);
 PROXY(IPlayer, void, useStuntBonuses, bool);
 PROXY(IPlayer, void, toggleOtherNameTag, IPlayer&, bool);
-PROXY(IPlayer, void, setTime, Hours, Minutes);
+PROXY(IPlayer, void, setTime, HoursAbi, MinutesAbi);
 PROXY_PTR(IPlayer, HoursMinutesPair, getTime);
 PROXY(IPlayer, void, useClock, bool);
 PROXY(IPlayer, bool, hasClock);
@@ -951,7 +961,7 @@ PROXY(IPlayer, void, setArmour, float);
 PROXY(IPlayer, float, getArmour);
 PROXY(IPlayer, void, setGravity, float);
 PROXY(IPlayer, float, getGravity);
-PROXY(IPlayer, void, setWorldTime, Hours);
+PROXY(IPlayer, void, setWorldTime, HoursAbi);
 PROXY(IPlayer, void, applyAnimation, const AnimationData&, PlayerAnimationSyncType);
 PROXY(IPlayer, void, clearAnimations, PlayerAnimationSyncType);
 PROXY(IPlayer, PlayerAnimationData, getAnimationData);

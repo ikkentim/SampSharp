@@ -17,6 +17,7 @@ public static class VehicleData
     /// <param name="componentId">The component ID to check.</param>
     /// <returns><see langword="true" /> if the component is valid for the vehicle model; otherwise, <see langword="false" />.</returns>
     [DllImport("SampSharp", EntryPoint = "vehicles_isValidComponentForVehicleModel")]
+    [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool IsValidComponentForVehicleModel(int vehicleModel, int componentId);
 
     /// <summary>
@@ -35,6 +36,7 @@ public static class VehicleData
     /// <param name="outInfo">The output parameter to store the retrieved information.</param>
     /// <returns><see langword="true" /> if the information was successfully retrieved; otherwise, <see langword="false" />.</returns>
     [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleModelInfo")]
+    [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool GetVehicleModelInfo(int model, VehicleModelInfoType type, out Vector3 outInfo);
 
     /// <summary>

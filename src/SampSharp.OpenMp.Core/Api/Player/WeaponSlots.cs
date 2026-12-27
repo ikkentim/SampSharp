@@ -1,10 +1,15 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
 
 /// <summary>
 /// Represents the weapon slots of a player, containing data for each weapon slot.
 /// </summary>
+/// <remarks>
+/// This struct is read directly from unmanaged memory and therefore may not contain references to managed objects.
+/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 public readonly struct WeaponSlots
 {
@@ -13,11 +18,7 @@ public readonly struct WeaponSlots
     /// </summary>
     public const int MAX_WEAPON_SLOTS = 13;
 
-    /// <summary>
-    /// The array of weapon slot data, where each index corresponds to a specific weapon slot.
-    /// </summary>
-    [MarshalAs(UnmanagedType.ByValArray, SizeConst = MAX_WEAPON_SLOTS)]
-    public readonly WeaponSlotData[] Data;
+    private readonly Buffer _buffer;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WeaponSlots" /> struct.
@@ -33,6 +34,18 @@ public readonly struct WeaponSlots
             throw new ArgumentException("Slot count should be MAX_WEAPON_SLOTS", nameof(data));
         }
 
-        Data = data;
+        data.CopyTo((Span<WeaponSlotData>)_buffer);
+    }
+
+    /// <summary>
+    /// Gets the weapon slot data, where each index corresponds to a specific weapon slot. The span refers to the data of this instance; use <c>ToArray()</c> to keep a copy.
+    /// </summary>
+    [UnscopedRef]
+    public ReadOnlySpan<WeaponSlotData> Data => _buffer;
+
+    [InlineArray(MAX_WEAPON_SLOTS)]
+    private struct Buffer
+    {
+        private WeaponSlotData _element;
     }
 }
