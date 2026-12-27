@@ -1,7 +1,6 @@
 #pragma once
 
 #include <type_traits>
-#include <memory>
 #include <exception>
 #include <cstdio>
 
@@ -25,7 +24,7 @@
 // this helper when `subject == nullptr`.
 //
 // * void return -> return;
-// * reference return -> return nullptr. References are exported as pointers, which is the same on the ABI level.
+// * reference return -> terminate (cannot manufacture a reference).
 // * anything default-constructible -> return T{} (e.g. 0, nullptr, {}).
 //
 // NOTE: This catches only literal null handles. Stale/freed pointers that
@@ -34,10 +33,6 @@
 //
 namespace sampsharp
 {
-    // the type a proxy function returns for a method returning T
-    template <typename T>
-    using proxy_return_t = std::conditional_t<std::is_reference_v<T>, std::remove_reference_t<T>*, T>;
-
     template <typename T>
     [[noreturn]] inline T proxy_default_unsupported(const char* name)
     {
@@ -48,7 +43,7 @@ namespace sampsharp
     }
 
     template <typename T>
-    inline proxy_return_t<T> proxy_default(const char* name)
+    inline T proxy_default(const char* name)
     {
         if constexpr (std::is_void_v<T>)
         {
@@ -57,8 +52,7 @@ namespace sampsharp
         }
         else if constexpr (std::is_reference_v<T>)
         {
-            (void)name;
-            return nullptr;
+            proxy_default_unsupported<T>(name);
         }
         else if constexpr (std::is_default_constructible_v<T>)
         {
@@ -68,21 +62,6 @@ namespace sampsharp
         else
         {
             proxy_default_unsupported<T>(name);
-        }
-    }
-
-    // calls the method and turns a returned reference into a pointer
-    template <typename T, typename F>
-    inline proxy_return_t<T> proxy_call(F&& call)
-    {
-        if constexpr (std::is_reference_v<T>)
-        {
-            T result = call();
-            return std::addressof(result);
-        }
-        else
-        {
-            return call();
         }
     }
 } // namespace sampsharp
@@ -218,15 +197,14 @@ namespace sampsharp
 #define _EXPAND_INIT25(type, ...) type##_(_25), _EXPAND_INIT24(__VA_ARGS__)
 
 #define __PROXY_IMPL(type_subject, type_return, method, proxy_name, ...)                                               \
-    extern "C" SDK_EXPORT ::sampsharp::proxy_return_t<type_return> __CDECL proxy_name(                              \
+    extern "C" SDK_EXPORT type_return __CDECL proxy_name(                                                              \
         type_subject* subject __VA_OPT__(, _EXPAND_PARAM(, , ##__VA_ARGS__)))                                          \
     {                                                                                                                  \
         if (!subject)                                                                                                  \
         {                                                                                                              \
             return ::sampsharp::proxy_default<type_return>(#proxy_name);                                               \
         }                                                                                                              \
-        return ::sampsharp::proxy_call<type_return>(                                                                   \
-            [&]() -> decltype(auto) { return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__))); });            \
+        return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__)));                                              \
     }
 
 #define __PROXY_IMPL_RESULT_PTR(type_subject, type_return, method, proxy_name, ...)                                    \
