@@ -3,14 +3,32 @@
 namespace SampSharp.OpenMp.Core.Api;
 
 /// <summary>
-/// Represents an array of skill levels for a player.
+/// Represents an array of skill levels for a player, where each index corresponds to a specific skill.
 /// </summary>
+/// <remarks>
+/// This struct is read directly from unmanaged memory and therefore may not contain references to managed objects.
+/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public readonly struct SkillsArray
+public readonly unsafe struct SkillsArray
 {
+    private readonly Buffer _buffer;
+
     /// <summary>
-    /// The array of skill levels, where each index corresponds to a specific skill.
+    /// Gets a copy of the values.
     /// </summary>
-    [MarshalAs(UnmanagedType.ByValArray, SizeConst = OpenMpConstants.NUM_SKILL_LEVELS)]
-    public readonly ushort[] Values;
+    public ushort[] Values
+    {
+        get
+        {
+            fixed (ushort* ptr = _buffer.Items)
+            {
+                return new ReadOnlySpan<ushort>(ptr, OpenMpConstants.NUM_SKILL_LEVELS).ToArray();
+            }
+        }
+    }
+
+    private struct Buffer
+    {
+        public fixed ushort Items[OpenMpConstants.NUM_SKILL_LEVELS];
+    }
 }

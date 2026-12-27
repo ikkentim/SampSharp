@@ -11,6 +11,7 @@ public readonly partial struct IComponent
     /// Gets the type of the component.
     /// </summary>
     /// <returns>The component type.</returns>
+    [OpenMpApiFunction("componentType")]
     public partial ComponentType GetComponentType();
 
     /// <summary>

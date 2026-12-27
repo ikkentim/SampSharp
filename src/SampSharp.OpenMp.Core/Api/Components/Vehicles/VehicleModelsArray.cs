@@ -5,12 +5,30 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// Represents an array of vehicle models.
 /// </summary>
+/// <remarks>
+/// This struct is read directly from unmanaged memory and therefore may not contain references to managed objects.
+/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public readonly struct VehicleModelsArray
+public readonly unsafe struct VehicleModelsArray
 {
+    private readonly Buffer _buffer;
+
     /// <summary>
-    /// Gets the array of vehicle model values.
+    /// Gets a copy of the values.
     /// </summary>
-    [MarshalAs(UnmanagedType.ByValArray, SizeConst = OpenMpConstants.MAX_VEHICLE_MODELS)]
-    public readonly byte[] Values;
+    public byte[] Values
+    {
+        get
+        {
+            fixed (byte* ptr = _buffer.Items)
+            {
+                return new ReadOnlySpan<byte>(ptr, OpenMpConstants.MAX_VEHICLE_MODELS).ToArray();
+            }
+        }
+    }
+
+    private struct Buffer
+    {
+        public fixed byte Items[OpenMpConstants.MAX_VEHICLE_MODELS];
+    }
 }

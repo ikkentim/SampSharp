@@ -16,16 +16,16 @@ internal static partial class IndexedEventDispatcherInterop
 
     [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_addEventHandler")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    [return: MarshalAs(UnmanagedType.Bool)]
+    [return: MarshalAs(UnmanagedType.I1)]
     public static partial bool AddEventHandler(nint dispatcherHandle, nint handlerHandle, Size index, EventPriority priority);
 
     [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_removeEventHandler")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    [return: MarshalAs(UnmanagedType.Bool)]
+    [return: MarshalAs(UnmanagedType.I1)]
     public static partial bool RemoveEventHandler(nint dispatcherHandle, nint handlerHandle, Size index);
 
     [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_hasEventHandler")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    [return: MarshalAs(UnmanagedType.Bool)]
+    [return: MarshalAs(UnmanagedType.I1)]
     public static partial bool HasEventHandler(nint dispatcherHandle, nint handlerHandle, Size index, out EventPriority priority);
 }
