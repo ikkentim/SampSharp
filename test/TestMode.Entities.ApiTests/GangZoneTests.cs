@@ -137,7 +137,7 @@ public class GangZoneTests : TestBase
         _gangZone.IsFlashingForPlayer(Player).ShouldBeFalse();
     }
 
-    [Fact(Skip = "Broken test")]
+    [Fact]
     public void GetColorForPlayer_should_return_shown_color()
     {
         var color = new Color(0, 128, 255, 200);
@@ -145,7 +145,7 @@ public class GangZoneTests : TestBase
         _gangZone.GetColorForPlayer(Player).ShouldBe(color);
     }
 
-    [Fact(Skip = "Broken test")]
+    [Fact]
     public void GetFlashingColorForPlayer_should_return_flash_color()
     {
         _gangZone.Show(Player);
