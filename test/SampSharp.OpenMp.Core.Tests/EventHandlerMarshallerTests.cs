@@ -48,6 +48,30 @@ public class EventHandlerMarshallerTests
         reference.Handle.ShouldBe(second);
     }
 
+    [Fact]
+    public void Register_should_keep_the_reference_when_the_dispatcher_accepts_the_handler()
+    {
+        var marshaller = new FakeMarshaller();
+        var reference = marshaller.Marshal("handler");
+
+        reference.Register(_ => true).ShouldBeTrue();
+
+        reference.Handle.ShouldNotBeNull();
+        marshaller.Freed.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Register_should_release_the_reference_when_the_dispatcher_rejects_the_handler()
+    {
+        var marshaller = new FakeMarshaller();
+        var reference = marshaller.Marshal("handler");
+
+        reference.Register(_ => false).ShouldBeFalse();
+
+        reference.Handle.ShouldBeNull();
+        marshaller.Freed.Count.ShouldBe(1);
+    }
+
     private sealed class FakeMarshaller : EventHandlerMarshaller<string>
     {
         private nint _next;

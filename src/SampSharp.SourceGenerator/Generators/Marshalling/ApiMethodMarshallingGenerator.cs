@@ -18,7 +18,14 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
         return MethodDeclaration(TypeSyntaxFactory.TypeNameGlobal(ctx.Symbol), ctx.Declaration.Identifier)
             .WithModifiers(ctx.Declaration.Modifiers)
             .WithParameterList(HelperSyntaxFactory.ToParameterListSyntax(ctx.Symbol.Parameters))
-            .WithBody(GetMarshallingBlock(ctx));
+            .WithBody(AddHandleGuard(ctx, GetMarshallingBlock(ctx)));
+    }
+
+    private static BlockSyntax AddHandleGuard(ApiMethodStubGenerationContext ctx, BlockSyntax block)
+    {
+        var guard = HandleGuardFactory.ThrowIfEmpty(ctx.Symbol.ContainingType.Name, ctx.Symbol.Name);
+
+        return block.WithStatements(block.Statements.Insert(0, guard));
     }
 
     protected override BlockSyntax GetMarshallingBlock(MarshallingStubGenerationContext ctx)

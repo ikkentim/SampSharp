@@ -80,7 +80,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
             var sourceText = unit.NormalizeWhitespace()
                 .GetText(Encoding.UTF8);
 
-            ctx.AddSource($"{info.Symbol.Name}.g.cs", sourceText);
+            ctx.AddSource(info.Symbol.ToHintName(), sourceText);
         });
     }
 

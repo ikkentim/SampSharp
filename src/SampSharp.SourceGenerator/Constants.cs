@@ -50,6 +50,11 @@ public static class Constants
     public const string EventHandlerAttributeFQN = "SampSharp.OpenMp.Core.OpenMpEventHandlerAttribute";
 
     /// <summary>
+    /// SampSharp.OpenMp.Core.HandleGuard
+    /// </summary>
+    public const string HandleGuardFQN = "SampSharp.OpenMp.Core.HandleGuard";
+
+    /// <summary>
     /// SampSharp.OpenMp.Core.OpenMpApiOverloadAttribute
     /// </summary>
     public const string OverloadAttributeFQN = "SampSharp.OpenMp.Core.OpenMpApiOverloadAttribute";

@@ -45,7 +45,7 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
             var sourceText = unit.NormalizeWhitespace(elasticTrivia: true)
                 .GetText(Encoding.UTF8);
 
-            ctx.AddSource($"{info!.Symbol.Name}.g.cs", sourceText);
+            ctx.AddSource(info!.Symbol.ToHintName(), sourceText);
         });
     }
 

@@ -62,4 +62,14 @@ public static class SymbolExtensions
                 )
             );
     }
+
+    /// <summary>
+    /// Returns a hint name for the generated source of <paramref name="symbol" /> which is unique across namespaces.
+    /// </summary>
+    public static string ToHintName(this ISymbol symbol)
+    {
+        return symbol.ContainingNamespace.IsGlobalNamespace
+            ? $"{symbol.MetadataName}.g.cs"
+            : $"{symbol.ContainingNamespace.ToDisplayString()}.{symbol.MetadataName}.g.cs";
+    }
 }

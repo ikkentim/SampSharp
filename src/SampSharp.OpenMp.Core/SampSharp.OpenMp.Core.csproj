@@ -17,4 +17,8 @@
         <PackageReference Include="Microsoft.Extensions.ObjectPool" />
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="SampSharp.OpenMp.Core.Tests" />
+    </ItemGroup>
+
 </Project>
