@@ -1136,3 +1136,7 @@ PROXY_NAMED(IPool<void*>, IPool, size_t, count);
 #ifdef _MSC_VER
 #pragma warning(pop)
 #endif
+
+#ifdef SAMPSHARP_ABI_TESTS
+#include "../abi-tests/event-handlers.inl"
+#endif
