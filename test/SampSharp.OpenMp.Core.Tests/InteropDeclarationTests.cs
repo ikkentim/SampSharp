@@ -40,6 +40,38 @@ public class InteropDeclarationTests
         offenders.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Externs_sharing_an_entry_point_should_have_the_same_signature()
+    {
+        // Two different signatures for one export means one of them calls the native function with the wrong arguments.
+        var offenders = Methods
+            .Where(m => m.Attributes.HasFlag(MethodAttributes.PinvokeImpl))
+            .GroupBy(m => m.GetCustomAttribute<DllImportAttribute>()!.EntryPoint)
+            .Where(g => g.Select(Signature).Distinct().Count() > 1)
+            .Select(g => $"{g.Key}: {string.Join(" / ", g.Select(Signature).Distinct())}");
+
+        offenders.ShouldBeEmpty();
+
+        static string Signature(MethodInfo method)
+        {
+            return $"{method.ReturnType.Name}({string.Join(", ", method.GetParameters().Select(p => p.ParameterType.Name))})";
+        }
+    }
+
+    [Theory]
+    [InlineData(typeof(IPlayerObjectData), "IPlayerObjectData_beginEditing", typeof(IObject))]
+    [InlineData(typeof(IPlayerObjectData), "IPlayerObjectData_beginEditing_player", typeof(IPlayerObject))]
+    [InlineData(typeof(IExtensible), "IExtensible_removeExtension", typeof(IExtension))]
+    [InlineData(typeof(IExtensible), "IExtensible_removeExtension_uid", typeof(UID))]
+    public void Overloads_should_call_their_own_native_export(Type type, string entryPoint, Type argument)
+    {
+        var arguments = type.GetMethods(AllDeclared)
+            .Where(m => m.GetCustomAttribute<DllImportAttribute>()?.EntryPoint == entryPoint)
+            .Select(m => m.GetParameters()[1].ParameterType);
+
+        arguments.ShouldBe([argument]);
+    }
+
     [Theory]
     [InlineData(typeof(WeaponSlots), 13 * 8)]
     [InlineData(typeof(SkillsArray), 11 * 2)]

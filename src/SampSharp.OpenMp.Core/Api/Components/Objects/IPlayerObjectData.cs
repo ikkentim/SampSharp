@@ -74,6 +74,7 @@ public readonly partial struct IPlayerObjectData
     /// Begins editing the specified player object.
     /// </summary>
     /// <param name="objekt">The player object to edit.</param>
+    [OpenMpApiOverload("_player")]
     public partial void BeginEditing(IPlayerObject objekt);
 
     /// <summary>

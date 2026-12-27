@@ -159,4 +159,27 @@ public class OpenMpApiSourceGeneratorTests : VerifyBase
 
         return Verify(driver);
     }
+
+    [Fact]
+    public void Function_name_and_overload_attributes_should_be_combined_in_the_native_name()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+
+            namespace TestApi;
+
+            [OpenMpApi]
+            public readonly partial struct ICombinedApi
+            {
+                [OpenMpApiOverload("_uid")]
+                [OpenMpApiFunction("remove")]
+                public partial int RemoveById(int id);
+            }
+            """;
+
+        var result = CompilationHelper.RunGenerator(source, new OpenMpApiSourceGenerator()).GetRunResult();
+
+        var generated = result.GeneratedTrees.Single().ToString();
+        Assert.Contains("EntryPoint = \"ICombinedApi_remove_uid\"", generated);
+    }
 }
