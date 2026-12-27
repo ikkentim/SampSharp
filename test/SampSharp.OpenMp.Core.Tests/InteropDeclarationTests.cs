@@ -61,4 +61,31 @@ public class InteropDeclarationTests
 
         result.ShouldBe(data);
     }
+
+    [Fact]
+    public unsafe void Array_structs_should_read_every_element_from_native_memory()
+    {
+        // both ways a native pointer is read: mapped directly (ref return) and copied by the marshaller
+        var memory = stackalloc byte[212];
+        for (var i = 0; i < 212; i++)
+        {
+            memory[i] = (byte)i;
+        }
+
+        var models = new ReadOnlySpan<byte>(memory, 212).ToArray();
+        Unsafe.AsRef<VehicleModelsArray>(memory).Values.ShouldBe(models);
+        Marshal.PtrToStructure<VehicleModelsArray>((nint)memory).Values.ShouldBe(models);
+
+        var skills = new ReadOnlySpan<ushort>(memory, 11).ToArray();
+        Unsafe.AsRef<SkillsArray>(memory).Values.ShouldBe(skills);
+        Marshal.PtrToStructure<SkillsArray>((nint)memory).Values.ShouldBe(skills);
+
+        var carriages = new ReadOnlySpan<IVehicle>(memory, 3).ToArray();
+        Unsafe.AsRef<CarriagesArray>(memory).Values.ShouldBe(carriages);
+        Marshal.PtrToStructure<CarriagesArray>((nint)memory).Values.ShouldBe(carriages);
+
+        var slots = new ReadOnlySpan<WeaponSlotData>(memory, 13).ToArray();
+        Unsafe.AsRef<WeaponSlots>(memory).Data.ShouldBe(slots);
+        Marshal.PtrToStructure<WeaponSlots>((nint)memory).Data.ShouldBe(slots);
+    }
 }

@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
 
@@ -11,13 +12,16 @@ namespace SampSharp.OpenMp.Core.Api;
 [StructLayout(LayoutKind.Sequential)]
 public readonly struct CarriagesArray
 {
-    // one field per element of OpenMpConstants.MAX_VEHICLE_CARRIAGES
-    private readonly IVehicle _first;
-    private readonly IVehicle _second;
-    private readonly IVehicle _third;
+    private readonly Buffer _buffer;
 
     /// <summary>
     /// Gets a copy of the vehicles representing the carriages.
     /// </summary>
-    public IVehicle[] Values => [_first, _second, _third];
+    public IVehicle[] Values => ((ReadOnlySpan<IVehicle>)_buffer).ToArray();
+
+    [InlineArray(OpenMpConstants.MAX_VEHICLE_CARRIAGES)]
+    private struct Buffer
+    {
+        private IVehicle _element;
+    }
 }

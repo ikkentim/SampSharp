@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
 
@@ -9,14 +10,12 @@ namespace SampSharp.OpenMp.Core.Api;
 /// This struct is read directly from unmanaged memory and therefore may not contain references to managed objects.
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public readonly unsafe struct WeaponSlots
+public readonly struct WeaponSlots
 {
     /// <summary>
     /// The maximum number of weapon slots available.
     /// </summary>
     public const int MAX_WEAPON_SLOTS = 13;
-
-    private const int SlotSize = 8;
 
     private readonly Buffer _buffer;
 
@@ -34,29 +33,17 @@ public readonly unsafe struct WeaponSlots
             throw new ArgumentException("Slot count should be MAX_WEAPON_SLOTS", nameof(data));
         }
 
-        fixed (byte* ptr = _buffer.Bytes)
-        {
-            data.CopyTo(new Span<WeaponSlotData>(ptr, MAX_WEAPON_SLOTS));
-        }
+        data.CopyTo((Span<WeaponSlotData>)_buffer);
     }
 
     /// <summary>
     /// Gets a copy of the weapon slot data, where each index corresponds to a specific weapon slot.
     /// </summary>
-    public WeaponSlotData[] Data
-    {
-        get
-        {
-            fixed (byte* ptr = _buffer.Bytes)
-            {
-                return new ReadOnlySpan<WeaponSlotData>(ptr, MAX_WEAPON_SLOTS).ToArray();
-            }
-        }
-    }
+    public WeaponSlotData[] Data => ((ReadOnlySpan<WeaponSlotData>)_buffer).ToArray();
 
-    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    [InlineArray(MAX_WEAPON_SLOTS)]
     private struct Buffer
     {
-        public fixed byte Bytes[MAX_WEAPON_SLOTS * SlotSize];
+        private WeaponSlotData _element;
     }
 }

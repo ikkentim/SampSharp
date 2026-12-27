@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
 
@@ -9,26 +10,18 @@ namespace SampSharp.OpenMp.Core.Api;
 /// This struct is read directly from unmanaged memory and therefore may not contain references to managed objects.
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public readonly unsafe struct VehicleModelsArray
+public readonly struct VehicleModelsArray
 {
     private readonly Buffer _buffer;
 
     /// <summary>
     /// Gets a copy of the values.
     /// </summary>
-    public byte[] Values
-    {
-        get
-        {
-            fixed (byte* ptr = _buffer.Items)
-            {
-                return new ReadOnlySpan<byte>(ptr, OpenMpConstants.MAX_VEHICLE_MODELS).ToArray();
-            }
-        }
-    }
+    public byte[] Values => ((ReadOnlySpan<byte>)_buffer).ToArray();
 
+    [InlineArray(OpenMpConstants.MAX_VEHICLE_MODELS)]
     private struct Buffer
     {
-        public fixed byte Items[OpenMpConstants.MAX_VEHICLE_MODELS];
+        private byte _element;
     }
 }
