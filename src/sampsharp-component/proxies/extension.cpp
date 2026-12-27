@@ -68,3 +68,8 @@ extern "C" SDK_EXPORT IExtension* __CDECL IExtensible_getExtension_workaround(IE
 
     return subject->getExtension(extensionID);
 }
+
+ABI_SIGNATURE(ManagedExtensionImpl_create)
+ABI_SIGNATURE(ManagedExtensionImpl_delete)
+ABI_SIGNATURE(ManagedExtensionImpl_getHandle)
+ABI_SIGNATURE(IExtensible_getExtension_workaround)

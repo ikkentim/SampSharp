@@ -188,8 +188,8 @@ PROXY(IBaseGangZone, GangZonePos, getPosition);
 PROXY(IBaseGangZone, void, setPosition, GangZonePos&);
 PROXY(IBaseGangZone, bool, isPlayerInside, IPlayer&);
 PROXY(IBaseGangZone, const FlatHashSet<IPlayer*>&, getShownFor);
-PROXY(IBaseGangZone, Colour, getFlashingColourForPlayer, IPlayer&);
-PROXY(IBaseGangZone, Colour, getColourForPlayer, IPlayer&);
+PROXY_PTR(IBaseGangZone, Colour, getFlashingColourForPlayer, IPlayer&);
+PROXY_PTR(IBaseGangZone, Colour, getColourForPlayer, IPlayer&);
 PROXY(IBaseGangZone, void, setLegacyPlayer, IPlayer*);
 PROXY(IBaseGangZone, IPlayer*, getLegacyPlayer);
 PROXY_CAST(IBaseGangZone, IIDProvider);
@@ -1135,4 +1135,8 @@ PROXY_NAMED(IPool<void*>, IPool, size_t, count);
 
 #ifdef _MSC_VER
 #pragma warning(pop)
+#endif
+
+#ifdef SAMPSHARP_ABI_TESTS
+#include "../abi-tests/event-handlers.inl"
 #endif
