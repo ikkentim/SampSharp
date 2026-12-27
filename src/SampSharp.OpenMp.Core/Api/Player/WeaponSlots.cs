@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
@@ -37,9 +38,10 @@ public readonly struct WeaponSlots
     }
 
     /// <summary>
-    /// Gets a copy of the weapon slot data, where each index corresponds to a specific weapon slot.
+    /// Gets the weapon slot data, where each index corresponds to a specific weapon slot. The span refers to the data of this instance; use <c>ToArray()</c> to keep a copy.
     /// </summary>
-    public WeaponSlotData[] Data => ((ReadOnlySpan<WeaponSlotData>)_buffer).ToArray();
+    [UnscopedRef]
+    public ReadOnlySpan<WeaponSlotData> Data => _buffer;
 
     [InlineArray(MAX_WEAPON_SLOTS)]
     private struct Buffer

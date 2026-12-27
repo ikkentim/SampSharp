@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
@@ -8,6 +9,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// </summary>
 /// <remarks>
 /// This struct is read directly from unmanaged memory and therefore may not contain references to managed objects.
+/// When obtained by reference from an open.mp object, the data is only valid for as long as that object exists.
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 public readonly struct SkillsArray
@@ -15,9 +17,10 @@ public readonly struct SkillsArray
     private readonly Buffer _buffer;
 
     /// <summary>
-    /// Gets a copy of the values.
+    /// Gets the values. The span refers to the data of this instance; use <c>ToArray()</c> to keep a copy.
     /// </summary>
-    public ushort[] Values => ((ReadOnlySpan<ushort>)_buffer).ToArray();
+    [UnscopedRef]
+    public ReadOnlySpan<ushort> Values => _buffer;
 
     [InlineArray(OpenMpConstants.NUM_SKILL_LEVELS)]
     private struct Buffer

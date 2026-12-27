@@ -65,7 +65,7 @@ public record PlayerSpawnData
     /// <returns>A <see cref="PlayerSpawnData"/> instance containing the spawn configuration.</returns>
     public static PlayerSpawnData FromOmpData(ref PlayerClass playerClass)
     {
-        return new PlayerSpawnData(playerClass.Team, playerClass.Skin, playerClass.Spawn, playerClass.Angle, new PlayerWeaponSlots(playerClass.Weapons.Data));
+        return new PlayerSpawnData(playerClass.Team, playerClass.Skin, playerClass.Spawn, playerClass.Angle, new PlayerWeaponSlots(playerClass.Weapons.Data.ToArray()));
     }
 
     /// <summary>

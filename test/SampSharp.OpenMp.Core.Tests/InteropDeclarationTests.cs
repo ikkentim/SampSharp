@@ -57,7 +57,7 @@ public class InteropDeclarationTests
         data[2] = new WeaponSlotData(24, 500);
         data[12] = new WeaponSlotData(46, 1);
 
-        var result = new WeaponSlots(data).Data;
+        var result = new WeaponSlots(data).Data.ToArray();
 
         result.ShouldBe(data);
     }
@@ -73,19 +73,19 @@ public class InteropDeclarationTests
         }
 
         var models = new ReadOnlySpan<byte>(memory, 212).ToArray();
-        Unsafe.AsRef<VehicleModelsArray>(memory).Values.ShouldBe(models);
-        Marshal.PtrToStructure<VehicleModelsArray>((nint)memory).Values.ShouldBe(models);
+        Unsafe.AsRef<VehicleModelsArray>(memory).Values.ToArray().ShouldBe(models);
+        Marshal.PtrToStructure<VehicleModelsArray>((nint)memory).Values.ToArray().ShouldBe(models);
 
         var skills = new ReadOnlySpan<ushort>(memory, 11).ToArray();
-        Unsafe.AsRef<SkillsArray>(memory).Values.ShouldBe(skills);
-        Marshal.PtrToStructure<SkillsArray>((nint)memory).Values.ShouldBe(skills);
+        Unsafe.AsRef<SkillsArray>(memory).Values.ToArray().ShouldBe(skills);
+        Marshal.PtrToStructure<SkillsArray>((nint)memory).Values.ToArray().ShouldBe(skills);
 
         var carriages = new ReadOnlySpan<IVehicle>(memory, 3).ToArray();
-        Unsafe.AsRef<CarriagesArray>(memory).Values.ShouldBe(carriages);
-        Marshal.PtrToStructure<CarriagesArray>((nint)memory).Values.ShouldBe(carriages);
+        Unsafe.AsRef<CarriagesArray>(memory).Values.ToArray().ShouldBe(carriages);
+        Marshal.PtrToStructure<CarriagesArray>((nint)memory).Values.ToArray().ShouldBe(carriages);
 
         var slots = new ReadOnlySpan<WeaponSlotData>(memory, 13).ToArray();
-        Unsafe.AsRef<WeaponSlots>(memory).Data.ShouldBe(slots);
-        Marshal.PtrToStructure<WeaponSlots>((nint)memory).Data.ShouldBe(slots);
+        Unsafe.AsRef<WeaponSlots>(memory).Data.ToArray().ShouldBe(slots);
+        Marshal.PtrToStructure<WeaponSlots>((nint)memory).Data.ToArray().ShouldBe(slots);
     }
 }
