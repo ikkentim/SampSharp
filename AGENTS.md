@@ -1,131 +1,138 @@
 # SampSharp Project Guide for AI Agents
 
+## Rules
+
+These apply to every agent working in this repository.
+
+- **Never commit or push directly to `main`.** Work on a feature branch.
+- **Tags publish releases.** Pushing a `1.*` or `0.*` tag releases to GitHub and NuGet, so never create or push tags unprompted.
+
 ## Overview
 
-SampSharp is a comprehensive C# framework for building game modes and plugins for open.mp and SA-MP servers using the .NET runtime. The project focuses on **open.mp (v1.x) as the actively developed version** with full entity systems, command processing, code analysis, and source code generation. **SA-MP support (v0.x) is considered legacy** with limited support for critical bug fixes and security patches only. Migration to open.mp is recommended for new projects.
+SampSharp is a C# framework for writing game modes for open.mp and SA-MP servers on the .NET runtime.
+
+- **open.mp (v1.x)** is the actively developed version.
+- **SA-MP (v0.x)** in `src/legacy/` is legacy: critical bug fixes and security patches only.
 
 ## Project Structure
 
-### Source Code (`src/`)
+### Source (`src/`)
 
-#### Active Development (open.mp v1.x)
-- **SampSharp.OpenMp.Core/** - Core open.mp server functionality and bindings
-- **SampSharp.OpenMp.Entities/** - Entity system for players, vehicles, objects, etc.
-- **SampSharp.OpenMp.Entities.Commands/** - Rich command processor and dispatcher
-- **SampSharp.Analyzer/** - Roslyn-based code analyzer for best practices
-- **SampSharp.CodeFixes/** - Automatic code fixes for analyzer diagnostics
-- **SampSharp.SourceGenerator/** - Source code generator for game mode entry point and open.mp interop marshalling based on API shapes defined in partial types with attributes
-- **SampSharp.Sdk/** - Primary SDK package for developing with SampSharp (single NuGet package users add to their projects)
-- **SampSharp.Templates/** - Project templates and scaffolding for game mode development
+| Directory | Contents |
+|---|---|
+| `sampsharp-component/` | C++ open.mp component: hosts the .NET runtime and exports the C proxies (`proxies/`) |
+| `SampSharp.OpenMp.Core/` | Bindings for the open.mp API (`Api/`), marshalling (`Std/`, `RobinHood/`), startup |
+| `SampSharp.OpenMp.Entities/` | Entity component system, events, services, dialogs, timers |
+| `SampSharp.OpenMp.Entities.Commands/` | Player and console command processor |
+| `SampSharp.SourceGenerator/` | Generates the entry point and the interop marshalling |
+| `SampSharp.Analyzer/` | Roslyn diagnostics for API struct and event handler declarations |
+| `SampSharp.CodeFixes/` | Code fixes for some of those diagnostics |
+| `SampSharp.Sdk/` | Meta package that users reference; pulls in all of the above .NET projects |
+| `SampSharp.Templates/` | `dotnet new` template (`content/SampSharp.EcsGameMode.OpenMp`) |
+| `legacy/` | SA-MP implementation with its own solution, `SampSharp.Legacy.slnx` |
 
-#### Legacy (SA-MP v0.x)
-- **legacy/** - Legacy SA-MP implementation (limited support for critical fixes only)
+### Other
 
-### Testing (`test/`)
-- **SampSharp.OpenMp.Core.Tests/** - Unit tests for core open.mp functionality
-- **SampSharp.OpenMp.Entities.Tests/** - Unit tests for entity system
-- **SampSharp.OpenMp.Entities.Commands.Tests/** - Unit tests for command processor
-- **TestMode.Entities.ApiTests/** - Integration tests for entity API functionality
-- **TestMode.OpenMp.Core/** - Manual testing for core functionality
-- **TestMode.OpenMp.Entities/** - Manual testing for entity system
+- `test/` - unit tests and test game modes (see [Testing](#testing))
+- `external/` - `sdk` (open.mp SDK, git submodule), `dotnet` (nethost/hostfxr), `jetbrains` annotations
+- `build/` - build output only, gitignored
+- `env/` - runtime folder for the **legacy** SA-MP server; only `pawn.json` is tracked
+- `.devcontainer/` - Linux dev environment with a pre-built x64 open.mp server
+- `.github/workflows/` - CI and releases
 
-### Build & Environment
-- **build/** - Build artifacts and CMake configurations
-- **env/** - Runtime environment for the legacy SA-MP version (game mode DLLs, test configurations, server files)
-- **build.cmd** / **build.sh** - Main build scripts
-- **SampSharp.slnx** - Slice project file (modern VS project format)
+After cloning, fetch the submodule:
 
-## Build System
-
-### Building the open.mp Component (C++)
-The open.mp component (C++ code) is built via `build.cmd` or `build.sh`:
 ```
-./build.cmd component                  # Build open.mp component
-./build.cmd component publish          # Build and publish open.mp component
+git submodule update --init --recursive
 ```
 
-### Building .NET Code
-The .NET code is built using the dotnet CLI with `SampSharp.slnx` (Slice project file in root):
+## Architecture
+
+### Startup flow
+
+1. The component (`sampsharp-component.cpp`, `onInit`) starts .NET through `managed-host.cpp` and calls `SampSharp.Entrypoint.Initialize`. Server config keys: `sampsharp.directory` (default `gamemode`), `sampsharp.assembly` (default `GameMode`), `sampsharp.entry_point_type`, `sampsharp.entry_point_method`, `sampsharp.disable_crash_handler`.
+2. `SampSharp.Entrypoint` is generated by `EntryPointSourceGenerator` for the game mode's `IStartup` class. Users do not write a `Main`.
+3. `StartupContext` (Core) validates `SampSharpInitParams` (struct sizes and API version), registers the ready, cleanup and free-component callbacks and calls `IStartup.Initialize`.
+4. For Entities, `HostContextBinder` creates the `EcsHost` when initialized. The host starts on the native `IComponent::onReady`, loads the systems and fires `OnGameModeInit`. Cleanup fires `OnGameModeExit`.
+
+`SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side.
+
+### Core (interop)
+
+- open.mp C++ interfaces are `readonly partial struct`s with `[OpenMpApi]`; event handler interfaces use `[OpenMpEventHandler]`. The source generator emits the P/Invoke code.
+- The native exports live in `src/sampsharp-component/proxies/` (macros in `proxy-api.hpp`). Binding a new API usually needs both the C++ proxy and the C# declaration.
+
+### Entities
+
+- A game mode implements `IEcsStartup` (`ConfigureServices`, `Configure`) and calls `context.UseEntities()`.
+- Logic lives in `ISystem` classes; state lives in `Component`s attached to an `EntityId`, managed by `IEntityManager`.
+- `[Event]` methods are matched by method name. `Events/EventDispatcher.cs` fills components, value types, arrays, strings and `[EventParameter]` types from the event arguments, and everything else from dependency injection.
+- `[Timer(ms)]` runs a system method periodically.
+- `SAMP/Systems/` translates open.mp handlers into events; `SAMP/Components/` and `SAMP/Services/` are the public API.
+
+### Commands
+
+`[PlayerCommand]` and `[ConsoleCommand]` methods with groups, aliases and parameter parsers (`Parsers/`), enabled with `.UseCommands()`.
+
+### Analyzer
+
+Diagnostics `SASH0001`-`SASH0008` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`.
+
+## Building
+
+Requirements: .NET SDK 10, CMake 3.19+, and Visual Studio 2026 with the C++ workload (Windows) or gcc/g++ (Linux). Legacy needs .NET SDK 6.0 and, on Linux, 32-bit gcc/g++ support.
+
+Use `build.cmd` on Windows and `build.sh` on Linux:
+
 ```
-dotnet build SampSharp.slnx            # Build all .NET projects
-dotnet build SampSharp.slnx -c Release # Build in Release configuration
+./build.cmd component              # C++ open.mp component
+./build.cmd component publish
+./build.cmd libraries              # .NET libraries (Release)
+./build.cmd libraries test
+./build.cmd libraries publish      # create NuGet packages
+./build.cmd legacy-plugin [publish]
+./build.cmd legacy-libraries [publish]
+./build.cmd clean                  # deletes the contents of build/
 ```
 
-### Legacy (SA-MP)
+Options: `--no-build` (tests), `--version=<version>` (package version).
+
+With the dotnet CLI:
+
 ```
-./build.cmd legacy-plugin              # Build legacy SA-MP plugin
-./build.cmd legacy-plugin publish      # Build and publish legacy plugin
-./build.cmd legacy-libraries           # Build legacy C# libraries
-./build.cmd legacy-libraries publish   # Build and pack legacy NuGet packages
+dotnet build SampSharp.slnx
+dotnet build src/SampSharp.OpenMp.Core/SampSharp.OpenMp.Core.csproj   # single project
 ```
 
-**Key files:**
-- `SampSharp.slnx` - Slice project file for building .NET code
-- `Directory.Build.props` - Centralized build properties
-- `Directory.Packages.props` - Centralized NuGet package versions
+Shared settings are in `Directory.Build.props` (target `net10.0`, version `1.0.0-dev`); package versions are managed centrally in `Directory.Packages.props`. The component version is set separately in `src/sampsharp-component/version.hpp`.
+
+## Testing
+
+```
+dotnet test SampSharp.slnx
+```
+
+- Unit tests (xUnit v3, Shouldly; Moq where needed): `Analyzer`, `CodeFixes`, `SourceGenerator`, `OpenMp.Core`, `OpenMp.Entities`, `OpenMp.Entities.Commands`, each as `test/SampSharp.<name>.Tests`.
+- Source generator tests use Verify snapshots (`test/SampSharp.SourceGenerator.Tests/Snapshots/`).
+- `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it.
+- `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing.
+- Name new unit tests `<subject>_should_<scenario>`.
 
 ## Code Conventions
 
-### Naming
-- **Classes/Interfaces:** PascalCase
-- **Methods/Properties:** PascalCase
-- **Private fields:** _camelCase
-- **Namespaces:** SampSharp.* (folders do not necessarily map to namespaces)
+- `.editorconfig` is authoritative. C#: CRLF, 4 spaces, `var`. C++: LF, `.clang-format`.
+- PascalCase for types and members, `_camelCase` for private fields.
+- Namespaces start with `SampSharp.`; folders do not necessarily map to namespaces.
 
-### Architecture
-- **Entity Pattern:** Entity components and systems
-- **Dependency Injection:** Used throughout for testability
-- **Async/Await:** Used for server operations
-- **Generics:** Extensive use for type safety
+## CI
 
-## Common Tasks
+| Workflow | Runs on | Does |
+|---|---|---|
+| `dotnet-libraries.yml` | `main`, `release/1.*` | build, test, pack |
+| `component-linux.yml`, `component-win64.yml` | `main`, `release/1.*` | build the component |
+| `release.yml` | tags `1.*` | draft GitHub release, push to NuGet |
+| `dotnet-legacy.yml` | `main`, `release/0.*` | legacy libraries |
+| `plugin-legacy-*.yml` | `master`, `release/0.*`, tags `0.*` | legacy plugin |
+| `release-legacy.yml` | tags `0.*` | legacy release |
 
-### Building
-- Build open.mp component (C++): `./build.cmd component`
-- Build open.mp component with publishing: `./build.cmd component publish`
-- Build all .NET projects: `dotnet build SampSharp.slnx`
-- Build specific .NET project: `dotnet build SampSharp.slnx -p:ProjectName=ProjectNameHere`
-
-### Testing
-- Tests are located in `test/` directory
-- Run via standard .NET test commands: `dotnet test SampSharp.slnx`
-- Include unit tests and integration tests
-
-### Code Analysis
-- The project includes Roslyn analyzers for code quality
-- Code fixes are automatically suggested and applicable
-
-## Dependencies
-
-### For open.mp (Active Development)
-- **.NET SDK 10** - For building C# libraries
-- **CMake 3.19+** - For building the open.mp component
-- **Visual Studio 2026 with C++ workload** (Windows) or **gcc/g++ and cmake** (Linux)
-- **open.mp SDK:** For server bindings
-
-### For SA-MP (Legacy)
-- **.NET SDK 6.0** - For building C# libraries
-- **CMake 3.19+** - For building the x86 plugin
-- **Visual Studio 2026 with C++ workload** (Windows) or **gcc/g++ with 32-bit support** (Linux)
-
-## Important Notes
-
-- The project bridges C# and C++ through P/Invoke and native bindings
-- Entity system is core to the framework design
-- Command processor is a critical component being actively developed
-- Tests should cover both happy path and edge cases
-- Source generation is used for performance-critical code paths
-
-## Getting Started
-
-### For open.mp (Recommended)
-1. Ensure .NET SDK 10 and CMake 3.19+ are installed
-2. Build the .NET libraries: `dotnet build SampSharp.slnx`
-3. Build the open.mp component: `./build.cmd component`
-4. Run tests to verify setup: `dotnet test SampSharp.slnx`
-5. Check `env/` for runtime configuration examples
-
-### For SA-MP (Legacy)
-1. Ensure .NET SDK 6.0 and CMake 3.19+ are installed
-2. Run `./build.cmd legacy-plugin` to build the legacy plugin
-3. For new projects, migration to open.mp is recommended
+Most workflows are path-filtered. The legacy plugin workflows name `master` rather than `main`, so they do not run for `main`.
