@@ -22,6 +22,8 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <returns>The number of registered event handlers.</returns>
     public int Count()
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.Count");
+
         return (int)IndexedEventDispatcherInterop.Count(_handle);
     }
 
@@ -32,6 +34,8 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <returns>The number of registered event handlers.</returns>
     public int Count(int index)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.Count");
+
         return (int)IndexedEventDispatcherInterop.Count(_handle, index);
     }
 
@@ -44,9 +48,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <returns><see langword="true" /> if the event handler was added; otherwise, <see langword="false" />.</returns>
     public bool AddEventHandler(T handler, int index, EventPriority priority = EventPriority.Default)
     {
-        var handlerHandle = T.Marshaller.Marshal(handler).Create();
+        HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.AddEventHandler");
 
-        return IndexedEventDispatcherInterop.AddEventHandler(_handle, handlerHandle, index, priority);
+        var dispatcher = _handle;
+        return T.Marshaller.Marshal(handler).Register(handle => IndexedEventDispatcherInterop.AddEventHandler(dispatcher, handle, index, priority));
     }
 
     /// <summary>
@@ -57,6 +62,8 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <returns><see langword="true" /> if the event handler was removed; otherwise, <see langword="false" />.</returns>
     public bool RemoveEventHandler(T handler, int index)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.RemoveEventHandler");
+
         var reference = T.Marshaller.Marshal(handler);
         var handlerHandle = reference.Handle;
 
@@ -87,6 +94,8 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// </returns>
     public bool HasEventHandler(T handler, int index, out EventPriority priority)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.HasEventHandler");
+
         var handlerHandle = T.Marshaller.Marshal(handler).Handle;
         priority = default;
 

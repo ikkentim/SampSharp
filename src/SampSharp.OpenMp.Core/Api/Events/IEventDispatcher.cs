@@ -33,9 +33,10 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// <returns><see langword="true" /> if the handler was added; otherwise, <see langword="false" />.</returns>
     public bool AddEventHandler(T handler, EventPriority priority = EventPriority.Default)
     {
-        var handlerHandle = T.Marshaller.Marshal(handler).Create();
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.AddEventHandler");
 
-        return EventDispatcherInterop.AddEventHandler(_handle, handlerHandle, priority);
+        var dispatcher = _handle;
+        return T.Marshaller.Marshal(handler).Register(handle => EventDispatcherInterop.AddEventHandler(dispatcher, handle, priority));
     }
 
     /// <summary>
@@ -45,6 +46,8 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// <returns><see langword="true" /> if the event handler was removed; otherwise, <see langword="false" />.</returns>
     public bool RemoveEventHandler(T handler)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.RemoveEventHandler");
+
         var reference = T.Marshaller.Marshal(handler);
         var handlerHandle = reference.Handle;
 
@@ -70,6 +73,8 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// <returns><see langword="true" /> if the event handler was added; otherwise, <see langword="false" />.</returns>
     public bool HasEventHandler(T handler, out EventPriority priority)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.HasEventHandler");
+
         var handlerHandle = T.Marshaller.Marshal(handler).Handle;
         priority = default;
 
@@ -82,6 +87,8 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// <returns>The number of event handlers registered.</returns>
     public int Count()
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.Count");
+
         return (int)EventDispatcherInterop.Count(_handle);
     }
 }

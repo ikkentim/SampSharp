@@ -58,6 +58,17 @@ public class InteropDeclarationTests
         }
     }
 
+    [Fact]
+    public void Handles_should_not_be_returned_by_ref()
+    {
+        // A native "return *this" is the handle itself; a ref return would read the handle out of the object.
+        var offenders = Methods
+            .Where(m => m.ReturnType.IsByRef && typeof(IUnmanagedInterface).IsAssignableFrom(m.ReturnType.GetElementType()))
+            .Select(m => $"{m.DeclaringType!.Name}.{m.Name}");
+
+        offenders.ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData(typeof(IPlayerObjectData), "IPlayerObjectData_beginEditing", typeof(IObject))]
     [InlineData(typeof(IPlayerObjectData), "IPlayerObjectData_beginEditing_player", typeof(IPlayerObject))]

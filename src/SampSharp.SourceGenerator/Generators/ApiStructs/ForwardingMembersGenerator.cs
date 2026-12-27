@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SampSharp.SourceGenerator.Models;
+using SampSharp.SourceGenerator.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 using static SampSharp.SourceGenerator.SyntaxFactories.HelperSyntaxFactory;
 using static SampSharp.SourceGenerator.SyntaxFactories.TypeSyntaxFactory;
@@ -94,27 +95,22 @@ public static class ForwardingMembersGenerator
                                 SeparatedList(
                                     implementingMethod.Parameters.Select(symbol => WithPInvokeParameterRefToken(Argument(IdentifierName(symbol.Name)), symbol.RefKind)))));
                 
+
                 if (implementingMethod.ReturnsVoid)
                 {
                     method = method.WithBody(
-                        Block(
-                            SingletonList(
-                                ExpressionStatement(invocation))));
+                        Block(Guarded(ctx, implementingMethod, ExpressionStatement(invocation))));
                 }
                 else if (implementingMethod.ReturnsByRef || implementingMethod.ReturnsByRefReadonly)
                 {
                     method = method.WithBody(
-                        Block(
-                            SingletonList(
-                                ReturnStatement(
+                        Block(Guarded(ctx, implementingMethod, ReturnStatement(
                                     RefExpression(invocation)))));
                 }
                 else
                 {
                     method = method.WithBody(
-                        Block(
-                            SingletonList(
-                                ReturnStatement(invocation))));
+                        Block(Guarded(ctx, implementingMethod, ReturnStatement(invocation))));
                 }
                 
                 result = result.Add(method);
@@ -122,6 +118,21 @@ public static class ForwardingMembersGenerator
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Prefixes the forwarding statement with a handle guard if the target method is a native method, so the exception
+    /// names the type the member was called on. Hand written members decide for themselves whether they accept an empty
+    /// handle.
+    /// </summary>
+    private static SyntaxList<StatementSyntax> Guarded(StructStubGenerationContext ctx, IMethodSymbol target, StatementSyntax statement)
+    {
+        var isNative = target.DeclaringSyntaxReferences
+            .Any(x => x.GetSyntax() is MethodDeclarationSyntax method && method.Modifiers.Any(SyntaxKind.PartialKeyword));
+
+        return isNative
+            ? List([HandleGuardFactory.ThrowIfEmpty(ctx.Symbol.Name, target.Name), statement])
+            : SingletonList(statement);
     }
 
     private static SeparatedSyntaxList<TypeParameterConstraintSyntax> ToConstraintList(ITypeParameterSymbol x)
