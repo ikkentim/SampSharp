@@ -29,3 +29,6 @@ automatically; a handwritten export needs an `ABI_SIGNATURE(name)` line.
 
 It finds differences in width, int versus float and by value versus pointer. It does not find swapped parameters of the
 same type, differences in signedness, or different field layouts in structs of equal size.
+
+On Windows it also finds a small struct with constructors, such as `Colour`, as return type: MSVC returns it through a
+hidden pointer, while C# expects it in a register. Return a plain struct from the proxy instead.

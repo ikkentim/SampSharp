@@ -2,7 +2,8 @@
 // declaration in C#. The description is derived from the exported function itself.
 //
 // v void, p pointer or reference, bN bool, iN/uN signed/unsigned integer, fN floating point, sN struct or union passed
-// by value; N is the size in bytes. Parameters follow the return type, separated by spaces.
+// by value; N is the size in bytes. Parameters follow the return type, separated by spaces. xN is a small struct which
+// MSVC returns through a hidden pointer, as it has constructors or the like; C# expects it in a register.
 #pragma once
 
 #include <string>
@@ -36,10 +37,28 @@ namespace abi
         }
     }
 
+    template <typename T>
+    std::string describe_return()
+    {
+#ifdef _MSC_VER
+        if constexpr (std::is_class_v<T>)
+        {
+            // Only 1, 2, 4 and 8 byte values fit a register; other sizes use a hidden pointer on both sides.
+            constexpr bool fits = sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4 || sizeof(T) == 8;
+
+            if constexpr (fits && !(std::is_aggregate_v<T> && std::is_trivially_copyable_v<T>))
+            {
+                return "x" + std::to_string(sizeof(T));
+            }
+        }
+#endif
+        return describe<T>();
+    }
+
     template <typename R, typename... A>
     const char* signature(R (*)(A...))
     {
-        static const std::string value = (describe<R>() + ... + (" " + describe<A>()));
+        static const std::string value = (describe_return<R>() + ... + (" " + describe<A>()));
         return value.c_str();
     }
 } // namespace abi
