@@ -70,10 +70,10 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
 
     private static string ToExternName(ApiMethodStubGenerationContext ctx)
     {
+        var functionName = ctx.Symbol.GetAttribute(Constants.FunctionAttributeFQN)?.ConstructorArguments[0].Value as string
+                           ?? StringUtil.FirstCharToLower(ctx.Symbol.Name);
         var overload = ctx.Symbol.GetAttribute(Constants.OverloadAttributeFQN)?.ConstructorArguments[0].Value as string;
 
-        return ctx.Symbol.GetAttribute(Constants.FunctionAttributeFQN)?.ConstructorArguments[0].Value is string functionName 
-            ? $"{ctx.NativeTypeName}_{functionName}" 
-            : $"{ctx.NativeTypeName}_{StringUtil.FirstCharToLower(ctx.Symbol.Name)}{overload}";
+        return $"{ctx.NativeTypeName}_{functionName}{overload}";
     }
 }

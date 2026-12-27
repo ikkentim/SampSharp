@@ -45,6 +45,7 @@ public abstract class EventHandlerMarshaller<TEventHandler> : IEventHandlerMarsh
         {
             _handlers.Remove(handler);
             Free(reference.Handle);
+            return;
         }
 
         _handlers[handler] = reference with
