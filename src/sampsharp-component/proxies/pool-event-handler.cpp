@@ -31,3 +31,7 @@ extern "C" SDK_EXPORT void __CDECL PoolEventHandlerImpl_delete(const PoolEventHa
 {
     delete handler;
 }
+
+#ifdef SAMPSHARP_ABI_TESTS
+#include "../abi-tests/pool-event-handler.inl"
+#endif

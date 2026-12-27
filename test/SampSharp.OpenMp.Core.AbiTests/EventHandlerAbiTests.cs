@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using SampSharp.OpenMp.Core.Api;
 using Shouldly;
@@ -6,93 +7,111 @@ using Xunit;
 namespace SampSharp.OpenMp.Core.AbiTests;
 
 /// <summary>
-/// Invokes the native event handler proxies and verifies what arrives in C#. The expected values are defined in
-/// src/sampsharp-component/abi-tests/event-handlers.inl.
+/// Invokes every callback of every event handler through the native proxy and verifies what arrives in C#, and what the
+/// component receives back.
 /// </summary>
-public partial class EventHandlerAbiTests
+public class EventHandlerAbiTests
 {
-    private const nint Player = 0x11223340;
-    private const nint Actor = 0x55667780;
+    private static readonly Type[] _handlers = typeof(IPlayer).Assembly.GetTypes()
+        .Where(t => t.IsInterface && t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEventHandler<>)))
+        // IPoolEventHandler<T> is generic; any entity type will do.
+        .Select(t => t.IsGenericTypeDefinition ? t.MakeGenericType(typeof(IPlayer)) : t)
+        .OrderBy(t => t.Name)
+        .ToArray();
 
-    [Fact]
-    public void OnPlayerGiveDamageActor_should_receive_all_arguments()
+    public static TheoryData<string, string, bool> Callbacks
     {
-        var handler = new ActorHandler();
-        var reference = Marshaller<IActorEventHandler>().Marshal(handler);
-        var native = reference.Create();
-
-        try
+        get
         {
-            InvokeOnPlayerGiveDamageActor(native);
-        }
-        finally
-        {
-            reference.Free();
-        }
+            var data = new TheoryData<string, string, bool>();
 
-        handler.Received.ShouldBe((Player, Actor, 12.5f, 0xFEDCBA98u, BodyPart.Head));
+            foreach (var handler in _handlers)
+            {
+                foreach (var method in handler.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    data.Add(handler.Name, method.Name, true);
+                    data.Add(handler.Name, method.Name, false);
+                }
+            }
+
+            return data;
+        }
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void OnPlayerRequestClass_should_receive_arguments_and_return_answer(bool answer)
+    [MemberData(nameof(Callbacks))]
+    public void Callback_should_cross_the_boundary_intact(string handlerName, string methodName, bool flag)
     {
-        var handler = new ClassHandler(answer);
-        var reference = Marshaller<IClassEventHandler>().Marshal(handler);
+        var handlerType = _handlers.Single(t => t.Name == handlerName);
+        var method = handlerType.GetMethod(methodName)!;
+
+        // The answer is the opposite of the flag, which is the value of bool arguments.
+        object?[]? received = null;
+        var calls = 0;
+
+        Action<MethodInfo, object?[]> record = (called, args) =>
+        {
+            called.Name.ShouldBe(methodName);
+            received = args;
+            calls++;
+        };
+
+        var returned = (int)typeof(EventHandlerAbiTests)
+            .GetMethod(nameof(Invoke), BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(handlerType)
+            .Invoke(null, [ExportName(handlerType, method), record, !flag, flag])!;
+
+        calls.ShouldBe(1);
+
+        var parameters = method.GetParameters();
+        var actual = parameters.Select((p, i) => $"{p.Name}={ExpectedValues.Describe(received![i])}");
+        var expected = parameters.Select((p, i) => $"{p.Name}={ExpectedValues.Expected(p.ParameterType, i, flag)}");
+
+        actual.ShouldBe(expected);
+        returned.ShouldBe(method.ReturnType == typeof(bool) && !flag ? 1 : 0);
+    }
+
+    private static string ExportName(Type handlerType, MethodInfo method)
+    {
+        return $"AbiTest_{handlerType.Name.Split('`')[0][1..]}_{char.ToLowerInvariant(method.Name[0])}{method.Name[1..]}";
+    }
+
+    private static unsafe int Invoke<T>(string export, Action<MethodInfo, object?[]> record, bool answer, bool flag)
+        where T : class, IEventHandler<T>
+    {
+        var library = NativeLibrary.Load("SampSharp", typeof(EventHandlerAbiTests).Assembly, null);
+
+        NativeLibrary.TryGetExport(library, export, out var function)
+            .ShouldBeTrue($"Export {export} is missing. Add an ABI_EVENT line to abi-tests/event-handlers.inl.");
+
+        var handler = DispatchProxy.Create<T, RecordingHandler>();
+        var recorder = (RecordingHandler)(object)handler;
+        recorder.Record = record;
+        recorder.Answer = answer;
+
+        var reference = T.Marshaller.Marshal(handler);
         var native = reference.Create();
 
-        int returned;
         try
         {
-            returned = InvokeOnPlayerRequestClass(native);
+            return ((delegate* unmanaged[Cdecl]<nint, int, int>)function)(native, flag ? 1 : 0);
         }
         finally
         {
             reference.Free();
         }
-
-        handler.Received.ShouldBe((Player, 0xFEDCBA98u));
-        returned.ShouldBe(answer ? 1 : 0);
     }
 
-    private static IEventHandlerMarshaller<T> Marshaller<T>() where T : class, IEventHandler<T>
+    public class RecordingHandler : DispatchProxy
     {
-        return T.Marshaller;
-    }
+        public Action<MethodInfo, object?[]> Record { get; set; } = null!;
 
-    [LibraryImport("SampSharp", EntryPoint = "AbiTest_ActorEventHandler_onPlayerGiveDamageActor")]
-    private static partial void InvokeOnPlayerGiveDamageActor(nint handler);
+        public bool Answer { get; set; }
 
-    [LibraryImport("SampSharp", EntryPoint = "AbiTest_ClassEventHandler_onPlayerRequestClass")]
-    private static partial int InvokeOnPlayerRequestClass(nint handler);
-
-    private sealed class ActorHandler : IActorEventHandler
-    {
-        public (nint Player, nint Actor, float Amount, uint Weapon, BodyPart Part) Received { get; private set; }
-
-        public void OnPlayerGiveDamageActor(IPlayer player, IActor actor, float amount, uint weapon, BodyPart part)
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
-            Received = (player.Handle, actor.Handle, amount, weapon, part);
-        }
-
-        public void OnActorStreamOut(IActor actor, IPlayer forPlayer)
-        {
-        }
-
-        public void OnActorStreamIn(IActor actor, IPlayer forPlayer)
-        {
-        }
-    }
-
-    private sealed class ClassHandler(bool answer) : IClassEventHandler
-    {
-        public (nint Player, uint ClassId) Received { get; private set; }
-
-        public bool OnPlayerRequestClass(IPlayer player, uint classId)
-        {
-            Received = (player.Handle, classId);
-            return answer;
+            Record(targetMethod!, args!);
+            return targetMethod!.ReturnType == typeof(bool) ? Answer : null;
         }
     }
 }

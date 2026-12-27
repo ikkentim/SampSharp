@@ -13,5 +13,11 @@ dotnet test test/SampSharp.OpenMp.Core.AbiTests
 
 On Linux, omit `-T ClangCL` and `--config`, add `-DCMAKE_BUILD_TYPE=RelWithDebInfo`.
 
-This is a proof of concept covering two callbacks. It does not test whether open.mp raises these events, nor the
-registration with the event dispatchers.
+## Coverage
+
+Every callback of every `[OpenMpEventHandler]` interface is invoked. A new callback needs one `ABI_EVENT` line in
+`src/sampsharp-component/abi-tests/event-handlers.inl`; a new parameter type needs a value in `arguments.hpp` and the
+matching description in `ExpectedValues.cs`.
+
+Not covered: calls from C# to open.mp, whether open.mp raises the events, and the registration with the event
+dispatchers. Entity arguments are fake addresses, so only the pointer is verified.
