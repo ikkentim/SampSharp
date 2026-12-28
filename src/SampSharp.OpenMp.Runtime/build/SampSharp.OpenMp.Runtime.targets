@@ -1,0 +1,69 @@
+<Project>
+
+    <!--
+        Makes `dotnet run` / F5 start an open.mp server with the gamemode.
+
+        By default the bundled server is copied to bin\openmp. Anything in the optional openmp\ folder of the project
+        (config.json, components, scriptfiles, ...) is copied over it. Components from elsewhere can be added with
+        OpenMpComponent items.
+        Set OpenMpServerDir to use your own server instead: it runs where it is and nothing is copied.
+    -->
+    <PropertyGroup>
+        <_OpenMpPlatform Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</_OpenMpPlatform>
+        <_OpenMpPlatform Condition="$([MSBuild]::IsOSPlatform('Linux'))">linux-x64</_OpenMpPlatform>
+        <_OpenMpExecutable>omp-server</_OpenMpExecutable>
+        <_OpenMpExecutable Condition="$([MSBuild]::IsOSPlatform('Windows'))">omp-server.exe</_OpenMpExecutable>
+        <OpenMpPackageDir Condition="'$(OpenMpPackageDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'server', '$(_OpenMpPlatform)'))</OpenMpPackageDir>
+        <_OpenMpEnabled Condition="'$(OutputType)' == 'Exe' And '$(_OpenMpPlatform)' != '' And ('$(OpenMpServerDir)' != '' Or Exists('$(OpenMpPackageDir)'))">true</_OpenMpEnabled>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true'">
+        <OpenMpRunDir Condition="'$(OpenMpServerDir)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OpenMpServerDir)'))</OpenMpRunDir>
+        <OpenMpRunDir Condition="'$(OpenMpRunDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseOutputPath)', 'openmp'))</OpenMpRunDir>
+        <OpenMpOverlayDir Condition="'$(OpenMpOverlayDir)' == ''">$(MSBuildProjectDirectory)\openmp\</OpenMpOverlayDir>
+
+        <RunCommand>$(OpenMpRunDir)$(_OpenMpExecutable)</RunCommand>
+        <RunWorkingDirectory>$(OpenMpRunDir)</RunWorkingDirectory>
+        <RunArguments>-c "sampsharp.directory=$(TargetDir)." -c "sampsharp.assembly=$(AssemblyName)"</RunArguments>
+    </PropertyGroup>
+
+    <Target Name="PrepareOpenMpServer" AfterTargets="Build" Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpServerDir)' == ''">
+        <ItemGroup>
+            <_OpenMpFile Include="$(OpenMpPackageDir)**\*" Exclude="$(OpenMpPackageDir)config.json" />
+            <_OpenMpOverlayFile Include="$(OpenMpOverlayDir)**\*" />
+
+            <!-- Components that are not provided (anymore) -->
+            <_OpenMpStaleComponent Include="$(OpenMpRunDir)components\*" />
+            <_OpenMpStaleComponent Remove="@(_OpenMpFile->'$(OpenMpRunDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+            <_OpenMpStaleComponent Remove="@(_OpenMpOverlayFile->'$(OpenMpRunDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+            <_OpenMpStaleComponent Remove="@(OpenMpComponent->'$(OpenMpRunDir)components\%(Filename)%(Extension)')" />
+        </ItemGroup>
+
+        <Delete Files="@(_OpenMpStaleComponent)" />
+
+        <Copy SourceFiles="@(_OpenMpFile)"
+              DestinationFiles="@(_OpenMpFile->'$(OpenMpRunDir)%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true" />
+        <Copy SourceFiles="@(OpenMpComponent)" DestinationFolder="$(OpenMpRunDir)components" SkipUnchangedFiles="true" />
+
+        <!-- A NuGet package does not keep file permissions -->
+        <Exec Condition="$([MSBuild]::IsOSPlatform('Linux'))" Command="chmod +x &quot;$(OpenMpRunDir)$(_OpenMpExecutable)&quot;" />
+
+        <!-- A development server: not on the public server list, and the Development environment for the gamemode -->
+        <WriteLinesToFile Condition="!Exists('$(OpenMpOverlayDir)config.json')"
+                          File="$(OpenMpRunDir)config.json"
+                          Lines="{ &quot;announce&quot;: false, &quot;sampsharp&quot;: { &quot;environment&quot;: &quot;Development&quot; } }"
+                          Overwrite="true"
+                          WriteOnlyWhenDifferent="true" />
+
+        <Copy SourceFiles="@(_OpenMpOverlayFile)"
+              DestinationFiles="@(_OpenMpOverlayFile->'$(OpenMpRunDir)%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true" />
+    </Target>
+
+    <Target Name="CheckOpenMpServer" AfterTargets="Build" Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpServerDir)' != ''">
+        <Error Condition="!Exists('$(RunCommand)')" Text="OpenMpServerDir does not contain $(_OpenMpExecutable): $(OpenMpRunDir)" />
+        <Warning Condition="!Exists('$(OpenMpRunDir)components\SampSharp.dll') And !Exists('$(OpenMpRunDir)components\SampSharp.so')" Text="The server in $(OpenMpRunDir) has no SampSharp component" />
+    </Target>
+
+</Project>

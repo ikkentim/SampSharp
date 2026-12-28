@@ -110,6 +110,7 @@ public sealed class StartupContext : IStartupContext
     public static void MainInfoProvider()
     {
         LaunchInstructions.Write();
+        Environment.ExitCode = 1;
     }
 
     private static void VersionCheck(SampSharpInitParams init)

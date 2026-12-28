@@ -10,6 +10,7 @@ on:
       - src/SampSharp.*/**
       - src/sampsharp-component/**
       - external/**
+      - openmp-server.env
       - test/**
       - Directory.Build.props
       - Directory.Packages.props
@@ -19,9 +20,6 @@ on:
   pull_request:
     paths: *paths
 
-env:
-  OPENMP_RELEASE: https://github.com/SampSharp/openmultiplayer-x64-builds/releases/download/v1.6.7.3218
-
 jobs:
   test:
     strategy:
@@ -29,10 +27,12 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            server: open.mp-linux-x86_64-dynssl-v1.6.7.3218.tar.xz
+            server: linux-x86_64-dynssl
+            archive: tar.xz
             cmake-args: -DCMAKE_BUILD_TYPE=RelWithDebInfo
           - os: windows-latest
-            server: open.mp-win-x64-v1.6.7.3218.zip
+            server: win-x64
+            archive: zip
             cmake-args: -T ClangCL
     runs-on: ${{ matrix.os }}
     permissions:
@@ -76,13 +76,15 @@ jobs:
 
       - name: Download open.mp server
         run: |
+          . ./openmp-server.env
+          server="open.mp-${{ matrix.server }}-$OPENMP_VERSION.${{ matrix.archive }}"
           mkdir openmp
-          curl -fsSL -o "${{ matrix.server }}" "$OPENMP_RELEASE/${{ matrix.server }}"
+          curl -fsSL -o "$server" "https://github.com/SampSharp/openmultiplayer-x64-builds/releases/download/$OPENMP_VERSION/$server"
           if [ "$RUNNER_OS" = "Windows" ]; then
             # Git Bash on the runner has no unzip; the tar which is part of Windows reads zip files
-            "$SYSTEMROOT/System32/tar.exe" -xf "${{ matrix.server }}" -C openmp
+            "$SYSTEMROOT/System32/tar.exe" -xf "$server" -C openmp
           else
-            tar -xJf "${{ matrix.server }}" --strip-components=1 -C openmp
+            tar -xJf "$server" --strip-components=1 -C openmp
           fi
 
       - name: Run integration tests

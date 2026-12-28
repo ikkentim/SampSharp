@@ -59,7 +59,7 @@ git submodule update --init --recursive
 
 `SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side; raise both when the proxy exports change.
 
-The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update the server version in `.devcontainer/on-create.sh`, `.github/workflows/integration-tests.yml` and `docker/Dockerfile`.
+The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update `openmp-server.env`, which the devcontainer, the integration tests and the Docker image read.
 
 ### Core (interop)
 
@@ -120,7 +120,7 @@ dotnet test SampSharp.slnx
 - Source generator tests use Verify snapshots (`test/SampSharp.SourceGenerator.Tests/Snapshots/`).
 - `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it. Run them with `test/run-integration-tests.sh <server-dir>` after `build.sh component publish`.
 - `test/SampSharp.OpenMp.Core.AbiTests` verifies the boundary between C# and the component without a server; it needs a special component build, see its README.
-- `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing.
+- `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing. Run them with `dotnet run --project test/<name>`, or F5 in VS Code. This needs an open.mp server extracted to `build/openmp-server` (or set `OpenMpTestServer` to one) and `build.cmd component publish` / `build.sh component publish`. `test/Directory.Build.targets` uses the same targets as the `SampSharp.OpenMp.Runtime` package.
 - Name new unit tests `<subject>_should_<scenario>`.
 
 ## Code Conventions

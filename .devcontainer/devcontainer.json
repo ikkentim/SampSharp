@@ -2,6 +2,7 @@
   "name": "SampSharp",
   "image": "mcr.microsoft.com/devcontainers/dotnet:10.0",
   "forwardPorts": [],
+  "containerEnv": { "OpenMpTestServer": "/openmp" },
   "onCreateCommand": "bash .devcontainer/on-create.sh",
   "customizations": {
     "vscode": {

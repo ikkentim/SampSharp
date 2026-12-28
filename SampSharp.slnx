@@ -11,6 +11,7 @@
     <Project Path="src/SampSharp.OpenMp.Core/SampSharp.OpenMp.Core.csproj" />
     <Project Path="src/SampSharp.OpenMp.Entities.Commands/SampSharp.OpenMp.Entities.Commands.csproj" />
     <Project Path="src/SampSharp.OpenMp.Entities/SampSharp.OpenMp.Entities.csproj" />
+    <Project Path="src/SampSharp.OpenMp.Runtime/SampSharp.OpenMp.Runtime.csproj" />
     <Project Path="src/SampSharp.Sdk/SampSharp.Sdk.csproj" />
     <Project Path="src/SampSharp.Templates/SampSharp.Templates.csproj" />
   </Folder>

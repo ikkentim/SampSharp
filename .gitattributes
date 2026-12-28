@@ -1,2 +1,5 @@
 # Run by bash, also on Windows
 *.sh text eol=lf
+
+# Read by bash scripts
+openmp-server.env text eol=lf

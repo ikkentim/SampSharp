@@ -12,6 +12,7 @@ on:
     paths:
       - .github/workflows/docker.yml
       - docker/**
+      - openmp-server.env
       - src/sampsharp-component/**
       - external/**
       - build.sh
@@ -40,7 +41,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           git checkout --detach "refs/tags/$VERSION"
-          git restore --source="$GITHUB_SHA" --staged --worktree -- docker
+          git restore --source="$GITHUB_SHA" --staged --worktree -- docker openmp-server.env
 
       - name: Download the component of this release run
         if: github.event_name == 'push'
@@ -76,7 +77,9 @@ jobs:
 
       - name: Build image
         run: |
+          set -a; . ./openmp-server.env; set +a
           docker build -f docker/Dockerfile -t sampsharp:ci \
+            --build-arg OPENMP_VERSION --build-arg OPENMP_SHA256 \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
             "$RUNNER_TEMP/component"
@@ -106,7 +109,8 @@ jobs:
           VERSION: ${{ inputs.version || github.ref_name }}
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          openmp=$(sed -n 's/^ARG OPENMP_VERSION=v//p' docker/Dockerfile)
+          . ./openmp-server.env
+          openmp="${OPENMP_VERSION#v}"
           tags=("$VERSION" "$VERSION-openmp$openmp")
 
           # Moving tags only for stable releases, and never backwards when an older release is rebuilt.
