@@ -81,24 +81,15 @@ jobs:
         run: ./build.sh component publish
 
       - name: Build component (Windows)
-        if: matrix.platform == 'win-x64'
+        if: runner.os == 'Windows'
         shell: cmd
-        run: .\build.cmd component publish
-
-      # build.cmd only builds x64
-      - name: Build component (Windows x86)
-        if: matrix.platform == 'win-x86'
-        run: |
-          cmake -S src/sampsharp-component -B build/cmake/component ${{ matrix.cmake-args }}
-          cmake --build build/cmake/component --config RelWithDebInfo --parallel 4
-          mkdir -p build/artifacts/sampsharp-component
-          cp build/cmake/component/artifacts/SampSharp.dll build/artifacts/sampsharp-component/
+        run: .\build.cmd component publish ${{ matrix.platform == 'win-x86' && '--x86' || '' }}
 
       - name: Download open.mp server
         run: bash .github/scripts/download-openmp-server.sh openmp ${{ matrix.platform }}
 
       - name: Run integration tests
-        run: bash test/run-integration-tests.sh openmp/${{ matrix.platform }}
+        run: bash test/run-integration-tests.sh openmp/${{ matrix.platform }} build/artifacts/sampsharp-component${{ matrix.platform == 'win-x86' && '-x86' || '' }}
 
       - name: Run a new project from the template
         # The runtime package has no x86 server

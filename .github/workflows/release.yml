@@ -6,57 +6,18 @@ on:
       - '1.*'
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
-      - name: Setup CMake
-        uses: lukka/get-cmake@latest
-
-      - name: Build open.mp component
-        run: .\build.cmd component publish
-
-      - name: Upload Windows component
-        uses: actions/upload-artifact@v7
-        with:
-          name: component-windows
-          path: build/artifacts/sampsharp-component/
-          if-no-files-found: error
-
-  build-linux:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y gcc g++ cmake
-
-      - name: Build open.mp component
-        run: ./build.sh component publish
-
-      - name: Upload Linux component
-        uses: actions/upload-artifact@v7
-        with:
-          name: component-linux
-          path: build/artifacts/sampsharp-component/
-          if-no-files-found: error
+  component:
+    uses: ./.github/workflows/component.yml
 
   docker:
-    needs: build-linux
+    needs: component
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/docker.yml
 
   release:
-    needs: [build-windows, build-linux]
+    needs: component
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -72,13 +33,13 @@ jobs:
       - name: Download Windows component
         uses: actions/download-artifact@v8
         with:
-          name: component-windows
+          name: component-win-x64
           path: ./component-windows
 
       - name: Download Linux component
         uses: actions/download-artifact@v8
         with:
-          name: component-linux
+          name: component-linux-x64
           path: ./component-linux
 
       - name: Download open.mp server

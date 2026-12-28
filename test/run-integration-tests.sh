@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Runs test/TestMode.Entities.ApiTests inside an open.mp server.
 #
-#   test/run-integration-tests.sh <server-dir>
+#   test/run-integration-tests.sh <server-dir> [<component-dir>]
 #
 # <server-dir> contains omp-server(.exe) and the components directory of an open.mp server of the same architecture as the component. It is copied and not
 # modified. The SampSharp component must have been built with `build.sh component publish` (build.cmd on Windows).
+# <component-dir> defaults to build/artifacts/sampsharp-component; use sampsharp-component-x86 for a 32-bit server.
 # The results are written to build/test-results/ci/integration.trx.
 set -euo pipefail
 
-server_source="${1:?usage: $0 <server-dir>}"
+server_source="${1:?usage: $0 <server-dir> [<component-dir>]}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$root/build/integration-tests"
 results="$root/build/test-results/ci/integration.trx"
+component_dir="$(cd "${2:-$root/build/artifacts/sampsharp-component}" && pwd)"
 
 case "$(uname -s)" in
     MINGW* | MSYS*)
@@ -30,7 +32,7 @@ rm -rf "$work" "$results"
 mkdir -p "$(dirname "$results")"
 mkdir -p "$work/server"
 cp -r "$server_source/." "$work/server/"
-cp "$root/build/artifacts/sampsharp-component/$component" "$work/server/components/"
+cp "$component_dir/$component" "$work/server/components/"
 
 dotnet publish "$root/test/TestMode.Entities.ApiTests" -o "$work/tests"
 
