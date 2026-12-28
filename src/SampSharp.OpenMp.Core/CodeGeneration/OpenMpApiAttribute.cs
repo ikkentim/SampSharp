@@ -33,10 +33,8 @@ public class OpenMpApiAttribute(params Type[] baseTypeList) : Attribute
     /// </summary>
     public string? NativeTypeName { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether the native object lives as long as the server does, such as the core and
-    /// the components. Members of such a struct do not have to be <c>unsafe</c>, unless their signature contains a
-    /// handle or a pointer. The generated code throws once open.mp has freed the object, while the server shuts down.
-    /// </summary>
-    public bool ServerLifetime { get; set; }
+    /// <summary>
+    /// Gets or sets how long the native object lives. Defaults to <see cref="OpenMpApiLifetime.Untracked" />.
+    /// </summary>
+    public OpenMpApiLifetime Lifetime { get; set; }
 }

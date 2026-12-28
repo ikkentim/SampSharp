@@ -143,7 +143,7 @@ public class Sash0010ApiStructMethodMustBeUnsafeAnalyzerTests
                 public readonly MyHandle Handle;
             }
 
-            [OpenMpApi(ServerLifetime = true)]
+            [OpenMpApi(Lifetime = OpenMpApiLifetime.Server)]
             public readonly partial struct MyApi
             {
                 {{member}}

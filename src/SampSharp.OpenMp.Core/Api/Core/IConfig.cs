@@ -7,7 +7,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IConfig" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IExtensible), ServerLifetime = true)]
+[OpenMpApi(typeof(IExtensible), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IConfig
 {
     /// <summary>

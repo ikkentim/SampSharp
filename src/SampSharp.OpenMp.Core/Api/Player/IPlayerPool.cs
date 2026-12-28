@@ -10,7 +10,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IPlayerPool" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IExtensible), typeof(IReadOnlyPool<IPlayer>), ServerLifetime = true)]
+[OpenMpApi(typeof(IExtensible), typeof(IReadOnlyPool<IPlayer>), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IPlayerPool
 {
     /// <summary>

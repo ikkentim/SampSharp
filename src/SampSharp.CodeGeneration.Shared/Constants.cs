@@ -52,6 +52,8 @@ public static class Constants
     /// <summary>
     /// SampSharp.OpenMp.Core.OpenMpApiPartialAttribute
     /// </summary>
+    /// <summary>The value of <c>OpenMpApiLifetime.Server</c>.</summary>
+    public const int ApiLifetimeServer = 1;
     public const string ApiPartialAttributeFQN = "SampSharp.OpenMp.Core.OpenMpApiPartialAttribute";
 
     /// <summary>

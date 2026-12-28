@@ -60,7 +60,7 @@ public static class SymbolExtensions
     {
         return type.GetAttributes().Any(x =>
             x.AttributeClass?.ToDisplayString() == Constants.ApiAttributeFQN &&
-            x.NamedArguments.Any(a => a.Key == "ServerLifetime" && a.Value.Value is true));
+            x.NamedArguments.Any(a => a.Key == "Lifetime" && a.Value.Value is Constants.ApiLifetimeServer));
     }
 
     /// <summary>

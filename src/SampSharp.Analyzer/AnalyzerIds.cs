@@ -93,5 +93,5 @@ public static class AnalyzerIds
         DiagnosticCategories.Correctness,
         DiagnosticSeverity.Error,
         true,
-        "Partial methods of an open.mp api struct call native code through a handle of which the lifetime is not tracked, so they must be marked as unsafe. A struct with 'ServerLifetime' only needs this for methods with a handle or a pointer in their signature.");
+        "Partial methods of an open.mp api struct call native code through a handle of which the lifetime is not tracked, so they must be marked as unsafe. A struct with 'Lifetime = OpenMpApiLifetime.Server' only needs this for methods with a handle or a pointer in their signature.");
 }

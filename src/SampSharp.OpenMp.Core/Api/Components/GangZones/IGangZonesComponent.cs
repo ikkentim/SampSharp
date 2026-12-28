@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IGangZonesComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IPoolComponent<IGangZone>), ServerLifetime = true)]
+[OpenMpApi(typeof(IPoolComponent<IGangZone>), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IGangZonesComponent
 {
     /// <inheritdoc />

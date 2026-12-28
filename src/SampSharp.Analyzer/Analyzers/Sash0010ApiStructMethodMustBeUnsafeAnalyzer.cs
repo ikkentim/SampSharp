@@ -12,7 +12,7 @@ namespace SampSharp.Analyzer.Analyzers;
 /// <summary>
 /// An open.mp api struct is a pointer to a native object of which the lifetime is not tracked. The source generator
 /// implements its partial methods by calling native code through that pointer, so callers must take care. This does not
-/// apply to a struct with <c>ServerLifetime</c>, unless the signature of the method contains a handle or a pointer.
+/// apply to a struct with <c>OpenMpApiLifetime.Server</c>, unless the signature of the method contains a handle or a pointer.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class Sash0010ApiStructMethodMustBeUnsafeAnalyzer : DiagnosticAnalyzer
