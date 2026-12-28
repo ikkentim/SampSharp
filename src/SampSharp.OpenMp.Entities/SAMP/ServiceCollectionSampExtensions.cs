@@ -6,8 +6,7 @@ internal static class ServiceCollectionSampExtensions
 {
     public static IServiceCollection AddSamp(this IServiceCollection services)
     {
-        return services.AddSingleton<OmpEntityProvider>()
-            .AddSingleton<IOmpEntityProvider>(x => x.GetRequiredService<OmpEntityProvider>())
+        return services.AddSingleton<IOmpEntityProvider, OmpEntityProvider>()
             .AddSingleton<IServerService, ServerService>()
             .AddSingleton<IWorldService, WorldService>()
             .AddSingleton<IVehicleInfoService, VehicleInfoService>()

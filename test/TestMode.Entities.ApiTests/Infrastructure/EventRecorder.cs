@@ -150,7 +150,7 @@ public class EventRecorder : ISystem
     public void OnPlayerObjectMoved(Player player, PlayerObject obj) => Record(nameof(OnPlayerObjectMoved), player, obj);
 
     [Event]
-    public void OnNPCCreate(Npc npc) => Record(nameof(OnNPCCreate), npc);
+    public void OnNPCCreate(Npc npc, IEntityManager entities) => Record(nameof(OnNPCCreate), npc, entities.GetParent(npc.Entity));
 
     [Event]
     public void OnNPCDestroy(Npc npc) => Record(nameof(OnNPCDestroy), npc);

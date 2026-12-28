@@ -30,29 +30,6 @@ internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntit
     private ITextLabelsComponent TextLabels => _textLabels;
     private IVehiclesComponent Vehicles => _vehicles;
 
-    // The parent of the NPC which is being created by CreateNpc.
-    private EntityId _newNpcParent;
-
-    /// <summary>
-    /// Creates an NPC. OnNPCCreate is raised while the NPC is being created, so its component is added from within the
-    /// native call.
-    /// </summary>
-    public Npc? CreateNpc(string name, EntityId parent)
-    {
-        _newNpcParent = parent;
-
-        try
-        {
-            var native = Npcs.Create(name);
-
-            return native.HasValue ? GetComponent(native) : null;
-        }
-        finally
-        {
-            _newNpcParent = default;
-        }
-    }
-
     public EntityId GetEntity(IActor actor)
     {
         return GetComponent(actor)?.Entity ?? default;
@@ -176,10 +153,9 @@ internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntit
             return (Npc)ext.Component;
         }
 
-        var parent = _newNpcParent;
-        _newNpcParent = default;
-
-        var component = entityManager.AddComponent<Npc>(EntityId.NewEntityId(), parent, Npcs, npc);
+        var creating = entityManager.GetComponent<CreatingNpc>();
+        var component = entityManager.AddComponent<Npc>(creating?.Entity ?? EntityId.NewEntityId(), Npcs, npc);
+        creating?.Destroy();
         component.Destroying = x => eventDispatcher.Invoke("OnNPCDestroy", x.Entity);
         ext = new ComponentExtension(component);
         npc.AddExtension(ext);

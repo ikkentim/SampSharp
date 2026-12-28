@@ -4,7 +4,7 @@ using SampSharp.OpenMp.Core.Api;
 
 namespace SampSharp.Entities.SAMP;
 
-internal sealed class WorldService(SampSharpEnvironment environment, IEntityManager entityManager, OmpEntityProvider entityProvider) : IWorldService
+internal sealed class WorldService(SampSharpEnvironment environment, IEntityManager entityManager, IOmpEntityProvider entityProvider) : IWorldService
 {
     private readonly SafeComponentHandle<IActorsComponent> _actors = environment.SafeComponentHandleProvider.Get<IActorsComponent>();
     private readonly SafeComponentHandle<IGangZonesComponent> _gangZones = environment.SafeComponentHandleProvider.Get<IGangZonesComponent>();
@@ -60,7 +60,24 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             throw new InvalidOperationException("NPC component not loaded.");
         }
 
-        return entityProvider.CreateNpc(name, parent) ?? throw new InvalidOperationException("Failed to create NPC.");
+        var creating = entityManager.AddComponent<CreatingNpc>(EntityId.NewEntityId(), parent);
+
+        try
+        {
+            var native = Npcs.Create(name);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create NPC.");
+            }
+
+            return entityProvider.GetComponent(native)!;
+        }
+        finally
+        {
+            // Already destroyed if the component was added by the time the native call returned.
+            creating.Destroy();
+        }
     }
 
     public Vehicle CreateVehicle(VehicleModelType type, Vector3 position, float rotation, int color1, int color2, int respawnDelay = -1, bool addSiren = false, EntityId parent = default)

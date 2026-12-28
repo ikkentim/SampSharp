@@ -303,14 +303,17 @@ public class EventTests : TestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void CreateNpc_should_set_parent()
+    public async Task CreateNpc_should_set_parent_before_OnNPCCreate_is_raised()
     {
         var entities = Services.GetRequiredService<IEntityManager>();
         var parent = EntityId.NewEntityId();
 
         var npc = Create(World.CreateNpc("child", parent));
 
+        var created = await EventRecorder.WaitFor("OnNPCCreate", npc);
+        created[1].ShouldBe(parent);
         entities.GetParent(npc.Entity).ShouldBe(parent);
+        entities.GetComponents<Component>(npc.Entity).ShouldHaveSingleItem().ShouldBe(npc);
     }
 
     [Fact]
