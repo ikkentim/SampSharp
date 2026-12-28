@@ -73,7 +73,7 @@ The workflow [`docker.yml`](../.github/workflows/docker.yml) publishes the image
 
 When open.mp releases a new version:
 
-1. Update `OPENMP_VERSION` and `OPENMP_SHA256` in [`openmp-server.env`](../openmp-server.env).
+1. Update `OPENMP_VERSION`, `OPENMP_SHA256` and `OPENMP_SHA256_WINDOWS` in [`openmp-server.env`](../openmp-server.env).
 2. Run the workflow by hand on `main` with the latest SampSharp version, to rebuild that release with the new server. The release must be published: a draft can not be downloaded.
 
 Running it by hand is also the way to pick up Debian security updates.
@@ -82,5 +82,5 @@ To build the image locally, first build the component on Linux (or WSL, or the d
 
 ```
 ./build.sh component publish
-docker build -f docker/Dockerfile $(sed -n "s/^OPENMP_/--build-arg OPENMP_/p" openmp-server.env) -t sampsharp build/artifacts/sampsharp-component
+docker build -f docker/Dockerfile $(sed -nE "s/^(OPENMP_(VERSION|SHA256)=)/--build-arg \1/p" openmp-server.env) -t sampsharp build/artifacts/sampsharp-component
 ```

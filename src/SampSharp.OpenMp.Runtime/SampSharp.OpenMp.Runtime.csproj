@@ -2,8 +2,9 @@
 
     <!--
         The open.mp server with the SampSharp component, so a gamemode can be run without installing anything.
-        Only packed with -p:OpenMpPackageSource=<folder of an extracted win-x64 server>.
-        Add -p:OpenMpPackageSourceLinux=<folder of an extracted linux-x64 server> to include Linux.
+        Only packed when a server is given: -p:OpenMpPackageSource=<folder of an extracted win-x64 server> and/or
+        -p:OpenMpPackageSourceLinux=<folder of an extracted linux-x64 server>. A release includes both, see
+        .github/scripts/download-openmp-server.sh.
     -->
     <PropertyGroup>
         <Description>open.mp server with the SampSharp component for running gamemodes during development.</Description>
@@ -11,22 +12,25 @@
         <NoPackageAnalysis>true</NoPackageAnalysis>
         <IncludeSymbols>false</IncludeSymbols>
         <IncludeSource>false</IncludeSource>
-        <IsPackable Condition="'$(OpenMpPackageSource)' == ''">false</IsPackable>
+        <IsPackable Condition="'$(OpenMpPackageSource)$(OpenMpPackageSourceLinux)' == ''">false</IsPackable>
+        <!-- The package contains the open.mp server, see OPENMP-LICENSE.md -->
+        <PackageLicenseExpression>MIT AND MPL-2.0</PackageLicenseExpression>
         <SampSharpComponent Condition="'$(SampSharpComponent)' == ''">$(MSBuildThisFileDirectory)..\..\build\artifacts\sampsharp-component\SampSharp.dll</SampSharpComponent>
         <SampSharpComponentLinux Condition="'$(SampSharpComponentLinux)' == ''">$(MSBuildThisFileDirectory)..\..\build\artifacts\sampsharp-component\SampSharp.so</SampSharpComponentLinux>
     </PropertyGroup>
 
     <ItemGroup>
         <None Include="build\SampSharp.OpenMp.Runtime.targets" Pack="true" PackagePath="build\" />
+        <None Include="OPENMP-LICENSE.md" Pack="true" PackagePath="\" />
         <None Condition="'$(OpenMpPackageSource)' != ''" Include="$(OpenMpPackageSource)\**\*" Exclude="$(OpenMpPackageSource)\**\*.pdb;$(OpenMpPackageSource)\config.json" Pack="true" PackagePath="server\win-x64\" />
-        <None Include="$(SampSharpComponent)" Pack="true" PackagePath="server\win-x64\components\" />
+        <None Condition="'$(OpenMpPackageSource)' != ''" Include="$(SampSharpComponent)" Pack="true" PackagePath="server\win-x64\components\" />
         <None Condition="'$(OpenMpPackageSourceLinux)' != ''" Include="$(OpenMpPackageSourceLinux)\**\*" Exclude="$(OpenMpPackageSourceLinux)\config.json" Pack="true" PackagePath="server\linux-x64\" />
         <None Condition="'$(OpenMpPackageSourceLinux)' != ''" Include="$(SampSharpComponentLinux)" Pack="true" PackagePath="server\linux-x64\components\" />
     </ItemGroup>
 
     <Target Name="CheckPackageContent" BeforeTargets="GenerateNuspec" Condition="'$(IsPackable)' != 'false'">
-        <Error Condition="!Exists('$(OpenMpPackageSource)\omp-server.exe')" Text="Set OpenMpPackageSource to the folder of an extracted win-x64 open.mp server." />
-        <Error Condition="!Exists('$(SampSharpComponent)')" Text="SampSharp component not found: $(SampSharpComponent)" />
+        <Error Condition="'$(OpenMpPackageSource)' != '' And !Exists('$(OpenMpPackageSource)\omp-server.exe')" Text="OpenMpPackageSource is not the folder of an extracted win-x64 open.mp server." />
+        <Error Condition="'$(OpenMpPackageSource)' != '' And !Exists('$(SampSharpComponent)')" Text="SampSharp component not found: $(SampSharpComponent)" />
         <Error Condition="'$(OpenMpPackageSourceLinux)' != '' And !Exists('$(OpenMpPackageSourceLinux)/omp-server')" Text="OpenMpPackageSourceLinux is not the folder of an extracted linux-x64 open.mp server." />
         <Error Condition="'$(OpenMpPackageSourceLinux)' != '' And !Exists('$(SampSharpComponentLinux)')" Text="SampSharp component for Linux not found: $(SampSharpComponentLinux)" />
     </Target>

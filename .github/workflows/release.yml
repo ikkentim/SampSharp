@@ -81,6 +81,9 @@ jobs:
           name: component-linux
           path: ./component-linux
 
+      - name: Download open.mp server
+        run: bash .github/scripts/download-openmp-server.sh openmp win-x64 linux-x64
+
       - name: Create release packages
         run: |
           package="SampSharp-${VERSION}"
@@ -103,7 +106,13 @@ jobs:
             SampSharp-${{ env.VERSION }}-linux-x64.zip
           fail_on_unmatched_files: true
 
+      # MSBuild reads these as properties, see src/SampSharp.OpenMp.Runtime
       - name: Pack NuGet packages
+        env:
+          OpenMpPackageSource: ${{ github.workspace }}/openmp/win-x64
+          OpenMpPackageSourceLinux: ${{ github.workspace }}/openmp/linux-x64
+          SampSharpComponent: ${{ github.workspace }}/component-windows/SampSharp.dll
+          SampSharpComponentLinux: ${{ github.workspace }}/component-linux/SampSharp.so
         run: ./build.sh libraries publish --version="${{ env.VERSION }}"
 
       - name: Publish to NuGet

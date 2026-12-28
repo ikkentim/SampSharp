@@ -5,7 +5,7 @@
 #
 # The component is not compiled here: the build context is a directory which contains a Linux x64 SampSharp.so, so the
 # image ships the same binary as the release. From the repository root, after `./build.sh component publish`:
-#   docker build -f docker/Dockerfile $(sed -n "s/^OPENMP_/--build-arg OPENMP_/p" openmp-server.env) -t sampsharp build/artifacts/sampsharp-component
+#   docker build -f docker/Dockerfile $(sed -nE "s/^(OPENMP_(VERSION|SHA256)=)/--build-arg \1/p" openmp-server.env) -t sampsharp build/artifacts/sampsharp-component
 
 # Its glibc and libstdc++ must not be older than those of the system the component is built on (ubuntu-latest in CI).
 ARG DEBIAN_VERSION=trixie
