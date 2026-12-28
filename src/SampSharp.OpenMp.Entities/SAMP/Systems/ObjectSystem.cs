@@ -12,10 +12,7 @@ internal sealed class ObjectSystem : DisposableSystem, IObjectEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<IObjectsComponent, IObjectEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<IObjectsComponent, IObjectEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnMoved(IObject objekt)
@@ -73,4 +70,4 @@ internal sealed class ObjectSystem : DisposableSystem, IObjectEventHandler
             _eventDispatcher.Invoke("OnPlayerAttachedObjectEdited", _entityProvider.GetEntity(player), index, saved, data);
         }
     }
-}
+}

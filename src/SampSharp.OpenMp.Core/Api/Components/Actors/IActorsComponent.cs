@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IActorsComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IPoolComponent<IActor>))]
+[OpenMpApi(typeof(IPoolComponent<IActor>), ServerLifetime = true)]
 public readonly partial struct IActorsComponent
 {
     /// <inheritdoc />
@@ -15,8 +15,7 @@ public readonly partial struct IActorsComponent
     /// Gets the event dispatcher for actor-related events.
     /// </summary>
     /// <returns>An event dispatcher for actor-related events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IEventDispatcher<IActorEventHandler> GetEventDispatcher();
+    public partial IEventDispatcher<IActorEventHandler> GetEventDispatcher();
 
     /// <summary>
     /// Creates a new actor in the game world.
@@ -25,6 +24,5 @@ public readonly partial struct IActorsComponent
     /// <param name="pos">The position where the actor will be created.</param>
     /// <param name="angle">The facing angle of the actor.</param>
     /// <returns>The created actor instance.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IActor Create(int skin, Vector3 pos, float angle);
-}
+    public partial IActor Create(int skin, Vector3 pos, float angle);
+}

@@ -15,10 +15,7 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
         _entityProvider = entityProvider;
         _eventDispatcher = eventDispatcher;
 
-        unsafe
-        {
-            AddDisposable(environment.TryAddEventHandler<INPCComponent, INPCEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.TryAddEventHandler<INPCComponent, INPCEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnNPCFinishMove(INPC npc)
@@ -252,4 +249,4 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
                 pathId);
         }
     }
-}
+}

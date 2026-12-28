@@ -11,10 +11,7 @@ internal sealed class GangZoneSystem : DisposableSystem, IGangZoneEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<IGangZonesComponent, IGangZoneEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<IGangZonesComponent, IGangZoneEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnPlayerEnterGangZone(IPlayer player, IGangZone zone) =>
@@ -34,4 +31,4 @@ internal sealed class GangZoneSystem : DisposableSystem, IGangZoneEventHandler
             _eventDispatcher.Invoke(name, _entityProvider.GetEntity(player), _entityProvider.GetEntity(zone));
         }
     }
-}
+}

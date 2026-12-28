@@ -14,17 +14,13 @@ public class ConfigTests : TestBase
 
     public ConfigTests()
     {
-        unsafe
-        {
-            _config = Services.GetRequiredService<SampSharpEnvironment>().Core.GetConfig();
-        }
+        _config = Services.GetRequiredService<SampSharpEnvironment>().Core.GetConfig();
         _configService = Services.GetRequiredService<IConfigService>();
     }
 
     [Fact]
     public void GetOptions_should_succeed()
     {
-        unsafe
         {
             var options = _config.GetOptions();
 
@@ -115,4 +111,4 @@ public class ConfigTests : TestBase
         var value = _configService.GetBool(boolKey);
         value.ShouldNotBeNull();
     }
-}
+}

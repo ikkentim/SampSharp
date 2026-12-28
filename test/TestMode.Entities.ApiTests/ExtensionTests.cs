@@ -15,17 +15,11 @@ public class ExtensionTests : TestBase
     public void Dispose_should_remove_extension_from_extensible()
     {
         var sut = new TestExtension();
-        unsafe
-        {
-            Core.AddExtension(sut);
-        }
+        Core.AddExtension(sut);
 
         sut.Dispose();
 
-        unsafe
-        {
-            Core.TryGetExtension<TestExtension>().ShouldBeNull();
-        }
+        Core.TryGetExtension<TestExtension>().ShouldBeNull();
         sut.CleanupCount.ShouldBe(1);
         sut.DisposeCount.ShouldBe(1);
     }
@@ -34,21 +28,12 @@ public class ExtensionTests : TestBase
     public void RemoveExtension_should_clean_up_and_dispose_extension()
     {
         var sut = new TestExtension();
-        unsafe
-        {
-            Core.AddExtension(sut);
-        }
+        Core.AddExtension(sut);
 
-        unsafe
-        {
-            Core.RemoveExtension(sut);
-        }
+        Core.RemoveExtension(sut);
         sut.Dispose();
 
-        unsafe
-        {
-            Core.TryGetExtension<TestExtension>().ShouldBeNull();
-        }
+        Core.TryGetExtension<TestExtension>().ShouldBeNull();
         sut.CleanupCount.ShouldBe(1);
         sut.DisposeCount.ShouldBe(1);
     }
@@ -58,17 +43,11 @@ public class ExtensionTests : TestBase
     {
         using var sut = new TestExtension();
         using var other = new TestExtension();
-        unsafe
-        {
-            Core.AddExtension(sut);
-        }
+        Core.AddExtension(sut);
 
-        unsafe
-        {
-            Should.Throw<ArgumentException>(() => Core.RemoveExtension(other));
+        Should.Throw<ArgumentException>(() => Core.RemoveExtension(other));
 
-            Core.TryGetExtension<TestExtension>().ShouldBeSameAs(sut);
-        }
+        Core.TryGetExtension<TestExtension>().ShouldBeSameAs(sut);
         sut.CleanupCount.ShouldBe(0);
     }
 
@@ -77,17 +56,11 @@ public class ExtensionTests : TestBase
     {
         var sut = new TestExtension();
         sut.OnCleanup = sut.Dispose;
-        unsafe
-        {
-            Core.AddExtension(sut);
-        }
+        Core.AddExtension(sut);
 
-        unsafe
-        {
-            Core.RemoveExtension(sut);
+        Core.RemoveExtension(sut);
 
-            Core.TryGetExtension<TestExtension>().ShouldBeNull();
-        }
+        Core.TryGetExtension<TestExtension>().ShouldBeNull();
         sut.CleanupCount.ShouldBe(1);
         sut.DisposeCount.ShouldBe(1);
     }
@@ -97,19 +70,10 @@ public class ExtensionTests : TestBase
     {
         Exception? exception = null;
         var sut = new TestExtension();
-        unsafe
-        {
-            sut.OnCleanup = () => exception = Record.Exception(() => Core.RemoveExtension(sut));
-        }
-        unsafe
-        {
-            Core.AddExtension(sut);
-        }
+        sut.OnCleanup = () => exception = Record.Exception(() => Core.RemoveExtension(sut));
+        Core.AddExtension(sut);
 
-        unsafe
-        {
-            Core.RemoveExtension(sut);
-        }
+        Core.RemoveExtension(sut);
 
         exception.ShouldBeOfType<InvalidOperationException>();
         sut.CleanupCount.ShouldBe(1);
@@ -119,17 +83,11 @@ public class ExtensionTests : TestBase
     public void AddExtension_should_throw_when_extension_is_already_added()
     {
         using var sut = new TestExtension();
-        unsafe
-        {
-            Core.AddExtension(sut);
+        Core.AddExtension(sut);
 
-            Should.Throw<InvalidOperationException>(() => Core.AddExtension(sut));
-        }
+        Should.Throw<InvalidOperationException>(() => Core.AddExtension(sut));
 
-        unsafe
-        {
-            Core.TryGetExtension<TestExtension>().ShouldBeSameAs(sut);
-        }
+        Core.TryGetExtension<TestExtension>().ShouldBeSameAs(sut);
     }
 
     [Extension(0x4c1f0b6a9d3e2f71)]

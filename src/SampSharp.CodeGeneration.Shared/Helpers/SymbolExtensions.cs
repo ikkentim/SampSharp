@@ -53,6 +53,65 @@ public static class SymbolExtensions
                    x.GetSyntax() is MethodDeclarationSyntax method && method.HasModifier(SyntaxKind.UnsafeKeyword));
     }
 
+    /// <summary>
+    /// Returns whether the type is an API struct of which the native object lives as long as the server does.
+    /// </summary>
+    public static bool IsServerLifetimeApi(this ITypeSymbol type)
+    {
+        return type.GetAttributes().Any(x =>
+            x.AttributeClass?.ToDisplayString() == Constants.ApiAttributeFQN &&
+            x.NamedArguments.Any(a => a.Key == "ServerLifetime" && a.Value.Value is true));
+    }
+
+    /// <summary>
+    /// Returns whether the signature of the method contains a pointer, or a handle to a native object which may be
+    /// destroyed while the server runs. The caller of such a method has to take care, whatever it is called on.
+    /// </summary>
+    public static bool HasUnsafeSignature(this IMethodSymbol symbol)
+    {
+        return ContainsPointer(symbol.ReturnType) ||
+               symbol.Parameters.Any(x => IsUnsafeToPass(x.Type, 0));
+    }
+
+    // Obtaining a handle is safe; passing one, or a raw address, to native code is not.
+    private static bool IsUnsafeToPass(ITypeSymbol type, int depth)
+    {
+        if (ContainsPointer(type) || type.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr)
+        {
+            return true;
+        }
+
+        if (type is IArrayTypeSymbol array)
+        {
+            return IsUnsafeToPass(array.ElementType, depth + 1);
+        }
+
+        if (type is not INamedTypeSymbol named)
+        {
+            return false;
+        }
+
+        if (IsShortLivedHandle(named) || named.TypeArguments.Any(x => IsUnsafeToPass(x, depth + 1)))
+        {
+            return true;
+        }
+
+        // A struct can carry a handle or an address in its fields. An API struct itself only holds its own handle.
+        return named.TypeKind == TypeKind.Struct &&
+               named.SpecialType == SpecialType.None &&
+               !named.IsServerLifetimeApi() &&
+               depth < 4 &&
+               named.GetMembers().OfType<IFieldSymbol>().Any(x => !x.IsStatic && IsUnsafeToPass(x.Type, depth + 1));
+    }
+
+    private static bool IsShortLivedHandle(INamedTypeSymbol type)
+    {
+        var isApi = type.GetAttributes().Any(x =>
+            x.AttributeClass?.ToDisplayString() is Constants.ApiAttributeFQN or Constants.ApiPartialAttributeFQN);
+
+        return isApi && !type.IsServerLifetimeApi();
+    }
+
     private static bool ContainsPointer(ITypeSymbol type)
     {
         return type switch
@@ -94,4 +153,4 @@ public static class SymbolExtensions
             ? $"{symbol.MetadataName}.g.cs"
             : $"{symbol.ContainingNamespace.ToDisplayString()}.{symbol.MetadataName}.g.cs";
     }
-}
+}

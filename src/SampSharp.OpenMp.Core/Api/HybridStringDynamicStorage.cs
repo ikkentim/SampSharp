@@ -29,9 +29,6 @@ internal readonly struct HybridStringDynamicStorage
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     internal static void Free(nint data)
     {
-        unsafe
-        {
-            Marshal.FreeHGlobal(data);
-        }
+        Marshal.FreeHGlobal(data);
     }
-}
+}

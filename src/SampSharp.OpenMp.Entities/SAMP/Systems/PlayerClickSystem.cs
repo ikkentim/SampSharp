@@ -12,10 +12,7 @@ internal sealed class PlayerClickSystem : DisposableSystem, IPlayerClickEventHan
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerClickDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerClickDispatcher(), this));
     }
 
     public void OnPlayerClickMap(IPlayer player, Vector3 pos)
@@ -33,4 +30,4 @@ internal sealed class PlayerClickSystem : DisposableSystem, IPlayerClickEventHan
             _eventDispatcher.Invoke("OnPlayerClickPlayer", _entityProvider.GetEntity(player), _entityProvider.GetEntity(clicked), source);
         }
     }
-}
+}

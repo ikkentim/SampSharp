@@ -12,10 +12,7 @@ internal sealed class ActorSystem : DisposableSystem, IActorEventHandler
         _entityProvider = entityProvider;
         _eventDispatcher = eventDispatcher;
 
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<IActorsComponent, IActorEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<IActorsComponent, IActorEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnPlayerGiveDamageActor(IPlayer player, IActor actor, float amount, uint weapon, OpenMp.Core.Api.BodyPart part)
@@ -46,4 +43,4 @@ internal sealed class ActorSystem : DisposableSystem, IActorEventHandler
             _eventDispatcher.Invoke("OnActorStreamIn", _entityProvider.GetEntity(actor), _entityProvider.GetEntity(forPlayer));
         }
     }
-}
+}

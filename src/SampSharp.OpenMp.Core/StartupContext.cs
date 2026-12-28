@@ -143,16 +143,14 @@ public sealed class StartupContext : IStartupContext
 
     private void FallbackExceptionHandler(string context, Exception ex)
     {
-        unsafe
-        {
-            Core.LogLine(LogLevel.Error, $"Unhandled exception during {context}:");
-            Core.LogLine(LogLevel.Error, ex.ToString());
-        }
+        Core.LogLine(LogLevel.Error, $"Unhandled exception during {context}:");
+        Core.LogLine(LogLevel.Error, ex.ToString());
     }
 
     private void OnCleanup()
     {
         Cleanup?.Invoke(this, EventArgs.Empty);
+        HandleGuard.MarkShutDown();
     }
 
     private void OnReady()
@@ -162,9 +160,19 @@ public sealed class StartupContext : IStartupContext
 
     private void OnFreeComponent(IComponent component)
     {
+        // handlers may still use the component
         ComponentFreed?.Invoke(this, component);
+
+        // IComponent is not the first base of INPCComponent, so that component has a different handle
+        var npcs = ComponentList.QueryComponent<INPCComponent>();
+        if (npcs.HasValue && (IComponent)npcs == component)
+        {
+            HandleGuard.MarkFreed(npcs.Handle);
+        }
+
+        HandleGuard.MarkFreed(component.Handle);
     }
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void OnFreeComponentDelegate(IComponent component);
-}
+}

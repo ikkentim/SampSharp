@@ -12,10 +12,7 @@ internal sealed class ConsoleSystem : DisposableSystem, IConsoleEventHandler
     {
         _entityProvider = entityProvider;
         _eventDispatcher = eventDispatcher;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<IConsoleComponent, IConsoleEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<IConsoleComponent, IConsoleEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public bool OnConsoleText(string command, string parameters, ref ConsoleCommandSenderData sender)
@@ -54,4 +51,4 @@ internal sealed class ConsoleSystem : DisposableSystem, IConsoleEventHandler
 
         _eventDispatcher.Invoke("OnConsoleCommandListRequest", collection);
     }
-}
+}

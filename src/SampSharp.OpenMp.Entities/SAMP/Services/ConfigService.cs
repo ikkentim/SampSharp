@@ -9,15 +9,11 @@ internal sealed class ConfigService(SampSharpEnvironment environment) : IConfigS
     public string? GetString(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        unsafe
-        {
-            return _config.GetValueType(key) == ConfigOptionType.String ? _config.GetString(key) : null;
-        }
+        return _config.GetValueType(key) == ConfigOptionType.String ? _config.GetString(key) : null;
     }
 
     public int? GetInt(string key)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(key);
             if (_config.GetValueType(key) != ConfigOptionType.Int)
@@ -31,7 +27,6 @@ internal sealed class ConfigService(SampSharpEnvironment environment) : IConfigS
 
     public float? GetFloat(string key)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(key);
             if (_config.GetValueType(key) != ConfigOptionType.Float)
@@ -45,7 +40,6 @@ internal sealed class ConfigService(SampSharpEnvironment environment) : IConfigS
 
     public bool? GetBool(string key)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(key);
             if (_config.GetValueType(key) != ConfigOptionType.Bool)
@@ -60,26 +54,17 @@ internal sealed class ConfigService(SampSharpEnvironment environment) : IConfigS
     public string?[] GetStrings(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        unsafe
-        {
-            return _config.GetStrings(key);
-        }
+        return _config.GetStrings(key);
     }
 
     public ConfigOptionType GetValueType(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        unsafe
-        {
-            return _config.GetValueType(key);
-        }
+        return _config.GetValueType(key);
     }
 
     public IReadOnlyDictionary<string, ConfigOptionType> GetOptions()
     {
-        unsafe
-        {
-            return _config.GetOptions();
-        }
+        return _config.GetOptions();
     }
 }

@@ -11,12 +11,25 @@ public static class HandleGuardFactory
     /// </summary>
     public static StatementSyntax ThrowIfEmpty(string typeName, string memberName)
     {
+        return Guard("ThrowIfEmpty", typeName, memberName);
+    }
+
+    /// <summary>
+    /// Returns the statement <c>HandleGuard.ThrowIfFreed(_handle, "Type.Member");</c>.
+    /// </summary>
+    public static StatementSyntax ThrowIfFreed(string typeName, string memberName)
+    {
+        return Guard("ThrowIfFreed", typeName, memberName);
+    }
+
+    private static StatementSyntax Guard(string guard, string typeName, string memberName)
+    {
         return ExpressionStatement(
             InvocationExpression(
                     MemberAccessExpression(
                         SyntaxKind.SimpleMemberAccessExpression,
                         TypeSyntaxFactory.TypeNameGlobal(Constants.HandleGuardFQN),
-                        IdentifierName("ThrowIfEmpty")))
+                        IdentifierName(guard)))
                 .WithArgumentList(
                     ArgumentList(
                         SeparatedList([

@@ -123,4 +123,36 @@ public class Sash0010ApiStructMethodMustBeUnsafeAnalyzerTests
 
         diags.Count(d => d.Id == AnalyzerIds.Sash0010ApiStructMethodMustBeUnsafe.Id).ShouldBe(0);
     }
+
+    [Theory]
+    [InlineData("public partial int GetValue(int index);", 0)]
+    [InlineData("public partial MyHandle Create();", 0)]
+    [InlineData("public partial void Destroy(MyHandle handle);", 1)]
+    [InlineData("public partial void Destroy(MyArguments arguments);", 1)]
+    [InlineData("public partial void Destroy(nint handle);", 1)]
+    public async Task Sash0010_should_only_report_handles_and_pointers_on_server_lifetime_structs(string member, int expected)
+    {
+        var source = $$"""
+            using SampSharp.OpenMp.Core;
+
+            [OpenMpApi]
+            public readonly partial struct MyHandle;
+
+            public readonly struct MyArguments
+            {
+                public readonly MyHandle Handle;
+            }
+
+            [OpenMpApi(ServerLifetime = true)]
+            public readonly partial struct MyApi
+            {
+                {{member}}
+            }
+            """;
+
+        var diags = await AnalyzerTestHelper.GetDiagnosticsAsync(
+            new Sash0010ApiStructMethodMustBeUnsafeAnalyzer(), source);
+
+        diags.Count(d => d.Id == AnalyzerIds.Sash0010ApiStructMethodMustBeUnsafe.Id).ShouldBe(expected);
+    }
 }

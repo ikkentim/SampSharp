@@ -60,7 +60,8 @@ public static class ForwardingMembersGenerator
             method.TypeParameters.Select(CreateTypeParameterModel).ToEquatableArray(),
             leadingTrivia,
             isNative,
-            method.RequiresUnsafe());
+            method.RequiresUnsafe(),
+            method.HasUnsafeSignature());
     }
 
     private static TypeParameterModel CreateTypeParameterModel(ITypeParameterSymbol x)
@@ -154,9 +155,14 @@ public static class ForwardingMembersGenerator
 
                 if (implementingMethod.RequiresUnsafe)
                 {
-                    method = method
-                        .AddModifiers(Token(SyntaxKind.UnsafeKeyword))
-                        .WithBody(UnsafeBody(method.Body!));
+                    // For an object which lives as long as the server the forwarding member guarantees the lifetime
+                    // itself, so the obligation only remains for what the caller passes in.
+                    if (!ctx.IsServerLifetime || implementingMethod.HasUnsafeSignature)
+                    {
+                        method = method.AddModifiers(Token(SyntaxKind.UnsafeKeyword));
+                    }
+
+                    method = method.WithBody(UnsafeBody(method.Body!));
                 }
 
                 result = result.Add(method);
@@ -173,9 +179,16 @@ public static class ForwardingMembersGenerator
     /// </summary>
     private static SyntaxList<StatementSyntax> Guarded(StructStubGenerationContext ctx, ForwardingMethodModel target, StatementSyntax statement)
     {
-        return target.IsNative
-            ? List([HandleGuardFactory.ThrowIfEmpty(ctx.Declaration.Name, target.Name), statement])
-            : SingletonList(statement);
+        var result = SingletonList(statement);
+
+        if (ctx.IsServerLifetime)
+        {
+            result = result.Insert(0, HandleGuardFactory.ThrowIfFreed(ctx.Declaration.Name, target.Name));
+        }
+
+        return target.IsNative || ctx.IsServerLifetime
+            ? result.Insert(0, HandleGuardFactory.ThrowIfEmpty(ctx.Declaration.Name, target.Name))
+            : result;
     }
 
     private static SeparatedSyntaxList<TypeParameterConstraintSyntax> ToConstraintList(TypeParameterModel x)

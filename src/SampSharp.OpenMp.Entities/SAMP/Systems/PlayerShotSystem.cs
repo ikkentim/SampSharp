@@ -11,10 +11,7 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerShotDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerShotDispatcher(), this));
     }
 
     public bool OnPlayerShotMissed(IPlayer player, ref PlayerBulletData bulletData)
@@ -56,4 +53,4 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
             return _eventDispatcher.InvokeAs("OnPlayerShotPlayerObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target, player), bulletData);
         }
     }
-}
+}

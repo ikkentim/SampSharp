@@ -61,10 +61,7 @@ public readonly struct HybridString16
     /// <param name="dest">The destination span.</param>
     public void CopyTo(Span<byte> dest)
     {
-        unsafe
-        {
-            MemoryMarshal.Cast<byte, Size>(dest)[0] = Length;
-        }
+        MemoryMarshal.Cast<byte, Size>(dest)[0] = Length;
 
         AsSpan().CopyTo(dest[Std.Size.Length..]);
     }
@@ -144,4 +141,4 @@ public readonly struct HybridString16
     }
 
     private static Encoding Encoding => Encoding.UTF8;
-}
+}

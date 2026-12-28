@@ -11,10 +11,7 @@ internal sealed class PlayerSpawnSystem : DisposableSystem, IPlayerSpawnEventHan
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerSpawnDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerSpawnDispatcher(), this));
     }
 
     public bool OnPlayerRequestSpawn(IPlayer player)
@@ -32,4 +29,4 @@ internal sealed class PlayerSpawnSystem : DisposableSystem, IPlayerSpawnEventHan
             _eventDispatcher.Invoke("OnPlayerSpawn", _entityProvider.GetEntity(player));
         }
     }
-}
+}

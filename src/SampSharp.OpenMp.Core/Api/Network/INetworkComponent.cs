@@ -3,7 +3,7 @@
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="INetworkComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IComponent))]
+[OpenMpApi(typeof(IComponent), ServerLifetime = true)]
 public readonly partial struct INetworkComponent
 {
     /// <inheritdoc />
@@ -13,6 +13,5 @@ public readonly partial struct INetworkComponent
     /// Gets the network provided by this component.
     /// </summary>
     /// <returns>The network.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial INetwork GetNetwork();
-}
+    public partial INetwork GetNetwork();
+}

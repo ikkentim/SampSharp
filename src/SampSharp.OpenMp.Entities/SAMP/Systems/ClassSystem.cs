@@ -14,10 +14,7 @@ internal sealed class ClassSystem : DisposableSystem, IClassEventHandler
         _entityProvider = entityProvider;
         _classes = environment.SafeComponentHandleProvider.Get<IClassesComponent>();
 
-        unsafe
-        {
-            AddDisposable(environment.TryAddEventHandler((IClassesComponent x) => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.TryAddEventHandler((IClassesComponent x) => x.GetEventDispatcher(), this));
     }
 
     public bool OnPlayerRequestClass(IPlayer player, uint classId)

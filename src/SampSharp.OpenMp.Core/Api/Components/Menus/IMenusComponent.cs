@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IMenusComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IPoolComponent<IMenu>))]
+[OpenMpApi(typeof(IPoolComponent<IMenu>), ServerLifetime = true)]
 public readonly partial struct IMenusComponent
 {
     /// <inheritdoc />
@@ -15,8 +15,7 @@ public readonly partial struct IMenusComponent
     /// Gets the event dispatcher for menu events.
     /// </summary>
     /// <returns>An event dispatcher for <see cref="IMenuEventHandler" /> events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IEventDispatcher<IMenuEventHandler> GetEventDispatcher();
+    public partial IEventDispatcher<IMenuEventHandler> GetEventDispatcher();
 
     /// <summary>
     /// Creates a new menu with the specified properties.
@@ -27,6 +26,5 @@ public readonly partial struct IMenusComponent
     /// <param name="col1Width">The width of the first column.</param>
     /// <param name="col2Width">The width of the second column (if applicable).</param>
     /// <returns>The created menu, or <c>null</c> if creation failed.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IMenu Create(string title, Vector2 position, byte columns, float col1Width, float col2Width);
-}
+    public partial IMenu Create(string title, Vector2 position, byte columns, float col1Width, float col2Width);
+}

@@ -11,10 +11,7 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<IVehiclesComponent, IVehicleEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<IVehiclesComponent, IVehicleEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnVehicleStreamIn(IVehicle vehicle, IPlayer player)
@@ -164,4 +161,4 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
                 sirenState);
         }
     }
-}
+}

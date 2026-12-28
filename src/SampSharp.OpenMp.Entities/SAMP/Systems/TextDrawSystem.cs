@@ -11,10 +11,7 @@ internal sealed class TextDrawSystem : DisposableSystem, ITextDrawEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<ITextDrawsComponent, ITextDrawEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<ITextDrawsComponent, ITextDrawEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnPlayerClickTextDraw(IPlayer player, ITextDraw td)
@@ -54,4 +51,4 @@ internal sealed class TextDrawSystem : DisposableSystem, ITextDrawEventHandler
                 _entityProvider.GetEntity(player));
         }
     }
-}
+}

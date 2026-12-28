@@ -20,17 +20,11 @@ public record SampSharpEnvironment(Assembly EntryAssembly, ICore Core, IComponen
     // The core lives as long as the server, so these handles are always valid.
     internal IConfig GetConfig()
     {
-        unsafe
-        {
-            return Core.GetConfig();
-        }
+        return Core.GetConfig();
     }
 
     internal IPlayerPool GetPlayers()
     {
-        unsafe
-        {
-            return Core.GetPlayers();
-        }
+        return Core.GetPlayers();
     }
-}
+}

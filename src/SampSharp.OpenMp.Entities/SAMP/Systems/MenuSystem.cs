@@ -11,10 +11,7 @@ internal sealed class MenuSystem : DisposableSystem, IMenuEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<IMenusComponent, IMenuEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<IMenusComponent, IMenuEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnPlayerSelectedMenuRow(IPlayer player, byte row)
@@ -35,4 +32,4 @@ internal sealed class MenuSystem : DisposableSystem, IMenuEventHandler
                 _entityProvider.GetEntity(player));
         }
     }
-}
+}

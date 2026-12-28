@@ -17,7 +17,6 @@ internal static class EnvironmentFactory
 
     private static string GetEnvironmentName(IStartupContext context)
     {
-        unsafe
         {
             var environment = context.Core.GetConfig().GetString("sampsharp.environment");
 
@@ -44,4 +43,4 @@ internal static class EnvironmentFactory
             return "Production";
         }
     }
-}
+}

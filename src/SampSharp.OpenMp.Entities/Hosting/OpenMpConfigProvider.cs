@@ -8,7 +8,6 @@ internal class OpenMpConfigProvider(SampSharpEnvironment environment) : Configur
 {
     public override void Load()
     {
-        unsafe
         {
             Data.Clear();
 

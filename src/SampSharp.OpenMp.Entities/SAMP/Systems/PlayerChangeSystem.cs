@@ -11,10 +11,7 @@ internal sealed class PlayerChangeSystem : DisposableSystem, IPlayerChangeEventH
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerChangeDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerChangeDispatcher(), this));
     }
 
     public void OnPlayerScoreChange(IPlayer player, int score)
@@ -56,4 +53,4 @@ internal sealed class PlayerChangeSystem : DisposableSystem, IPlayerChangeEventH
             _eventDispatcher.Invoke("OnPlayerKeyStateChange", _entityProvider.GetEntity(player), newKeys, oldKeys);
         }
     }
-}
+}

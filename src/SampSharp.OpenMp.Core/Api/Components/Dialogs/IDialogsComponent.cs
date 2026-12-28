@@ -3,7 +3,7 @@
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IDialogsComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IComponent))]
+[OpenMpApi(typeof(IComponent), ServerLifetime = true)]
 public readonly partial struct IDialogsComponent
 {
     /// <inheritdoc />
@@ -13,6 +13,5 @@ public readonly partial struct IDialogsComponent
     /// Gets the event dispatcher for dialog events.
     /// </summary>
     /// <returns>An event dispatcher for <see cref="IPlayerDialogEventHandler" /> events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IEventDispatcher<IPlayerDialogEventHandler> GetEventDispatcher();
-}
+    public partial IEventDispatcher<IPlayerDialogEventHandler> GetEventDispatcher();
+}

@@ -3,9 +3,9 @@
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IRecordingsComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IComponent))]
+[OpenMpApi(typeof(IComponent), ServerLifetime = true)]
 public readonly partial struct IRecordingsComponent
 {
     /// <inheritdoc />
     public static UID ComponentId => new(0x871144D399F5F613);
-}
+}

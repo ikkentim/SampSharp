@@ -50,10 +50,7 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
     {
         get
         {
-            unsafe
-            {
-                return Config.GetInt("max_players").Value;
-            }
+            return Config.GetInt("max_players").Value;
         }
     }
 
@@ -83,20 +80,14 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
     {
         get
         {
-            unsafe
-            {
-                return (int)Core.GetTickCount();
-            }
+            return (int)Core.GetTickCount();
         }
     }
     public int TickRate
     {
         get
         {
-            unsafe
-            {
-                return (int)Core.TickRate();
-            }
+            return (int)Core.TickRate();
         }
     }
 
@@ -191,36 +182,24 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(script);
 
-        unsafe
-        {
-            Core.ConnectBot(name, script);
-        }
+        Core.ConnectBot(name, script);
     }
 
     public void DisableInteriorEnterExits()
     {
-        unsafe
-        {
-            ref var fld = ref Core.GetConfig().GetBool("game.use_entry_exit_markers").Value;
-            fld = false;
-        }
+        ref var fld = ref Core.GetConfig().GetBool("game.use_entry_exit_markers").Value;
+        fld = false;
     }
 
     public void EnableStuntBonus(bool enable)
     {
-        unsafe
-        {
-            Core.UseStuntBonuses(enable);
-        }
+        Core.UseStuntBonuses(enable);
     }
 
     public void EnableVehicleFriendlyFire()
     {
-        unsafe
-        {
-            ref var fld = ref Core.GetConfig().GetBool("game.use_vehicle_friendly_fire").Value;
-            fld = false;
-        }
+        ref var fld = ref Core.GetConfig().GetBool("game.use_vehicle_friendly_fire").Value;
+        fld = false;
     }
 
     public void GameModeExit()
@@ -230,7 +209,6 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     public bool GetConsoleVarAsBool(string variableName)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(variableName);
 
@@ -279,7 +257,6 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     public int GetConsoleVarAsInt(string variableName)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(variableName);
 
@@ -329,7 +306,6 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     public string? GetConsoleVarAsString(string variableName)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(variableName);
 
@@ -366,33 +342,24 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     public void LimitGlobalChatRadius(float chatRadius)
     {
-        unsafe
-        {
-            ref var use =  ref Config.GetBool("game.use_chat_radius").Value;
-            use = true;
-            ref var radius = ref Config.GetFloat("game.chat_radius").Value;
-            radius = chatRadius;
-        }
+        ref var use =  ref Config.GetBool("game.use_chat_radius").Value;
+        use = true;
+        ref var radius = ref Config.GetFloat("game.chat_radius").Value;
+        radius = chatRadius;
     }
 
     public void LimitPlayerMarkerRadius(float markerRadius)
     {
-        unsafe
-        {
-            ref var use = ref Config.GetBool("game.use_player_marker_draw_radius").Value;
-            use = true;
-            ref var radius = ref Config.GetFloat("game.player_marker_draw_radius").Value;
-            radius = markerRadius;
-        }
+        ref var use = ref Config.GetBool("game.use_player_marker_draw_radius").Value;
+        use = true;
+        ref var radius = ref Config.GetFloat("game.player_marker_draw_radius").Value;
+        radius = markerRadius;
     }
 
     public void ManualVehicleEngineAndLights()
     {
-        unsafe
-        {
-            ref var use = ref Config.GetBool("game.use_manual_engine_and_lights").Value;
-            use = true;
-        }
+        ref var use = ref Config.GetBool("game.use_manual_engine_and_lights").Value;
+        use = true;
     }
 
     public void SendRconCommand(string command)
@@ -409,97 +376,64 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
     public void SetGameModeText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        unsafe
-        {
-            Core.SetData(SettableCoreDataType.ModeText, text);
-        }
+        Core.SetData(SettableCoreDataType.ModeText, text);
     }
 
     public void SetServerName(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        unsafe
-        {
-            Core.SetData(SettableCoreDataType.ServerName, name);
-        }
+        Core.SetData(SettableCoreDataType.ServerName, name);
     }
 
     public void SetMapName(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        unsafe
-        {
-            Core.SetData(SettableCoreDataType.MapName, name);
-        }
+        Core.SetData(SettableCoreDataType.MapName, name);
     }
 
     public void SetLanguage(string language)
     {
         ArgumentNullException.ThrowIfNull(language);
-        unsafe
-        {
-            Core.SetData(SettableCoreDataType.Language, language);
-        }
+        Core.SetData(SettableCoreDataType.Language, language);
     }
 
     public void SetWebsiteUrl(string url)
     {
         ArgumentNullException.ThrowIfNull(url);
-        unsafe
-        {
-            Core.SetData(SettableCoreDataType.URL, url);
-        }
+        Core.SetData(SettableCoreDataType.URL, url);
     }
 
     public void SetServerPassword(string? password)
     {
-        unsafe
-        {
-            Core.SetData(SettableCoreDataType.Password, password ?? string.Empty);
-        }
+        Core.SetData(SettableCoreDataType.Password, password ?? string.Empty);
     }
 
     public void SetAdminPassword(string? password)
     {
-        unsafe
-        {
-            Core.SetData(SettableCoreDataType.AdminPassword, password ?? string.Empty);
-        }
+        Core.SetData(SettableCoreDataType.AdminPassword, password ?? string.Empty);
     }
 
     public void SetNameTagDrawDistance(float distance = 70)
     {
-        unsafe
-        {
-            ref var fld = ref Config.GetFloat("game.nametag_draw_radius").Value;
-            fld = distance;
-        }
+        ref var fld = ref Config.GetFloat("game.nametag_draw_radius").Value;
+        fld = distance;
     }
 
     public void SetWorldTime(int hour)
     {
-        unsafe
-        {
-            Core.SetWorldTime(TimeSpan.FromHours(hour));
-        }
+        Core.SetWorldTime(TimeSpan.FromHours(hour));
     }
 
     public void ShowNameTags(bool show)
     {
-        unsafe
-        {
-            ref var fld = ref Config.GetBool("game.use_nametags").Value;
-            fld = show;
-        }
+        ref var fld = ref Config.GetBool("game.use_nametags").Value;
+        fld = show;
     }
 
     public void ShowPlayerMarkers(PlayerMarkersMode mode)
     {
-        unsafe
-        {
-            ref var fld = ref Config.GetInt("game.player_marker_mode").Value;
-            fld = (int)mode;
-        }
+        ref var fld = ref Config.GetInt("game.player_marker_mode").Value;
+        fld = (int)mode;
     }
 
     public void UnBlockIpAddress(string ipAddress)
@@ -516,19 +450,13 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     public void UsePlayerPedAnims()
     {
-        unsafe
-        {
-            ref var fld = ref Config.GetBool("game.use_player_ped_anims").Value;
-            fld = true;
-        }
+        ref var fld = ref Config.GetBool("game.use_player_ped_anims").Value;
+        fld = true;
     }
 
     public void SendEmptyDeathMessage()
     {
-        unsafe
-        {
-            Players.SendEmptyDeathMessageToAll();
-        }
+        Players.SendEmptyDeathMessageToAll();
     }
 
     public bool IsNameTaken(string name, Player? skip = null)
@@ -543,26 +471,17 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
     public bool IsNameValid(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        unsafe
-        {
-            return Players.IsNameValid(name);
-        }
+        return Players.IsNameValid(name);
     }
 
     public void AllowNickNameCharacter(char character, bool allow)
     {
-        unsafe
-        {
-            Players.AllowNickNameCharacter(character, allow);
-        }
+        Players.AllowNickNameCharacter(character, allow);
     }
 
     public bool IsNickNameCharacterAllowed(char character)
     {
-        unsafe
-        {
-            return Players.IsNickNameCharacterAllowed(character);
-        }
+        return Players.IsNickNameCharacterAllowed(character);
     }
 
     public Color GetDefaultColor(int playerId)
@@ -581,4 +500,4 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     [LoggerMessage(LogLevel.Warning, "Boolean console variable \"{Name}\" retrieved as integer.")]
     private partial void LogBooleanRetrievedAsInteger(string name);
-}
+}

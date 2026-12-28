@@ -11,10 +11,7 @@ internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEven
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerConnectDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerConnectDispatcher(), this));
     }
 
     public void OnIncomingConnection(IPlayer player, string ipAddress, ushort port)
@@ -48,4 +45,4 @@ internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEven
             _eventDispatcher.Invoke("OnPlayerClientInit", _entityProvider.GetEntity(player));
         }
     }
-}
+}

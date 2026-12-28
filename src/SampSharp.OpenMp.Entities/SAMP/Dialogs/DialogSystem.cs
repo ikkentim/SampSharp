@@ -11,10 +11,7 @@ internal sealed class DialogSystem : DisposableSystem, IPlayerDialogEventHandler
     {
         _entityProvider = entityProvider;
         _eventDispatcher = eventDispatcher;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler<IDialogsComponent, IPlayerDialogEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler<IDialogsComponent, IPlayerDialogEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnDialogResponse(IPlayer player, int dialogId, OpenMp.Core.Api.DialogResponse response, int listItem, string inputText)
@@ -51,4 +48,4 @@ internal sealed class DialogSystem : DisposableSystem, IPlayerDialogEventHandler
 
         player.Destroy();
     }
-}
+}

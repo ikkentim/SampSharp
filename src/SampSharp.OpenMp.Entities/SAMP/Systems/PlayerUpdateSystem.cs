@@ -12,10 +12,7 @@ internal sealed class PlayerUpdateSystem : DisposableSystem, IPlayerUpdateEventH
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerUpdateDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerUpdateDispatcher(), this));
     }
 
     public bool OnPlayerUpdate(IPlayer player, TimePoint now)
@@ -25,4 +22,4 @@ internal sealed class PlayerUpdateSystem : DisposableSystem, IPlayerUpdateEventH
             return _eventDispatcher.InvokeAs("OnPlayerUpdate", true, _entityProvider.GetEntity(player), now);
         }
     }
-}
+}

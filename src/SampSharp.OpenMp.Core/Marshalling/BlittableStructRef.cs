@@ -41,10 +41,7 @@ public readonly struct BlittableStructRef<T> where T : struct
                 throw new InvalidOperationException("Value is not set");
             }
 
-            unsafe
-            {
-                return Marshal.PtrToStructure<T>(_ptr);
-            }
+            return Marshal.PtrToStructure<T>(_ptr);
         }
     }
     
@@ -66,4 +63,4 @@ public readonly struct BlittableStructRef<T> where T : struct
     {
         return HasValue ? Value : defaultValue;
     }
-}
+}

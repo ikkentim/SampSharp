@@ -12,7 +12,6 @@ public static class StartupContextThreadingExtensions
     /// <returns>The startup context.</returns>
     public static IStartupContext UseSynchronizationContext(this IStartupContext context)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(context);
 
@@ -29,4 +28,4 @@ public static class StartupContextThreadingExtensions
             return context;
         }
     }
-}
+}

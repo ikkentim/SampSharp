@@ -106,10 +106,7 @@ public abstract partial class Extension : IDisposable
         }
 
         GCHandle gcHandle;
-        unsafe
-        {
-            gcHandle = GCHandle.FromIntPtr(handle);
-        }
+        gcHandle = GCHandle.FromIntPtr(handle);
 
         if (!gcHandle.IsAllocated)
         {
@@ -165,10 +162,7 @@ public abstract partial class Extension : IDisposable
     {
         if (_gcHandle.HasValue)
         {
-            unsafe
-            {
-                _gcHandle.Value.Free();
-            }
+            _gcHandle.Value.Free();
 
             _gcHandle = null;
         }
@@ -278,4 +272,4 @@ public abstract partial class Extension : IDisposable
 
     [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "ManagedExtensionImpl_getHandle", ExactSpelling = true)]
     private static unsafe extern nint GetHandle(nint handle);
-}
+}

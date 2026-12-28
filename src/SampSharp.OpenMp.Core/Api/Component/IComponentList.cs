@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IComponentList" /> interface.
 /// </summary>
-[OpenMpApi]
+[OpenMpApi(ServerLifetime = true)]
 public readonly partial struct IComponentList
 {
     /// <summary>
@@ -13,20 +13,20 @@ public readonly partial struct IComponentList
     /// </summary>
     /// <param name="id">The identifier of the component.</param>
     /// <returns>The component or <see langword="null" /> if not found.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [Pure]
-    public unsafe partial IComponent QueryComponent(UID id);
+    public partial IComponent QueryComponent(UID id);
 
     /// <summary>
     /// Gets a component by its type.
     /// </summary>
     /// <typeparam name="T">The type of the component.</typeparam>
     /// <returns>The component or <see langword="null" /> if not found.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [Pure]
-    public unsafe T QueryComponent<T>() where T : unmanaged, IComponent.IManagedInterface
+    public T QueryComponent<T>() where T : unmanaged, IComponent.IManagedInterface
     {
-        unsafe
+        HandleGuard.ThrowIfEmpty(_handle, "IComponentList.QueryComponent");
+        HandleGuard.ThrowIfFreed(_handle, "IComponentList.QueryComponent");
+
         {
             var component = QueryComponent(T.ComponentId);
 
@@ -40,4 +40,4 @@ public readonly partial struct IComponentList
             return StructPointer.AsStruct<T>(componentHandle);
         }
     }
-}
+}

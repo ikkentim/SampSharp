@@ -45,18 +45,12 @@ public record struct VehicleParameters(
 {
     internal static VehicleParameters FromParams(ref VehicleParams value)
     {
-        unsafe
-        {
-            return Unsafe.As<VehicleParams, VehicleParameters>(ref value);
-        }
+        return Unsafe.As<VehicleParams, VehicleParameters>(ref value);
     }
 
     [Pure]
     internal VehicleParams ToParams()
     {
-        unsafe
-        {
-            return Unsafe.As<VehicleParameters, VehicleParams>(ref this);
-        }
+        return Unsafe.As<VehicleParameters, VehicleParams>(ref this);
     }
-}
+}

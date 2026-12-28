@@ -12,42 +12,27 @@ internal sealed class NpcService(SampSharpEnvironment environment) : INpcService
 
     public int CreatePath()
     {
-        unsafe
-        {
-            return Npcs.CreatePath();
-        }
+        return Npcs.CreatePath();
     }
 
     public bool DestroyPath(int pathId)
     {
-        unsafe
-        {
-            return Npcs.DestroyPath(pathId);
-        }
+        return Npcs.DestroyPath(pathId);
     }
 
     public void DestroyAllPaths()
     {
-        unsafe
-        {
-            Npcs.DestroyAllPaths();
-        }
+        Npcs.DestroyAllPaths();
     }
 
     public Size GetPathCount()
     {
-        unsafe
-        {
-            return Npcs.GetPathCount();
-        }
+        return Npcs.GetPathCount();
     }
 
     public bool AddPointToPath(int pathId, Vector3 position, float stopRange)
     {
-        unsafe
-        {
-            return Npcs.AddPointToPath(pathId, position, stopRange);
-        }
+        return Npcs.AddPointToPath(pathId, position, stopRange);
     }
 
     public bool RemovePointFromPath(int pathId, Size pointIndex)
@@ -60,18 +45,12 @@ internal sealed class NpcService(SampSharpEnvironment environment) : INpcService
 
     public bool ClearPath(int pathId)
     {
-        unsafe
-        {
-            return Npcs.ClearPath(pathId);
-        }
+        return Npcs.ClearPath(pathId);
     }
 
     public Size GetPathPointCount(int pathId)
     {
-        unsafe
-        {
-            return Npcs.GetPathPointCount(pathId);
-        }
+        return Npcs.GetPathPointCount(pathId);
     }
 
     public bool GetPathPoint(int pathId, Size pointIndex, out Vector3 position, out float stopRange)
@@ -84,122 +63,77 @@ internal sealed class NpcService(SampSharpEnvironment environment) : INpcService
 
     public bool HasPathPointInRange(int pathId, Vector3 position, float radius)
     {
-        unsafe
-        {
-            return Npcs.HasPathPointInRange(pathId, position, radius);
-        }
+        return Npcs.HasPathPointInRange(pathId, position, radius);
     }
 
     public bool IsValidPath(int pathId)
     {
-        unsafe
-        {
-            return Npcs.IsValidPath(pathId);
-        }
+        return Npcs.IsValidPath(pathId);
     }
 
     public int LoadRecord(string filePath)
     {
         ArgumentNullException.ThrowIfNull(filePath);
-        unsafe
-        {
-            return Npcs.LoadRecord(filePath);
-        }
+        return Npcs.LoadRecord(filePath);
     }
 
     public bool UnloadRecord(int recordId)
     {
-        unsafe
-        {
-            return Npcs.UnloadRecord(recordId);
-        }
+        return Npcs.UnloadRecord(recordId);
     }
 
     public bool IsValidRecord(int recordId)
     {
-        unsafe
-        {
-            return Npcs.IsValidRecord(recordId);
-        }
+        return Npcs.IsValidRecord(recordId);
     }
 
     public Size GetRecordCount()
     {
-        unsafe
-        {
-            return Npcs.GetRecordCount();
-        }
+        return Npcs.GetRecordCount();
     }
 
     public void UnloadAllRecords()
     {
-        unsafe
-        {
-            Npcs.UnloadAllRecords();
-        }
+        Npcs.UnloadAllRecords();
     }
 
     public bool OpenNode(int nodeId)
     {
-        unsafe
-        {
-            return Npcs.OpenNode(nodeId);
-        }
+        return Npcs.OpenNode(nodeId);
     }
 
     public void CloseNode(int nodeId)
     {
-        unsafe
-        {
-            Npcs.CloseNode(nodeId);
-        }
+        Npcs.CloseNode(nodeId);
     }
 
     public bool IsNodeOpen(int nodeId)
     {
-        unsafe
-        {
-            return Npcs.IsNodeOpen(nodeId);
-        }
+        return Npcs.IsNodeOpen(nodeId);
     }
 
     public byte GetNodeType(int nodeId)
     {
-        unsafe
-        {
-            return Npcs.GetNodeType(nodeId);
-        }
+        return Npcs.GetNodeType(nodeId);
     }
 
     public bool SetNodePoint(int nodeId, ushort pointId)
     {
-        unsafe
-        {
-            return Npcs.SetNodePoint(nodeId, pointId);
-        }
+        return Npcs.SetNodePoint(nodeId, pointId);
     }
 
     public bool GetNodePointPosition(int nodeId, out Vector3 position)
     {
-        unsafe
-        {
-            return Npcs.GetNodePointPosition(nodeId, out position);
-        }
+        return Npcs.GetNodePointPosition(nodeId, out position);
     }
 
     public int GetNodePointCount(int nodeId)
     {
-        unsafe
-        {
-            return Npcs.GetNodePointCount(nodeId);
-        }
+        return Npcs.GetNodePointCount(nodeId);
     }
 
     public bool GetNodeInfo(int nodeId, out uint vehicleNodes, out uint pedNodes, out uint naviNodes)
     {
-        unsafe
-        {
-            return Npcs.GetNodeInfo(nodeId, out vehicleNodes, out pedNodes, out naviNodes);
-        }
+        return Npcs.GetNodeInfo(nodeId, out vehicleNodes, out pedNodes, out naviNodes);
     }
 }

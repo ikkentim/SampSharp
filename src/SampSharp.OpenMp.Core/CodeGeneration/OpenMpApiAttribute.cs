@@ -32,4 +32,11 @@ public class OpenMpApiAttribute(params Type[] baseTypeList) : Attribute
     /// Gets or sets the name of the open.mp API interface. Defaults to the struct name.
     /// </summary>
     public string? NativeTypeName { get; set; }
-}
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the native object lives as long as the server does, such as the core and
+    /// the components. Members of such a struct do not have to be <c>unsafe</c>, unless their signature contains a
+    /// handle or a pointer. The generated code throws once open.mp has freed the object, while the server shuts down.
+    /// </summary>
+    public bool ServerLifetime { get; set; }
+}

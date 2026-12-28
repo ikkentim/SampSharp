@@ -11,10 +11,7 @@ internal sealed class PlayerDamageSystem : DisposableSystem, IPlayerDamageEventH
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerDamageDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerDamageDispatcher(), this));
     }
 
     public void OnPlayerDeath(IPlayer player, IPlayer killer, int reason)
@@ -40,4 +37,4 @@ internal sealed class PlayerDamageSystem : DisposableSystem, IPlayerDamageEventH
             _eventDispatcher.Invoke("OnPlayerGiveDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(to), amount, weapon, part);
         }
     }
-}
+}

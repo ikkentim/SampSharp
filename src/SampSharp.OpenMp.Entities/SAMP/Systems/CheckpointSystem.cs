@@ -13,10 +13,7 @@ internal sealed class CheckpointSystem : DisposableSystem, IPlayerCheckpointEven
         _entityProvider = entityProvider;
         _eventDispatcher = eventDispatcher;
 
-        unsafe
-        {
-            AddDisposable(environment.TryAddEventHandler<ICheckpointsComponent, IPlayerCheckpointEventHandler>(x => x.GetEventDispatcher(), this));
-        }
+        AddDisposable(environment.TryAddEventHandler<ICheckpointsComponent, IPlayerCheckpointEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
     public void OnPlayerEnterCheckpoint(IPlayer player)

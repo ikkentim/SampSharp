@@ -3,7 +3,7 @@
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IPoolComponent{T}" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IComponent))]
+[OpenMpApi(typeof(IComponent), ServerLifetime = true)]
 [OpenMpApiPartial]
 public readonly partial struct IPoolComponent<T> where T : unmanaged, IIDProvider.IManagedInterface
 {
@@ -18,4 +18,4 @@ public readonly partial struct IPoolComponent<T> where T : unmanaged, IIDProvide
             return new IPool<T>(IPoolComponentInterop.cast_IPoolComponent_to_IPool(_handle));
         }
     }
-}
+}

@@ -26,7 +26,14 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
     {
         var guard = HandleGuardFactory.ThrowIfEmpty(ctx.ContainingTypeName, ctx.Name);
 
-        return block.WithStatements(block.Statements.Insert(0, guard));
+        var statements = block.Statements.Insert(0, guard);
+
+        if (ctx.IsServerLifetime)
+        {
+            statements = statements.Insert(1, HandleGuardFactory.ThrowIfFreed(ctx.ContainingTypeName, ctx.Name));
+        }
+
+        return block.WithStatements(statements);
     }
 
     protected override BlockSyntax GetMarshallingBlock(MarshallingStubGenerationContext ctx)

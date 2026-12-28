@@ -11,10 +11,7 @@ internal sealed class PlayerStreamSystem : DisposableSystem, IPlayerStreamEventH
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        unsafe
-        {
-            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerStreamDispatcher(), this));
-        }
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerStreamDispatcher(), this));
     }
 
     public void OnPlayerStreamIn(IPlayer player, IPlayer forPlayer)
@@ -32,4 +29,4 @@ internal sealed class PlayerStreamSystem : DisposableSystem, IPlayerStreamEventH
             _eventDispatcher.Invoke("OnPlayerStreamOut", _entityProvider.GetEntity(player), _entityProvider.GetEntity(forPlayer));
         }
     }
-}
+}

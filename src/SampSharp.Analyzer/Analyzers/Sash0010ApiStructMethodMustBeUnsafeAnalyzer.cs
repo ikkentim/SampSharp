@@ -5,12 +5,14 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using SampSharp.CodeGeneration.Shared;
+using SampSharp.CodeGeneration.Shared.Helpers;
 
 namespace SampSharp.Analyzer.Analyzers;
 
 /// <summary>
 /// An open.mp api struct is a pointer to a native object of which the lifetime is not tracked. The source generator
-/// implements its partial methods by calling native code through that pointer, so callers must take care.
+/// implements its partial methods by calling native code through that pointer, so callers must take care. This does not
+/// apply to a struct with <c>ServerLifetime</c>, unless the signature of the method contains a handle or a pointer.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class Sash0010ApiStructMethodMustBeUnsafeAnalyzer : DiagnosticAnalyzer
@@ -47,10 +49,17 @@ public class Sash0010ApiStructMethodMustBeUnsafeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var containingType = context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken)?.ContainingType;
+        var symbol = context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken);
+        var containingType = symbol?.ContainingType;
 
         if (containingType == null ||
             !containingType.GetAttributes().Any(x => SymbolEqualityComparer.Default.Equals(x.AttributeClass, apiAttributeType)))
+        {
+            return;
+        }
+
+        // The generated code guarantees the lifetime of an object which lives as long as the server does.
+        if (containingType.IsServerLifetimeApi() && !symbol!.HasUnsafeSignature())
         {
             return;
         }

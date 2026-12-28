@@ -14,7 +14,6 @@ public static class StartupContextEcsExtensions
     /// <returns>A <see cref="IEcsHostBuilder" /> instance which can be used to further configure the ECS system.</returns>
     public static IEcsHostBuilder UseEntities(this IStartupContext context)
     {
-        unsafe
         {
             ArgumentNullException.ThrowIfNull(context);
 
@@ -38,4 +37,4 @@ public static class StartupContextEcsExtensions
             return builder;
         }
     }
-}
+}

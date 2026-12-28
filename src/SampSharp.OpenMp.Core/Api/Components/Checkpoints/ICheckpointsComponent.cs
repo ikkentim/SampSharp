@@ -4,7 +4,7 @@
 /// This type represents a pointer to an unmanaged open.mp <see cref="ICheckpointsComponent" /> interface
 /// (the source of <see cref="IPlayerCheckpointEventHandler" /> events).
 /// </summary>
-[OpenMpApi(typeof(IComponent))]
+[OpenMpApi(typeof(IComponent), ServerLifetime = true)]
 public readonly partial struct ICheckpointsComponent
 {
     /// <inheritdoc />
@@ -13,6 +13,5 @@ public readonly partial struct ICheckpointsComponent
     /// <summary>
     /// Gets the event dispatcher for checkpoint enter/leave events.
     /// </summary>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IEventDispatcher<IPlayerCheckpointEventHandler> GetEventDispatcher();
-}
+    public partial IEventDispatcher<IPlayerCheckpointEventHandler> GetEventDispatcher();
+}

@@ -33,19 +33,13 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
     {
         get
         {
-            unsafe
-            {
-                return Core.GetGravity();
-            }
+            return Core.GetGravity();
         }
         set
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(value, -50.0f, nameof(value));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 50.0f, nameof(value));
-            unsafe
-            {
-                Core.SetGravity(value);
-            }
+            Core.SetGravity(value);
         }
     }
 
@@ -367,10 +361,7 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
 
     public void SetObjectsDefaultCameraCollision(bool disable)
     {
-        unsafe
-        {
-            Objects.SetDefaultCameraCollision(disable);
-        }
+        Objects.SetDefaultCameraCollision(disable);
     }
 
     public void SendClientMessage(Color color, string message)
@@ -378,10 +369,7 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
         ArgumentNullException.ThrowIfNull(message);
 
         Colour clr = color;
-        unsafe
-        {
-            Players.SendClientMessageToAll(ref clr, message);
-        }
+        Players.SendClientMessageToAll(ref clr, message);
     }
 
     public void SendClientMessage(Color color, string messageFormat, params object[] args)
@@ -426,34 +414,22 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
 
     public void GameText(string text, TimeSpan time, GameTextStyle style)
     {
-        unsafe
-        {
-            Players.SendGameTextToAll(text, time, (int)style);
-        }
+        Players.SendGameTextToAll(text, time, (int)style);
     }
 
     public void HideGameText(GameTextStyle style)
     {
-        unsafe
-        {
-            Players.HideGameTextForAll((int)style);
-        }
+        Players.HideGameTextForAll((int)style);
     }
 
     public void CreateExplosion(Vector3 position, ExplosionType type, float radius)
     {
-        unsafe
-        {
-            Players.CreateExplosionForAll(position, (int)type, radius);
-        }
+        Players.CreateExplosionForAll(position, (int)type, radius);
     }
 
     public void SetWeather(int weather)
     {
-        unsafe
-        {
-            Core.SetWeather(weather);
-        }
+        Core.SetWeather(weather);
     }
 
     private Vehicle CreateVehicle(bool isStatic, VehicleModelType type, Vector3 position, float rotation, int color1, int color2, int respawnDelay = -1, bool addSiren = false,
@@ -473,4 +449,4 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             return component;
         }
     }
-}
+}
