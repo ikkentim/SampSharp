@@ -18,6 +18,11 @@ public abstract partial class Extension : IDisposable
 
     private nint? _unmanagedCounterpart;
     private bool _isFreeing;
+    private bool _isDisposing;
+
+    // The extensibles which are currently freeing a managed extension. Contains duplicates when nested.
+    [ThreadStatic]
+    private static List<nint>? _freeingFrom;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Extension" /> class.
@@ -46,23 +51,32 @@ public abstract partial class Extension : IDisposable
     {
         // While the unmanaged side is freeing the extension it owns the unmanaged counterpart, so a call from Cleanup
         // must not remove or delete it again.
-        if (IsDisposed || _isFreeing)
+        if (IsDisposed || _isFreeing || _isDisposing)
         {
             return;
         }
 
-        Detach();
+        _isDisposing = true;
 
-        FreeUnmanagedResources();
-        GC.SuppressFinalize(this);
+        try
+        {
+            Detach();
 
-        Dispose(true);
+            FreeUnmanagedResources();
+            GC.SuppressFinalize(this);
+
+            Dispose(true);
+        }
+        finally
+        {
+            _isDisposing = false;
+        }
     }
 
     /// <summary>
-    /// When overridden in a derived class, performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources. This method is called by the public <see cref="Dispose()" /> method and the finalizer.
+    /// When overridden in a derived class, performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources. This method is called once, by the public <see cref="Dispose()" /> method, when the extensible removes or destroys the extension, or by the finalizer.
     /// </summary>
-    /// <param name="disposing"><see langword="true" /> if called from <see cref="Dispose()" />; <see langword="false" /> if called from the finalizer.</param>
+    /// <param name="disposing"><see langword="true" /> if called from <see cref="Dispose()" /> or when the extensible frees the extension; <see langword="false" /> if called from the finalizer.</param>
     protected virtual void Dispose(bool disposing)
     {
 
@@ -84,6 +98,7 @@ public abstract partial class Extension : IDisposable
     /// This method is called when the extension is being cleaned up. The extension may be cleaned up because it is
     /// being removed from an extensible or because the extensible is being disposed.
     /// </summary>
+    /// <remarks>Extensions cannot be added to or removed from that extensible while this method is running.</remarks>
     protected virtual void Cleanup()
     {
     }
@@ -169,6 +184,22 @@ public abstract partial class Extension : IDisposable
     internal bool IsAttached => _appliedTo.HasValue;
 
     /// <summary>
+    /// Gets a value indicating whether this extension is attached to the specified extensible.
+    /// </summary>
+    internal bool IsAttachedTo(IExtensible extensible)
+    {
+        return _appliedTo?.Handle == extensible.Handle;
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the specified extensible is in the middle of freeing a managed extension.
+    /// </summary>
+    internal static bool IsFreeingExtensionOf(IExtensible extensible)
+    {
+        return _freeingFrom?.Contains(extensible.Handle) == true;
+    }
+
+    /// <summary>
     /// Attaches the extension to the specified extensible.
     /// </summary>
     /// <param name="extensible">The extensible entity to attach this extension to.</param>
@@ -193,21 +224,52 @@ public abstract partial class Extension : IDisposable
     {
         _isFreeing = true;
 
+        // The unmanaged side is working with the extensions of the extensible until this method returns.
+        var extensible = _appliedTo?.Handle;
+        if (extensible.HasValue)
+        {
+            (_freeingFrom ??= []).Add(extensible.Value);
+        }
+
         try
         {
-            Cleanup();
+            RunGuarded(Cleanup);
+
             _appliedTo = null;
-        }
-        catch(Exception e)
-        {
-            SampSharpExceptionHandler.HandleException($"{GetType().FullName}.FreeExtension",e);
+
+            // no need to clean up the unmanaged counterpart - it's already being cleaned up by the caller
+            _unmanagedCounterpart = null;
+
+            // When called through Dispose, that method disposes after the extension has been removed.
+            if (!_isDisposing)
+            {
+#pragma warning disable CA1816 // The extensible disposes the extension here, so the finalizer must not do it again.
+                GC.SuppressFinalize(this);
+#pragma warning restore CA1816
+                RunGuarded(() => Dispose(true));
+            }
         }
         finally
         {
+            // Freed last so the extension can still be looked up while it is being disposed.
             FreeHandle();
 
-            // no need to clean up the unmanaged counterpart - it's already been cleaned up by the caller
-            _unmanagedCounterpart = null;
+            if (extensible.HasValue)
+            {
+                _freeingFrom!.Remove(extensible.Value);
+            }
+        }
+    }
+
+    private void RunGuarded(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            SampSharpExceptionHandler.HandleException($"{GetType().FullName}.FreeExtension", e);
         }
     }
 

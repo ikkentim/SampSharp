@@ -23,6 +23,7 @@ public readonly struct MainThreadTaskAwaiter : INotifyCompletion
         if (SynchronizationContextExtension.Active.IsMainThread())
         {
             continuation();
+            return;
         }
 
         SynchronizationContextExtension.Active.Invoke(continuation);
