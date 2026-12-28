@@ -85,4 +85,13 @@ public static class AnalyzerIds
         true,
         "Methods which resolve to the same native export must have the same native signature. Use 'OpenMpApiOverload' or 'OpenMpApiFunction' to select the export each method calls.",
         customTags: WellKnownDiagnosticTags.CompilationEnd);
+
+    public static readonly DiagnosticDescriptor Sash0010ApiStructMethodMustBeUnsafe = new(
+        "SASH0010",
+        "open.mp api struct method must be unsafe",
+        "open.mp api function '{0}' must be marked as unsafe",
+        DiagnosticCategories.Correctness,
+        DiagnosticSeverity.Error,
+        true,
+        "Partial methods of an open.mp api struct call native code through a handle of which the lifetime is not tracked, so they must be marked as unsafe.");
 }

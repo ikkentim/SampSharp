@@ -80,7 +80,7 @@ The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` 
 
 ### Analyzer
 
-Diagnostics `SASH0001`-`SASH0009` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`. `SASH0009` uses the marshalling logic in `SampSharp.CodeGeneration.Shared` to determine native signatures.
+Diagnostics `SASH0001`-`SASH0010` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`. `SASH0009` uses the marshalling logic in `SampSharp.CodeGeneration.Shared` to determine native signatures.
 
 ## Building
 
@@ -143,7 +143,7 @@ dotnet build SampSharp.slnx -p:Features=updated-memory-safety-rules -p:LangVersi
 - Put `unsafe` on a member only when callers must take care (it becomes *requires-unsafe*), such as for pointer types in its signature. Fields of a pointer type or in an explicit layout struct need it too.
 - Declare P/Invoke as `[DllImport]` `static unsafe extern` (`safe` needs a preview language version). Do not use `[LibraryImport]`: the .NET 10 generator emits `unsafe partial class`.
 - Source generators must emit code which follows the same rules.
-- A member is *requires-unsafe* when its caller must guarantee something it cannot check. API struct handles are not tracked, so every member which calls native code through one is `unsafe`. Getting or holding a handle is safe.
+- A member is *requires-unsafe* when its caller must guarantee something it cannot check. API struct handles are not tracked, so every member which calls native code through one is `unsafe`. Getting or holding a handle is safe. `SASH0010` checks this for `partial` methods; review hand-written members which use a handle.
 - Document the obligation of an `unsafe` member in a `/// <safety>` block.
 - ECS code stays safe: components check that they are alive before they use their handle and call native code in `unsafe` blocks. ECS members which accept a handle from the caller are `unsafe`.
 

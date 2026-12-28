@@ -6,4 +6,5 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 SASH0009 | Correctness | Error |
+SASH0010 | Correctness | Error |
 
