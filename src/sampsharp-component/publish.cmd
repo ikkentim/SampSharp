@@ -9,6 +9,10 @@ cd /d "..\.."
 set "ROOTDIR=%CD%"
 set "BUILDDIR=%ROOTDIR%\build\cmake\component"
 set "ARTIFACTDIR=%ROOTDIR%\build\artifacts\sampsharp-component"
+if /i "%~1"=="x86" (
+    set "BUILDDIR=%ROOTDIR%\build\cmake\component-x86"
+    set "ARTIFACTDIR=%ROOTDIR%\build\artifacts\sampsharp-component-x86"
+)
 
 popd
 

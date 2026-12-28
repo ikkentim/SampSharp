@@ -6,57 +6,18 @@ on:
       - '1.*'
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
-      - name: Setup CMake
-        uses: lukka/get-cmake@latest
-
-      - name: Build open.mp component
-        run: .\build.cmd component publish
-
-      - name: Upload Windows component
-        uses: actions/upload-artifact@v7
-        with:
-          name: component-windows
-          path: build/artifacts/sampsharp-component/
-          if-no-files-found: error
-
-  build-linux:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y gcc g++ cmake
-
-      - name: Build open.mp component
-        run: ./build.sh component publish
-
-      - name: Upload Linux component
-        uses: actions/upload-artifact@v7
-        with:
-          name: component-linux
-          path: build/artifacts/sampsharp-component/
-          if-no-files-found: error
+  component:
+    uses: ./.github/workflows/component.yml
 
   docker:
-    needs: build-linux
+    needs: component
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/docker.yml
 
   release:
-    needs: [build-windows, build-linux]
+    needs: component
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -72,27 +33,35 @@ jobs:
       - name: Download Windows component
         uses: actions/download-artifact@v8
         with:
-          name: component-windows
+          name: component-win-x64
           path: ./component-windows
+
+      - name: Download Windows x86 component
+        uses: actions/download-artifact@v8
+        with:
+          name: component-win-x86
+          path: ./component-windows-x86
 
       - name: Download Linux component
         uses: actions/download-artifact@v8
         with:
-          name: component-linux
+          name: component-linux-x64
           path: ./component-linux
 
       - name: Download open.mp server
-        run: bash .github/scripts/download-openmp-server.sh openmp win-x64 linux-x64
+        run: bash .github/scripts/download-openmp-server.sh openmp win-x64 win-x86 linux-x64
 
       - name: Create release packages
         run: |
           package="SampSharp-${VERSION}"
 
-          mkdir -p "windows/$package/components" "linux/$package/components"
+          mkdir -p "windows/$package/components" "windows-x86/$package/components" "linux/$package/components"
           cp component-windows/SampSharp.dll component-windows/SampSharp.pdb "windows/$package/components/"
+          cp component-windows-x86/SampSharp.dll component-windows-x86/SampSharp.pdb "windows-x86/$package/components/"
           cp component-linux/SampSharp.so "linux/$package/components/"
 
           (cd windows && zip -r "../$package-windows-x64.zip" "$package/")
+          (cd windows-x86 && zip -r "../$package-windows-x86.zip" "$package/")
           (cd linux && zip -r "../$package-linux-x64.zip" "$package/")
 
       - name: Create Release
@@ -103,6 +72,7 @@ jobs:
           prerelease: ${{ contains(env.VERSION, 'prerelease') || contains(env.VERSION, 'rc') }}
           files: |
             SampSharp-${{ env.VERSION }}-windows-x64.zip
+            SampSharp-${{ env.VERSION }}-windows-x86.zip
             SampSharp-${{ env.VERSION }}-linux-x64.zip
           fail_on_unmatched_files: true
 
@@ -110,8 +80,10 @@ jobs:
       - name: Pack NuGet packages
         env:
           OpenMpPackageSource: ${{ github.workspace }}/openmp/win-x64
+          OpenMpPackageSourceX86: ${{ github.workspace }}/openmp/win-x86
           OpenMpPackageSourceLinux: ${{ github.workspace }}/openmp/linux-x64
           SampSharpComponent: ${{ github.workspace }}/component-windows/SampSharp.dll
+          SampSharpComponentX86: ${{ github.workspace }}/component-windows-x86/SampSharp.dll
           SampSharpComponentLinux: ${{ github.workspace }}/component-linux/SampSharp.so
         run: ./build.sh libraries publish --version="${{ env.VERSION }}"
 

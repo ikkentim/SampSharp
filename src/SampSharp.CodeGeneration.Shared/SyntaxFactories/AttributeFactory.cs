@@ -17,6 +17,7 @@ public static class AttributeFactory
     private static readonly string GeneratedCodeFQN = $"global::{typeof(GeneratedCodeAttribute).FullName}";
     private static readonly string DllImportFQN = $"global::{typeof(DllImportAttribute).FullName}";
     private static readonly string CallingConventionFQN = $"global::{typeof(CallingConvention).FullName}";
+    private static readonly string UnmanagedFunctionPointerFQN = $"global::{typeof(UnmanagedFunctionPointerAttribute).FullName}";
 
     public static AttributeListSyntax GeneratedCode()
     {
@@ -54,6 +55,21 @@ public static class AttributeFactory
             SingletonSeparatedList(
                 Attribute(
                     ParseName(UnmanagedCallersOnlyFQN))));
+    }
+
+    public static AttributeListSyntax UnmanagedFunctionPointer(CallingConvention callingConvention = CallingConvention.Cdecl)
+    {
+        var conv = MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            ParseTypeName(CallingConventionFQN),
+            IdentifierName(callingConvention.ToString()));
+
+        return AttributeList(
+            SingletonSeparatedList(
+                Attribute(ParseName(UnmanagedFunctionPointerFQN),
+                    AttributeArgumentList(
+                        SingletonSeparatedList(
+                            AttributeArgument(conv))))));
     }
 
     public static AttributeListSyntax DllImport(string library, string entryPoint, CallingConvention callingConvention = CallingConvention.Cdecl)

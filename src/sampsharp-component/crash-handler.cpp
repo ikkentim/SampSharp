@@ -119,14 +119,14 @@ namespace sampsharp::crash
                 log("  %p  %s+0x%llx", addr, modName, static_cast<unsigned long long>(offset));
         }
 
-        // Safely read 8 bytes from a possibly-bad address. Returns false on fault.
-        // Extracted into its own function because MSVC forbids __try in functions
-        // with C++ objects that have destructors (e.g. std::lock_guard below).
-        bool safeRead64(const DWORD64 addr, DWORD64* out)
+        // Safely read a pointer-sized value from a possibly-bad address. Returns false
+        // on fault. Extracted into its own function because MSVC forbids __try in
+        // functions with C++ objects that have destructors (e.g. std::lock_guard below).
+        bool safeReadPtr(const uintptr_t addr, uintptr_t* out)
         {
             __try
             {
-                *out = *reinterpret_cast<DWORD64*>(addr);
+                *out = *reinterpret_cast<uintptr_t*>(addr);
                 return true;
             }
             __except (EXCEPTION_EXECUTE_HANDLER)
@@ -167,8 +167,8 @@ namespace sampsharp::crash
             {
                 log("[crash] PC is invalid (0x%llx) - recovering caller from [Rsp]",
                     static_cast<unsigned long long>(walkCtx.Rip));
-                DWORD64 retAddr = 0;
-                if (safeRead64(walkCtx.Rsp, &retAddr))
+                uintptr_t retAddr = 0;
+                if (safeReadPtr(walkCtx.Rsp, &retAddr))
                 {
                     walkCtx.Rip = retAddr;
                     walkCtx.Rsp += sizeof(DWORD64);
@@ -215,12 +215,16 @@ namespace sampsharp::crash
             if (walked == 0)
             {
                 log("[crash] stack walk yielded 0 frames - scanning raw stack for return addresses:");
-                const DWORD64 rsp = ctx->Rsp;
+#ifdef _M_X64
+                const uintptr_t sp = ctx->Rsp;
+#else
+                const uintptr_t sp = ctx->Esp;
+#endif
                 int found = 0;
                 for (int i = 0; i < 512 && found < 32; ++i)
                 {
-                    DWORD64 val = 0;
-                    if (!safeRead64(rsp + i * sizeof(DWORD64), &val))
+                    uintptr_t val = 0;
+                    if (!safeReadPtr(sp + i * sizeof(uintptr_t), &val))
                         break;
                     if (val < 0x10000)
                         continue;

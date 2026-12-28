@@ -13,7 +13,9 @@ namespace TestEvents
             /// <summary>Gets the singleton instance of the <see cref = "EventHandlerMarshaller"/>.</summary>
             public static EventHandlerMarshaller Instance { get; } = new();
 
+            [global::System.Runtime.InteropServices.UnmanagedFunctionPointerAttribute(global::System.Runtime.InteropServices.CallingConvention.Cdecl)]
             private delegate global::SampSharp.OpenMp.Core.BlittableBoolean OnSomeEvent_(int id, global::SampSharp.OpenMp.Core.Std.StringView __name_native);
+            [global::System.Runtime.InteropServices.UnmanagedFunctionPointerAttribute(global::System.Runtime.InteropServices.CallingConvention.Cdecl)]
             private delegate void OnOtherEvent_(int value);
             /// <inheritdoc/>
             protected override (nint, object) Create(IMyEventHandler handler)

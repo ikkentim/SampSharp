@@ -87,10 +87,15 @@ public class InteropDeclarationTests
     [InlineData(typeof(WeaponSlots), 13 * 8)]
     [InlineData(typeof(SkillsArray), 11 * 2)]
     [InlineData(typeof(VehicleModelsArray), 212)]
-    [InlineData(typeof(CarriagesArray), 3 * 8)]
     public void Array_structs_should_match_the_native_size(Type type, int size)
     {
         Marshal.SizeOf(type).ShouldBe(size);
+    }
+
+    [Fact]
+    public void CarriagesArray_should_hold_three_pointers()
+    {
+        Marshal.SizeOf<CarriagesArray>().ShouldBe(3 * IntPtr.Size);
     }
 
     [Fact]

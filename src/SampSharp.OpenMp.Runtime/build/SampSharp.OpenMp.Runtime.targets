@@ -7,14 +7,15 @@
         (config.json, components, scriptfiles, ...) is copied over it. Components from elsewhere can be added with
         OpenMpComponent items.
         Set OpenMpServerDir to use your own server instead: it runs where it is and nothing is copied.
+        On Windows, set OpenMpPlatform to win-x86 to use the 32-bit server. This needs the x86 .NET runtime.
     -->
     <PropertyGroup>
-        <_OpenMpPlatform Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</_OpenMpPlatform>
-        <_OpenMpPlatform Condition="$([MSBuild]::IsOSPlatform('Linux'))">linux-x64</_OpenMpPlatform>
+        <OpenMpPlatform Condition="'$(OpenMpPlatform)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</OpenMpPlatform>
+        <OpenMpPlatform Condition="'$(OpenMpPlatform)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</OpenMpPlatform>
         <_OpenMpExecutable>omp-server</_OpenMpExecutable>
         <_OpenMpExecutable Condition="$([MSBuild]::IsOSPlatform('Windows'))">omp-server.exe</_OpenMpExecutable>
-        <OpenMpPackageDir Condition="'$(OpenMpPackageDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'server', '$(_OpenMpPlatform)'))</OpenMpPackageDir>
-        <_OpenMpEnabled Condition="'$(OutputType)' == 'Exe' And '$(_OpenMpPlatform)' != '' And ('$(OpenMpServerDir)' != '' Or Exists('$(OpenMpPackageDir)'))">true</_OpenMpEnabled>
+        <OpenMpPackageDir Condition="'$(OpenMpPackageDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'server', '$(OpenMpPlatform)'))</OpenMpPackageDir>
+        <_OpenMpEnabled Condition="'$(OutputType)' == 'Exe' And '$(OpenMpPlatform)' != '' And ('$(OpenMpServerDir)' != '' Or Exists('$(OpenMpPackageDir)'))">true</_OpenMpEnabled>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true'">
@@ -59,6 +60,11 @@
         <Copy SourceFiles="@(_OpenMpOverlayFile)"
               DestinationFiles="@(_OpenMpOverlayFile->'$(OpenMpRunDir)%(RecursiveDir)%(Filename)%(Extension)')"
               SkipUnchangedFiles="true" />
+    </Target>
+
+    <Target Name="CheckOpenMpPlatform" AfterTargets="Build" Condition="'$(OutputType)' == 'Exe' And '$(OpenMpServerDir)' == ''">
+        <Error Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(OpenMpPlatform)' != 'win-x64' And '$(OpenMpPlatform)' != 'win-x86'" Text="OpenMpPlatform must be win-x64 or win-x86 on Windows, not '$(OpenMpPlatform)'." />
+        <Error Condition="$([MSBuild]::IsOSPlatform('Linux')) And '$(OpenMpPlatform)' != 'linux-x64'" Text="OpenMpPlatform must be linux-x64 on Linux, not '$(OpenMpPlatform)'." />
     </Target>
 
     <Target Name="CheckOpenMpServer" AfterTargets="Build" Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpServerDir)' != ''">

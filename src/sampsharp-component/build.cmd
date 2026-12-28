@@ -1,5 +1,5 @@
 @echo off
-REM Build script for SampSharp component (x64) on Windows
+REM Build script for SampSharp component on Windows: x64, or 32-bit with the argument "x86"
 
 pushd "%~dp0"
 
@@ -8,6 +8,11 @@ cd /d "..\.."
 set "ROOTDIR=%CD%"
 set "SRCDIR=%ROOTDIR%\src\sampsharp-component"
 set "BUILDDIR=%ROOTDIR%\build\cmake\component"
+set "PLATFORM_ARG="
+if /i "%~1"=="x86" (
+    set "BUILDDIR=%ROOTDIR%\build\cmake\component-x86"
+    set "PLATFORM_ARG=-A Win32"
+)
 
 popd
 
@@ -18,8 +23,8 @@ echo.
 
 if not exist "%BUILDDIR%" mkdir "%BUILDDIR%"
 
-REM Configure with x64 architecture
-cmake -S "%SRCDIR%" -B "%BUILDDIR%" -T ClangCL -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+REM Configure, for x64 unless another platform was given
+cmake -S "%SRCDIR%" -B "%BUILDDIR%" -T ClangCL %PLATFORM_ARG% -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 if errorlevel 1 exit /b 1
 
 REM Build

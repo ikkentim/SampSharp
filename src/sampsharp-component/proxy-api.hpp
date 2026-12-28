@@ -3,6 +3,7 @@
 #include <type_traits>
 #include <exception>
 #include <cstdio>
+#include <types.hpp>
 
 #include "platform.hpp"
 
@@ -68,6 +69,44 @@ namespace sampsharp
         else
         {
             proxy_default_unsupported<T>(name);
+        }
+    }
+
+    // StringView as a return type. MSVC returns a class with constructors through a hidden pointer, but on 32-bit x86
+    // C# expects an 8 byte struct in EDX:EAX, as MSVC does for a plain struct.
+    struct StringViewResult
+    {
+        const char* data;
+        size_t length;
+
+        static StringViewResult from(StringView value) { return {value.data(), value.length()}; }
+    };
+
+    template <typename T>
+    struct proxy_return
+    {
+        using type = T;
+    };
+
+    template <>
+    struct proxy_return<StringView>
+    {
+        using type = StringViewResult;
+    };
+
+    template <typename T>
+    using proxy_return_t = typename proxy_return<T>::type;
+
+    template <typename T, typename F>
+    inline proxy_return_t<T> proxy_invoke(F&& call)
+    {
+        if constexpr (std::is_same_v<T, StringView>)
+        {
+            return StringViewResult::from(call());
+        }
+        else
+        {
+            return call();
         }
     }
 } // namespace sampsharp
@@ -203,14 +242,15 @@ namespace sampsharp
 #define _EXPAND_INIT25(type, ...) type##_(_25), _EXPAND_INIT24(__VA_ARGS__)
 
 #define __PROXY_IMPL(type_subject, type_return, method, proxy_name, ...)                                               \
-    extern "C" SDK_EXPORT type_return __CDECL proxy_name(                                                              \
+    extern "C" SDK_EXPORT ::sampsharp::proxy_return_t<type_return> __CDECL proxy_name(                                 \
         type_subject* subject __VA_OPT__(, _EXPAND_PARAM(, , ##__VA_ARGS__)))                                          \
     {                                                                                                                  \
         if (!subject)                                                                                                  \
         {                                                                                                              \
-            return ::sampsharp::proxy_default<type_return>(#proxy_name);                                               \
+            return ::sampsharp::proxy_default<::sampsharp::proxy_return_t<type_return>>(#proxy_name);                  \
         }                                                                                                              \
-        return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__)));                                              \
+        return ::sampsharp::proxy_invoke<type_return>(                                                                 \
+            [&]() -> decltype(auto) { return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__))); });            \
     }                                                                                                                  \
     ABI_SIGNATURE(proxy_name)
 

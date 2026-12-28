@@ -76,7 +76,7 @@ public class SignatureAbiTests
 
         if (managed == "n")
         {
-            return native is "p" or "i8" or "u8" or "s8";
+            return native == "p" || native[0] is 'i' or 'u' or 's' && native[1..] == IntPtr.Size.ToString();
         }
 
         // Signed and unsigned integers of the same width are passed alike.

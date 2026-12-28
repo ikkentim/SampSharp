@@ -16,7 +16,7 @@ public static class VehicleData
     /// <param name="vehicleModel">The vehicle model ID.</param>
     /// <param name="componentId">The component ID to check.</param>
     /// <returns><see langword="true" /> if the component is valid for the vehicle model; otherwise, <see langword="false" />.</returns>
-    [DllImport("SampSharp", EntryPoint = "vehicles_isValidComponentForVehicleModel")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_isValidComponentForVehicleModel", CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool IsValidComponentForVehicleModel(int vehicleModel, int componentId);
 
@@ -25,7 +25,7 @@ public static class VehicleData
     /// </summary>
     /// <param name="component">The component ID.</param>
     /// <returns>The slot ID of the component.</returns>
-    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleComponentSlot")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleComponentSlot", CallingConvention = CallingConvention.Cdecl)]
     public static extern int GetVehicleComponentSlot(int component);
 
     /// <summary>
@@ -35,7 +35,7 @@ public static class VehicleData
     /// <param name="type">The type of information to retrieve.</param>
     /// <param name="outInfo">The output parameter to store the retrieved information.</param>
     /// <returns><see langword="true" /> if the information was successfully retrieved; otherwise, <see langword="false" />.</returns>
-    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleModelInfo")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleModelInfo", CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool GetVehicleModelInfo(int model, VehicleModelInfoType type, out Vector3 outInfo);
 
@@ -47,7 +47,7 @@ public static class VehicleData
     /// <param name="colour2">The output parameter for the second color.</param>
     /// <param name="colour3">The output parameter for the third color.</param>
     /// <param name="colour4">The output parameter for the fourth color.</param>
-    [DllImport("SampSharp", EntryPoint = "vehicles_getRandomVehicleColour")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getRandomVehicleColour", CallingConvention = CallingConvention.Cdecl)]
     public static extern void GetRandomVehicleColour(int modelId, out int colour1, out int colour2, out int colour3, out int colour4);
 
     /// <summary>
@@ -56,7 +56,7 @@ public static class VehicleData
     /// <param name="index">The color index.</param>
     /// <param name="alpha">The alpha value of the color. Default is 0xFF.</param>
     /// <returns>The color value corresponding to the index.</returns>
-    [DllImport("SampSharp", EntryPoint = "vehicles_carColourIndexToColour")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_carColourIndexToColour", CallingConvention = CallingConvention.Cdecl)]
     public static extern Colour CarColourIndexToColour(int index, uint alpha = 0xFF);
 
     /// <summary>
@@ -64,7 +64,7 @@ public static class VehicleData
     /// </summary>
     /// <param name="model">The vehicle model ID.</param>
     /// <returns>The number of passenger seats in the vehicle model.</returns>
-    [DllImport("SampSharp", EntryPoint = "vehicles_getVehiclePassengerSeats")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getVehiclePassengerSeats", CallingConvention = CallingConvention.Cdecl)]
     public static extern byte GetVehiclePassengerSeats(int model);
 }
 #pragma warning restore CA1401
