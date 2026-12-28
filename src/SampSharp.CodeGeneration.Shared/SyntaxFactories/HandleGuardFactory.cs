@@ -22,7 +22,7 @@ public static class HandleGuardFactory
         return Guard("ThrowIfFreed", typeName, memberName);
     }
 
-    private static StatementSyntax Guard(string guard, string typeName, string memberName)
+    private static ExpressionStatementSyntax Guard(string guard, string typeName, string memberName)
     {
         return ExpressionStatement(
             InvocationExpression(

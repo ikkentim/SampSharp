@@ -40,7 +40,7 @@ public readonly struct FlatHashSetStringView : IReadOnlyCollection<string?>
 
         while (iter != End())
         {
-            string value;
+            string? value;
             unsafe
             {
                 value = iter.Get<StringView>().ToString();

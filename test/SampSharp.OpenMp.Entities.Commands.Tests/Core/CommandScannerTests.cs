@@ -52,7 +52,7 @@ public class CommandScannerTests
         logger.Verify(l => l.Log(
                 LogLevel.Warning,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((state, _) => LogStateContains(state, messageFragment)),
+                It.Is<It.IsAnyType>((state, _) => LogStateContains(state!, messageFragment)),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             times);

@@ -33,8 +33,8 @@ public class OpenMpApiAttribute(params Type[] baseTypeList) : Attribute
     /// </summary>
     public string? NativeTypeName { get; set; }
 
-    /// <summary>
-    /// Gets or sets how long the native object lives. Defaults to <see cref="OpenMpApiLifetime.Untracked" />.
-    /// </summary>
+    /// <summary>
+    /// Gets or sets how long the native object lives. Defaults to <see cref="OpenMpApiLifetime.Untracked" />.
+    /// </summary>
     public OpenMpApiLifetime Lifetime { get; set; }
 }
