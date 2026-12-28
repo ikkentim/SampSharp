@@ -10,7 +10,7 @@ internal static class LaunchInstructions
         Console.ForegroundColor = ConsoleColor.DarkRed;
         Console.WriteLine("ERROR: This SampSharp gamemode must be run using an open.mp server.");
         Console.ResetColor();
-        Console.WriteLine("See https://sampsharp.net/docs/getting-started.html for more information.");
+        Console.WriteLine("See https://sampsharp.net/docs/getting-started/quick-start.html for more information.");
         Console.WriteLine();
     }
 }
