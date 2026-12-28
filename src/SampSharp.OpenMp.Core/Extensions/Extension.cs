@@ -17,6 +17,7 @@ public abstract partial class Extension : IDisposable
     private GCHandle? _gcHandle;
 
     private nint? _unmanagedCounterpart;
+    private bool _isFreeing;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Extension" /> class.
@@ -43,7 +44,9 @@ public abstract partial class Extension : IDisposable
     /// </summary>
     public void Dispose()
     {
-        if (IsDisposed)
+        // While the unmanaged side is freeing the extension it owns the unmanaged counterpart, so a call from Cleanup
+        // must not remove or delete it again.
+        if (IsDisposed || _isFreeing)
         {
             return;
         }
@@ -161,6 +164,11 @@ public abstract partial class Extension : IDisposable
     }
 
     /// <summary>
+    /// Gets a value indicating whether this extension is attached to an extensible.
+    /// </summary>
+    internal bool IsAttached => _appliedTo.HasValue;
+
+    /// <summary>
     /// Attaches the extension to the specified extensible.
     /// </summary>
     /// <param name="extensible">The extensible entity to attach this extension to.</param>
@@ -183,6 +191,8 @@ public abstract partial class Extension : IDisposable
     /// </summary>
     private void FreeExtension()
     {
+        _isFreeing = true;
+
         try
         {
             Cleanup();
