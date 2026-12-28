@@ -225,4 +225,4 @@ public readonly partial struct IPlayerPool
     {
         return (IReadOnlyPool<IPlayer>)this;
     }
-}
+}

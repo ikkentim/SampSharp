@@ -63,4 +63,4 @@ public readonly struct BlittableStructRef<T> where T : struct
     {
         return HasValue ? Value : defaultValue;
     }
-}
+}

@@ -31,4 +31,4 @@ internal sealed class GangZoneSystem : DisposableSystem, IGangZoneEventHandler
             _eventDispatcher.Invoke(name, _entityProvider.GetEntity(player), _entityProvider.GetEntity(zone));
         }
     }
-}
+}

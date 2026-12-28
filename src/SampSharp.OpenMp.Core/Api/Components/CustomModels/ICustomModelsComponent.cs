@@ -59,4 +59,4 @@ public readonly partial struct ICustomModelsComponent
     /// <param name="txdPath">When the method returns, contains the TXD file path.</param>
     /// <returns><c>true</c> if the paths were retrieved successfully; otherwise, <c>false</c>.</returns>
     public partial bool GetCustomModelPath(int modelId, out string? dffPath, out string? txdPath);
-}
+}

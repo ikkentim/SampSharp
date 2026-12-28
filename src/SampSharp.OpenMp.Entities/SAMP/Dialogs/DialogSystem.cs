@@ -48,4 +48,4 @@ internal sealed class DialogSystem : DisposableSystem, IPlayerDialogEventHandler
 
         player.Destroy();
     }
-}
+}

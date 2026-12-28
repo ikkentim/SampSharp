@@ -500,4 +500,4 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     [LoggerMessage(LogLevel.Warning, "Boolean console variable \"{Name}\" retrieved as integer.")]
     private partial void LogBooleanRetrievedAsInteger(string name);
-}
+}

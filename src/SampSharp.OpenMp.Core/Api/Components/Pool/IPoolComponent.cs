@@ -18,4 +18,4 @@ public readonly partial struct IPoolComponent<T> where T : unmanaged, IIDProvide
             return new IPool<T>(IPoolComponentInterop.cast_IPoolComponent_to_IPool(_handle));
         }
     }
-}
+}

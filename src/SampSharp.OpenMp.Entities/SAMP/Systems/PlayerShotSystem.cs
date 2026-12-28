@@ -53,4 +53,4 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
             return _eventDispatcher.InvokeAs("OnPlayerShotPlayerObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target, player), bulletData);
         }
     }
-}
+}

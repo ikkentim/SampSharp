@@ -25,4 +25,4 @@ public readonly partial struct IActorsComponent
     /// <param name="angle">The facing angle of the actor.</param>
     /// <returns>The created actor instance.</returns>
     public partial IActor Create(int skin, Vector3 pos, float angle);
-}
+}

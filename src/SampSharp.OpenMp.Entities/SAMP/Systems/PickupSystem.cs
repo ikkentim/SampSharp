@@ -26,4 +26,4 @@ internal sealed class PickupSystem : DisposableSystem, IPickupEventHandler
                 _entityProvider.GetEntity(pickup));
         }
     }
-}
+}

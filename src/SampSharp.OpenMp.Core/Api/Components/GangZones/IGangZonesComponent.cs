@@ -70,4 +70,4 @@ public readonly partial struct IGangZonesComponent
     /// <param name="legacy">The legacy gang zone ID.</param>
     /// <param name="real">The real gang zone ID to assign.</param>
     public partial void SetLegacyID(int legacy, int real);
-}
+}

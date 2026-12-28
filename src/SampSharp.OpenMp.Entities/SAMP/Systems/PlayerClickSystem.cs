@@ -30,4 +30,4 @@ internal sealed class PlayerClickSystem : DisposableSystem, IPlayerClickEventHan
             _eventDispatcher.Invoke("OnPlayerClickPlayer", _entityProvider.GetEntity(player), _entityProvider.GetEntity(clicked), source);
         }
     }
-}
+}

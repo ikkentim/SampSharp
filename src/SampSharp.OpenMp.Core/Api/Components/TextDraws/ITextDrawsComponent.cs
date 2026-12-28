@@ -32,4 +32,4 @@ public readonly partial struct ITextDrawsComponent
     /// <returns>The created text draw.</returns>
     [OpenMpApiOverload("_model")]
     public partial ITextDraw Create(Vector2 position, int model);
-}
+}

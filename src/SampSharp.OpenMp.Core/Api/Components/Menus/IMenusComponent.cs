@@ -27,4 +27,4 @@ public readonly partial struct IMenusComponent
     /// <param name="col2Width">The width of the second column (if applicable).</param>
     /// <returns>The created menu, or <c>null</c> if creation failed.</returns>
     public partial IMenu Create(string title, Vector2 position, byte columns, float col1Width, float col2Width);
-}
+}

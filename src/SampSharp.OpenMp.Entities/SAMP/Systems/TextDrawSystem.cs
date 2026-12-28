@@ -51,4 +51,4 @@ internal sealed class TextDrawSystem : DisposableSystem, ITextDrawEventHandler
                 _entityProvider.GetEntity(player));
         }
     }
-}
+}

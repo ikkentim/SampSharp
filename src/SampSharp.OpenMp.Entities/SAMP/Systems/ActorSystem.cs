@@ -43,4 +43,4 @@ internal sealed class ActorSystem : DisposableSystem, IActorEventHandler
             _eventDispatcher.Invoke("OnActorStreamIn", _entityProvider.GetEntity(actor), _entityProvider.GetEntity(forPlayer));
         }
     }
-}
+}

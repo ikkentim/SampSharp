@@ -27,4 +27,4 @@ public readonly partial struct IClassesComponent
     /// <param name="weapons">The weapons assigned to the class.</param>
     /// <returns>The newly created class object.</returns>
     public partial IClass Create(int skin, int team, Vector3 spawn, float angle, ref WeaponSlots weapons);
-}
+}

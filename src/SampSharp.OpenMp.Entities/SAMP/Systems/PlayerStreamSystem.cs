@@ -29,4 +29,4 @@ internal sealed class PlayerStreamSystem : DisposableSystem, IPlayerStreamEventH
             _eventDispatcher.Invoke("OnPlayerStreamOut", _entityProvider.GetEntity(player), _entityProvider.GetEntity(forPlayer));
         }
     }
-}
+}

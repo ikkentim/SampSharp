@@ -27,4 +27,4 @@ public record SampSharpEnvironment(Assembly EntryAssembly, ICore Core, IComponen
     {
         return Core.GetPlayers();
     }
-}
+}

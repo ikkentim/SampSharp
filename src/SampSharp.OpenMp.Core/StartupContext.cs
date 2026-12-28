@@ -175,4 +175,4 @@ public sealed class StartupContext : IStartupContext
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void OnFreeComponentDelegate(IComponent component);
-}
+}

@@ -365,4 +365,4 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
     [LoggerMessage(LogLevel.Error,
         "Event \"{EventName}\" argument count mismatch: dispatcher passed {ArgsLength} arg(s), handler {TargetSite}({HandlerParams}) expects {SourceParamCount}")]
     partial void LogEventArgumentsCountMismatch(string eventName, int argsLength, string targetSite, string handlerParams, int sourceParamCount);
-}
+}

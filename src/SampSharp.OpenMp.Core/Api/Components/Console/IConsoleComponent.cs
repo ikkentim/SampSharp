@@ -30,4 +30,4 @@ public readonly partial struct IConsoleComponent
     /// <param name="message">The message to send.</param>
     /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
     public unsafe partial void SendMessage(ref ConsoleCommandSenderData recipient, string message);
-}
+}

@@ -60,4 +60,4 @@ public readonly partial struct IPickupsComponent
     /// <param name="legacy">The legacy pickup ID.</param>
     /// <param name="real">The real pickup ID to assign.</param>
     public partial void SetLegacyID(int legacy, int real);
-}
+}

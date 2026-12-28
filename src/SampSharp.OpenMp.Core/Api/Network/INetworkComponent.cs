@@ -14,4 +14,4 @@ public readonly partial struct INetworkComponent
     /// </summary>
     /// <returns>The network.</returns>
     public partial INetwork GetNetwork();
-}
+}

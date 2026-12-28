@@ -38,4 +38,4 @@ public readonly partial struct IObjectsComponent
     /// <param name="drawDist">The draw distance of the object. Defaults to 0.</param>
     /// <returns>A new instance of <see cref="IObject" />.</returns>
     public partial IObject Create(int modelID, Vector3 position, Vector3 rotation, float drawDist = 0);
-}
+}

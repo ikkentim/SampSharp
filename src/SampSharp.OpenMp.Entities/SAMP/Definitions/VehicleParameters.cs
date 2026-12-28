@@ -53,4 +53,4 @@ public record struct VehicleParameters(
     {
         return Unsafe.As<VehicleParameters, VehicleParams>(ref this);
     }
-}
+}

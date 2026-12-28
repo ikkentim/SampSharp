@@ -22,4 +22,4 @@ internal sealed class PlayerUpdateSystem : DisposableSystem, IPlayerUpdateEventH
             return _eventDispatcher.InvokeAs("OnPlayerUpdate", true, _entityProvider.GetEntity(player), now);
         }
     }
-}
+}

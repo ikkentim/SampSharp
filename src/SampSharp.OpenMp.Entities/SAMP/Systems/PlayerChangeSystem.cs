@@ -53,4 +53,4 @@ internal sealed class PlayerChangeSystem : DisposableSystem, IPlayerChangeEventH
             _eventDispatcher.Invoke("OnPlayerKeyStateChange", _entityProvider.GetEntity(player), newKeys, oldKeys);
         }
     }
-}
+}

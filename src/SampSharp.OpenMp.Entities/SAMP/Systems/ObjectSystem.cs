@@ -70,4 +70,4 @@ internal sealed class ObjectSystem : DisposableSystem, IObjectEventHandler
             _eventDispatcher.Invoke("OnPlayerAttachedObjectEdited", _entityProvider.GetEntity(player), index, saved, data);
         }
     }
-}
+}

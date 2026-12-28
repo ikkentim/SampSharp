@@ -449,4 +449,4 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             return component;
         }
     }
-}
+}

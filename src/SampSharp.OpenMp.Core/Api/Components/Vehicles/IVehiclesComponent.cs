@@ -38,4 +38,4 @@ public readonly partial struct IVehiclesComponent
     /// </summary>
     /// <returns>The event dispatcher for vehicle events.</returns>
     public partial IEventDispatcher<IVehicleEventHandler> GetEventDispatcher();
-}
+}

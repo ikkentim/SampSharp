@@ -32,4 +32,4 @@ internal sealed class MenuSystem : DisposableSystem, IMenuEventHandler
                 _entityProvider.GetEntity(player));
         }
     }
-}
+}

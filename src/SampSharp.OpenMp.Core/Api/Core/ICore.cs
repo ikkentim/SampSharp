@@ -136,4 +136,4 @@ public readonly partial struct ICore
     /// </summary>
     /// <returns>The version hash.</returns>
     public partial string GetVersionHash();
-}
+}

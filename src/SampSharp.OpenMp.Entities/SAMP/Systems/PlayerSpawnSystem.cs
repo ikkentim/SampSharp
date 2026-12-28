@@ -29,4 +29,4 @@ internal sealed class PlayerSpawnSystem : DisposableSystem, IPlayerSpawnEventHan
             _eventDispatcher.Invoke("OnPlayerSpawn", _entityProvider.GetEntity(player));
         }
     }
-}
+}

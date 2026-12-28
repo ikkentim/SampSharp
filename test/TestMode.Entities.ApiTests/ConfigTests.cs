@@ -111,4 +111,4 @@ public class ConfigTests : TestBase
         var value = _configService.GetBool(boolKey);
         value.ShouldNotBeNull();
     }
-}
+}

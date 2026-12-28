@@ -51,4 +51,4 @@ internal sealed class ConsoleSystem : DisposableSystem, IConsoleEventHandler
 
         _eventDispatcher.Invoke("OnConsoleCommandListRequest", collection);
     }
-}
+}

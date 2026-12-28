@@ -52,4 +52,4 @@ public readonly partial struct ITextLabelsComponent
     /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
     [OpenMpApiOverload("_vehicle")]
     public unsafe partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IVehicle attach);
-}
+}

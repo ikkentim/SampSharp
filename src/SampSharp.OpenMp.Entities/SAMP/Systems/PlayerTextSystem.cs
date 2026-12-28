@@ -29,4 +29,4 @@ internal sealed class PlayerTextSystem : DisposableSystem, IPlayerTextEventHandl
             return _eventDispatcher.InvokeAs("OnPlayerCommandText", false, _entityProvider.GetEntity(player), message);
         }
     }
-}
+}

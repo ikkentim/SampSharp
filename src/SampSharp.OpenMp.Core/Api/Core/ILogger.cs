@@ -83,4 +83,4 @@ public readonly partial struct ILogger
             }
         }
     }
-}
+}

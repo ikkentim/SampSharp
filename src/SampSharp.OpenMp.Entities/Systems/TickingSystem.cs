@@ -24,4 +24,4 @@ internal sealed class TickingSystem : DisposableSystem, ICoreEventHandler
         
         AddDisposable(environment.AddEventHandler(x => x.GetEventDispatcher(), this));
     }
-}
+}

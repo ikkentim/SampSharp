@@ -8,4 +8,4 @@ public readonly partial struct IRecordingsComponent
 {
     /// <inheritdoc />
     public static UID ComponentId => new(0x871144D399F5F613);
-}
+}

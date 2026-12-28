@@ -153,4 +153,4 @@ public static class SymbolExtensions
             ? $"{symbol.MetadataName}.g.cs"
             : $"{symbol.ContainingNamespace.ToDisplayString()}.{symbol.MetadataName}.g.cs";
     }
-}
+}

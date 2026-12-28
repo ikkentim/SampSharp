@@ -39,4 +39,4 @@ public class OpenMpApiAttribute(params Type[] baseTypeList) : Attribute
     /// handle or a pointer. The generated code throws once open.mp has freed the object, while the server shuts down.
     /// </summary>
     public bool ServerLifetime { get; set; }
-}
+}

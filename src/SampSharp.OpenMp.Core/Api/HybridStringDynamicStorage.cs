@@ -31,4 +31,4 @@ internal readonly struct HybridStringDynamicStorage
     {
         Marshal.FreeHGlobal(data);
     }
-}
+}

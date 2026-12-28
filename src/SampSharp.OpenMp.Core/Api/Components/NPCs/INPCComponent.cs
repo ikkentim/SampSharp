@@ -103,4 +103,4 @@ public readonly partial struct INPCComponent
 
     /// <summary>Gets information about vehicle nodes, pedestrian nodes, and navigation nodes in a node file.</summary>
     public partial bool GetNodeInfo(int nodeId, out uint vehicleNodes, out uint pedNodes, out uint naviNodes);
-}
+}

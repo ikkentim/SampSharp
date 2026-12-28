@@ -161,4 +161,4 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
                 sirenState);
         }
     }
-}
+}

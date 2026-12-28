@@ -37,4 +37,4 @@ internal sealed class PlayerDamageSystem : DisposableSystem, IPlayerDamageEventH
             _eventDispatcher.Invoke("OnPlayerGiveDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(to), amount, weapon, part);
         }
     }
-}
+}

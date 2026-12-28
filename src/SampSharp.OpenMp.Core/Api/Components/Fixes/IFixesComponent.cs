@@ -35,4 +35,4 @@ public readonly partial struct IFixesComponent
     /// <param name="actor">The actor to clear animation for.</param>
     /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
     public unsafe partial void ClearAnimation(IPlayer player, IActor actor);
-}
+}

@@ -40,4 +40,4 @@ public readonly partial struct IComponentList
             return StructPointer.AsStruct<T>(componentHandle);
         }
     }
-}
+}

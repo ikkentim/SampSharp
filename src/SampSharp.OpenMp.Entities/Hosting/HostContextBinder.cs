@@ -40,4 +40,4 @@ internal sealed class HostContextBinder(IStartupContext context, EcsHostBuilder 
     {
         Dispose();
     }
-}
+}

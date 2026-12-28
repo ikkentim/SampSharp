@@ -141,4 +141,4 @@ public readonly struct HybridString16
     }
 
     private static Encoding Encoding => Encoding.UTF8;
-}
+}

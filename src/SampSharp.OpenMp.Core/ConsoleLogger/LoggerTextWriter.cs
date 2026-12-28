@@ -103,4 +103,4 @@ public class LoggerTextWriter(ILogger logger, LogLevel logLevel) : TextWriter
     {
         logger.LogLine(logLevel, line ?? string.Empty);
     }
-}
+}

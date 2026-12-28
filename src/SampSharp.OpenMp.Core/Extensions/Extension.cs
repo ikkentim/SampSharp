@@ -272,4 +272,4 @@ public abstract partial class Extension : IDisposable
 
     [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "ManagedExtensionImpl_getHandle", ExactSpelling = true)]
     private static unsafe extern nint GetHandle(nint handle);
-}
+}

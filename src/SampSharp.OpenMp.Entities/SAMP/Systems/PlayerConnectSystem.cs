@@ -45,4 +45,4 @@ internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEven
             _eventDispatcher.Invoke("OnPlayerClientInit", _entityProvider.GetEntity(player));
         }
     }
-}
+}

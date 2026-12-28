@@ -249,4 +249,4 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
                 pathId);
         }
     }
-}
+}

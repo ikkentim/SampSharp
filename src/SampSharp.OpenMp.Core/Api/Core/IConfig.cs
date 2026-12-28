@@ -209,4 +209,4 @@ public readonly partial struct IConfig
     /// <param name="key">The key of the variable.</param>
     /// <returns>A pointer to the value.</returns>
     public partial BlittableRef<bool> GetBool(string key);
-}
+}

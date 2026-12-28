@@ -14,4 +14,4 @@ public readonly partial struct IDialogsComponent
     /// </summary>
     /// <returns>An event dispatcher for <see cref="IPlayerDialogEventHandler" /> events.</returns>
     public partial IEventDispatcher<IPlayerDialogEventHandler> GetEventDispatcher();
-}
+}
