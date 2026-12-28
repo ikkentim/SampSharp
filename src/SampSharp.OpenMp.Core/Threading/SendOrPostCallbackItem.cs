@@ -39,31 +39,33 @@ internal sealed class SendOrPostCallbackItem : IDisposable
 
     public void Execute()
     {
-        try
+        if (_executionType == ExecutionType.Send)
         {
-            if (_executionType == ExecutionType.Send)
-            {
-                try
-                {
-                    _method!(_state);
-                }
-                catch (Exception e)
-                {
-                    Exception = e;
-                }
-                finally
-                {
-                    _asyncWaitHandle.Set();
-                }
-            }
-            else
+            try
             {
                 _method!(_state);
             }
+            catch (Exception e)
+            {
+                Exception = e;
+            }
+            finally
+            {
+                // The sender owns the item from here on. It may already have returned it to the pool and another thread
+                // may be using it again, so the item must not be touched after this.
+                _asyncWaitHandle.Set();
+            }
         }
-        finally
+        else
         {
-            _pool?.Return(this);
+            try
+            {
+                _method!(_state);
+            }
+            finally
+            {
+                _pool?.Return(this);
+            }
         }
     }
 }
