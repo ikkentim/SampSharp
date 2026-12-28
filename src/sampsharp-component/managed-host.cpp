@@ -1,6 +1,7 @@
 #include "managed-host.hpp"
 
 #include <cassert>
+#include <host_error_codes.h>
 #include <nethost.h>
 
 #if !defined WINDOWS
@@ -172,83 +173,87 @@ int ManagedHost::load_runtime(const char_t* config_path, load_assembly_and_get_f
 
 const char* ManagedHost::get_error(int code) const
 {
-    switch ((unsigned int)code)
+    // Not a host status code, so it cannot be a case in the switch below
+    if ((unsigned int)code == ERROR_MISSING_EXPORT)
     {
-    case 0x00000000:
+        return "Missing export fuction in host library";
+    }
+
+    switch (static_cast<StatusCode>(code))
+    {
+    case Success:
         return "Operation was successful";
-    case 0x00000001:
+    case Success_HostAlreadyInitialized:
         return "Initialization was successful, but another host context is already initialized";
-    case 0x00000002:
+    case Success_DifferentRuntimeProperties:
         return "Initialization was successful, but another host context is already initialized and the requested "
                "context specified runtime properties which are not the same";
-    case 0x80008081:
+    case InvalidArgFailure:
         return "One or more arguments are invalid";
-    case 0x80008082:
+    case CoreHostLibLoadFailure:
         return "Failed to load a hosting component";
-    case 0x80008083:
+    case CoreHostLibMissingFailure:
         return "One of the hosting components is missing";
-    case 0x80008084:
+    case CoreHostEntryPointFailure:
         return "One of the hosting components is missing a required entry point";
-    case 0x80008085:
+    case CurrentHostFindFailure:
         return "Failed to get the path of the current hosting component and determine the .NET installation location";
-    case 0x80008087:
+    case CoreClrResolveFailure:
         return "The `coreclr` library could not be found";
-    case 0x80008088:
+    case CoreClrBindFailure:
         return "Failed to load the `coreclr` library or finding one of the required entry points";
-    case 0x80008089:
+    case CoreClrInitFailure:
         return "Call to `coreclr_initialize` failed";
-    case 0x8000808a:
+    case CoreClrExeFailure:
         return "Call to `coreclr_execute_assembly` failed";
-    case 0x8000808b:
+    case ResolverInitFailure:
         return "Initialization of the `hostpolicy` dependency resolver failed";
-    case 0x8000808c:
+    case ResolverResolveFailure:
         return "Resolution of dependencies in `hostpolicy` failed";
-    case 0x8000808e:
+    case LibHostInitFailure:
         return "Initialization of the `hostpolicy` library failed";
-    case 0x80008092:
+    case LibHostInvalidArgs:
         return "Arguments to `hostpolicy` are invalid";
-    case 0x80008093:
+    case InvalidConfigFile:
         return "The `.runtimeconfig.json` file is invalid";
-    case 0x80008094:
+    case AppArgNotRunnable:
         return "[internal usage only]";
-    case 0x80008095:
+    case AppHostExeNotBoundFailure:
         return "`apphost` failed to determine which application to run";
-    case 0x80008096:
+    case FrameworkMissingFailure:
         return "Failed to find a compatible framework version";
-    case 0x80008097:
+    case HostApiFailed:
         return "Host command failed";
-    case 0x80008098:
+    case HostApiBufferTooSmall:
         return "Buffer provided to a host API is too small to fit the requested value";
-    case 0x8000809a:
+    case AppPathFindFailure:
         return "Application path imprinted in `apphost` doesn't exist";
-    case 0x8000809b:
+    case SdkResolveFailure:
         return "Failed to find the requested SDK";
-    case 0x8000809c:
+    case FrameworkCompatFailure:
         return "Application has multiple references to the same framework which are not compatible";
-    case 0x8000809d:
+    case FrameworkCompatRetry:
         return "[internal usage only]";
-    case 0x8000809f:
+    case BundleExtractionFailure:
         return "Error extracting single-file bundle";
-    case 0x800080a0:
+    case BundleExtractionIOError:
         return "Error reading or writing files during single-file bundle extraction";
-    case 0x800080a1:
+    case LibHostDuplicateProperty:
         return "The application's `.runtimeconfig.json` contains a runtime property which is produced by the hosting "
                "layer";
-    case 0x800080a2:
+    case HostApiUnsupportedVersion:
         return "Feature which requires certain version of the hosting layer was used on a version which doesn't "
                "support it";
-    case 0x800080a3:
+    case HostInvalidState:
         return "Current state is incompatible with the requested operation";
-    case 0x800080a4:
+    case HostPropertyNotFound:
         return "Property requested by `hostfxr_get_runtime_property_value` doesn't exist";
-    case 0x800080a5:
+    case HostIncompatibleConfig:
         return "Host configuration is incompatible with existing host context";
-    case 0x800080a6:
+    case HostApiUnsupportedScenario:
         return "Hosting API does not support the requested scenario";
-    case 0x800080a7:
+    case HostFeatureDisabled:
         return "Support for a requested feature is disabled";
-    case ERROR_MISSING_EXPORT:
-        return "Missing export fuction in host library";
     default:
         return "Unknown error";
     }
