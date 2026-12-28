@@ -1,11 +1,13 @@
-﻿namespace SampSharp.SourceGenerator.Marshalling;
+﻿using Microsoft.CodeAnalysis;
+
+namespace SampSharp.SourceGenerator.Marshalling;
 
 /// <summary>
 /// Provides methods for determining the shape of a custom marshaller.
 /// </summary>
 internal static class ShapeDetector
 {
-    public static (MarshallerShape shape, ManagedType nativeType) GetShapeOfMarshaller(CustomMarshallerInfo marshaller)
+    public static (MarshallerShape shape, ITypeSymbol nativeType) GetShapeOfMarshaller(CustomMarshallerInfo marshaller)
     {
         var members = MarshalInspector.GetMembers(marshaller);
         var nativeType = marshaller.ManagedType;
@@ -15,25 +17,25 @@ internal static class ShapeDetector
             if (members.StatelessConvertToManagedFinallyMethod != null)
             {
                 shape |= MarshallerShape.GuaranteedUnmarshal;
-                nativeType = new ManagedType(members.StatelessConvertToManagedFinallyMethod.Parameters[0].Type);
+                nativeType = members.StatelessConvertToManagedFinallyMethod.Parameters[0].Type;
             }
 
             if (members.StatelessConvertToManagedMethod != null)
             {
                 shape |= MarshallerShape.ToManaged;
-                nativeType = new ManagedType(members.StatelessConvertToManagedMethod.Parameters[0].Type);
+                nativeType = members.StatelessConvertToManagedMethod.Parameters[0].Type;
             }
 
             if (members.StatelessConvertToUnmanagedWithBufferMethod != null)
             {
                 shape |= MarshallerShape.CallerAllocatedBuffer | MarshallerShape.ToUnmanaged;
-                nativeType = new ManagedType(members.StatelessConvertToUnmanagedWithBufferMethod.ReturnType);
+                nativeType = members.StatelessConvertToUnmanagedWithBufferMethod.ReturnType;
             }
 
             if (members.StatelessConvertToUnmanagedMethod != null)
             {
                 shape |= MarshallerShape.ToUnmanaged;
-                nativeType = new ManagedType(members.StatelessConvertToUnmanagedMethod.ReturnType);
+                nativeType = members.StatelessConvertToUnmanagedMethod.ReturnType;
             }
 
             if (members.StatelessFreeMethod != null)
@@ -51,7 +53,7 @@ internal static class ShapeDetector
             if (members.StatefulToUnmanagedMethod != null)
             {
                 shape |= MarshallerShape.ToUnmanaged;
-                nativeType = new ManagedType(members.StatefulToUnmanagedMethod.ReturnType);
+                nativeType = members.StatefulToUnmanagedMethod.ReturnType;
 
                 if (members.StatefulFromManagedWithBufferMethod != null)
                 {
@@ -61,7 +63,7 @@ internal static class ShapeDetector
 
             if (members.StatefulFromUnmanagedMethod != null)
             {
-                nativeType = new ManagedType(members.StatefulFromUnmanagedMethod.Parameters[0].Type);
+                nativeType = members.StatefulFromUnmanagedMethod.Parameters[0].Type;
                 shape |= MarshallerShape.ToManaged;
             }
             
