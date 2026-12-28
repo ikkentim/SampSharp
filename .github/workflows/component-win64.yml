@@ -1,4 +1,4 @@
-name: CI - Component x64 (Windows)
+name: CI - Component (Windows)
 
 on:
   push:

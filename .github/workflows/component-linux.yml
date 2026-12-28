@@ -1,4 +1,4 @@
-name: CI - Component x64 (Linux)
+name: CI - Component (Linux)
 
 on:
   push:
