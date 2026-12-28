@@ -1,5 +1,6 @@
 {
   "version": "0.2.0",
+  // Hot reload is not yet supported in VS Code
   "configurations": [
     {
       "name": "open.mp",
