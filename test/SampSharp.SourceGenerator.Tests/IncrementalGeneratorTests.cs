@@ -61,7 +61,34 @@ public class IncrementalGeneratorTests
         }
         """;
 
-    public static TheoryData<string> Generators => new() { "api", "events" };
+    private const string NumberedSource = """
+        using SampSharp.OpenMp.Core;
+
+        namespace TestNumbered;
+
+        /// <summary>A numbered string.</summary>
+        [NumberedTypeGenerator(nameof(Size), 24)]
+        [NumberedTypeGenerator(nameof(Size), 32)]
+        public readonly struct MyString16
+        {
+            private const int Size = 16;
+
+            public MyString16(int value) { Value = value; }
+
+            public readonly int Value;
+        }
+        """;
+
+    private const string EntryPointSource = """
+        namespace MyGame;
+
+        public class MyStartup : global::SampSharp.OpenMp.Core.IStartup
+        {
+            public void Initialize(global::SampSharp.OpenMp.Core.IStartupContext context) { }
+        }
+        """;
+
+    public static TheoryData<string> Generators => new() { "api", "events", "numbered", "entrypoint" };
 
     [Theory]
     [MemberData(nameof(Generators))]
@@ -98,6 +125,8 @@ public class IncrementalGeneratorTests
     [Theory]
     [InlineData("api", "SetName(string name)", "SetName(string newName)")]
     [InlineData("events", "OnSomeEvent(int id,", "OnSomeEvent(int playerId,")]
+    [InlineData("numbered", "Value = value;", "Value = value + 1;")]
+    [InlineData("entrypoint", "class MyStartup", "class OtherStartup")]
     public void Generator_should_regenerate_output_after_related_edit(string kind, string oldText, string newText)
     {
         var (generator, source, trackingName) = Create(kind);
@@ -113,9 +142,14 @@ public class IncrementalGeneratorTests
 
     private static (IIncrementalGenerator generator, string source, string trackingName) Create(string kind)
     {
-        return kind == "api"
-            ? (new OpenMpApiSourceGenerator(), ApiSource, OpenMpApiSourceGenerator.TrackingName)
-            : (new OpenMpEventHandlerSourceGenerator(), EventSource, OpenMpEventHandlerSourceGenerator.TrackingName);
+        return kind switch
+        {
+            "api" => (new OpenMpApiSourceGenerator(), ApiSource, OpenMpApiSourceGenerator.TrackingName),
+            "events" => (new OpenMpEventHandlerSourceGenerator(), EventSource, OpenMpEventHandlerSourceGenerator.TrackingName),
+            "numbered" => (new NumberedTypeSourceGenerator(), NumberedSource, NumberedTypeSourceGenerator.TrackingName),
+            "entrypoint" => (new EntryPointSourceGenerator(), EntryPointSource, EntryPointSourceGenerator.TrackingName),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
     }
 
     private static GeneratorDriver CreateDriver(IIncrementalGenerator generator)

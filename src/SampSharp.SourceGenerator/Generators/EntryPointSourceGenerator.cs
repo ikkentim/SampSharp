@@ -12,6 +12,11 @@ namespace SampSharp.SourceGenerator.Generators;
 [Generator]
 public class EntryPointSourceGenerator : IIncrementalGenerator
 {
+    /// <summary>
+    /// The name of the pipeline step which produces the models.
+    /// </summary>
+    public const string TrackingName = "EntryPointModels";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var provider = context.SyntaxProvider.CreateSyntaxProvider(
@@ -26,14 +31,14 @@ public class EntryPointSourceGenerator : IIncrementalGenerator
                         var interf = semanticModel.Compilation.GetTypeByMetadataName("SampSharp.OpenMp.Core.IStartup");
                         if (interf != null && classSymbol.AllInterfaces.Contains(interf))
                         {
-                            return classDeclaration;
+                            return GetFQN(classDeclaration);
                         }
                     }
 
                     return null;
                 })
-            .Where(cls => cls != null)
-            .Select((cls, _) => cls);
+            .Where(name => name != null)
+            .WithTrackingName(TrackingName);
 
         context.RegisterSourceOutput(provider, Execute);
     }
@@ -59,16 +64,16 @@ public class EntryPointSourceGenerator : IIncrementalGenerator
         return className;
     }
 
-    private void Execute(SourceProductionContext ctx, ClassDeclarationSyntax? syntax)
+    private static void Execute(SourceProductionContext ctx, string? startupName)
     {
-        var source = Generate(syntax!);
+        var source = Generate(startupName!);
         
         ctx.AddSource("EntryPoint.g.cs", source);
     }
 
-    private static SourceText Generate(ClassDeclarationSyntax syntax)
+    private static SourceText Generate(string startupName)
     {
-        var startup = TypeNameGlobal(GetFQN(syntax));
+        var startup = TypeNameGlobal(startupName);
 
         var unit = CompilationUnit()
             .WithMembers(
