@@ -36,6 +36,7 @@ SampSharp is a C# framework for writing game modes for open.mp and SA-MP servers
 
 - `test/` - unit tests and test game modes (see [Testing](#testing))
 - `external/` - `sdk` (open.mp SDK, git submodule), `dotnet` (nethost/hostfxr), `jetbrains` annotations
+- `docker/` - Docker base image with the open.mp server and the component, without a .NET runtime (`docker/README.md`)
 - `build/` - build output only, gitignored
 - `env/` - runtime folder for the **legacy** SA-MP server; only `pawn.json` is tracked
 - `.devcontainer/` - Linux dev environment with a pre-built x64 open.mp server
@@ -133,7 +134,8 @@ dotnet test SampSharp.slnx
 | `dotnet-libraries.yml` | `main`, `release/1.*` | build, test, pack |
 | `component-linux.yml`, `component-win64.yml` | `main`, `release/1.*` | build the component |
 | `integration-tests.yml` | `main`, `release/1.*`, all pull requests | ABI and integration tests on Linux and Windows |
-| `release.yml` | tags `1.*` | draft GitHub release, push to NuGet |
+| `release.yml` | tags `1.*` | draft GitHub release, push to NuGet, publish the Docker base image |
+| `docker.yml` | called by `release.yml`, manual, pull requests | build, smoke test and push the Docker base image (pull requests: no push) |
 | `dotnet-legacy.yml` | `main`, `release/0.*` | legacy libraries |
 | `plugin-legacy-*.yml` | `master`, `release/0.*`, tags `0.*` | legacy plugin |
 | `release-legacy.yml` | tags `0.*` | legacy release |

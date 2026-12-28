@@ -48,6 +48,13 @@ jobs:
           path: build/artifacts/sampsharp-component/
           if-no-files-found: error
 
+  docker:
+    needs: build-linux
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+
   release:
     needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
