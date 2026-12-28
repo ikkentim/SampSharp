@@ -24,6 +24,30 @@ public class EventDispatcherTests
         public bool OnTest() => false;
     }
 
+    private sealed class PendingTaskSystem : ISystem
+    {
+        [Event]
+        public Task OnTest() => new TaskCompletionSource().Task;
+    }
+
+    private sealed class CompletedTaskSystem : ISystem
+    {
+        [Event]
+        public Task OnTest() => Task.CompletedTask;
+    }
+
+    private sealed class TrueTaskSystem : ISystem
+    {
+        [Event]
+        public Task<bool> OnTest() => Task.FromResult(true);
+    }
+
+    private sealed class FalseTaskSystem : ISystem
+    {
+        [Event]
+        public Task<bool> OnTest() => Task.FromResult(false);
+    }
+
     private static EventDispatcher CreateDispatcher(params Type[] systemTypes)
     {
         var services = new ServiceCollection();
@@ -69,5 +93,33 @@ public class EventDispatcherTests
         dispatcher.InvokeAs(EventName, defaultValue).ShouldBe(defaultValue);
 
         seen.ShouldBe(MethodResult.From(defaultValue));
+    }
+
+    [Theory]
+    [InlineData(true, typeof(FalseSystem), typeof(PendingTaskSystem), false)]
+    [InlineData(true, typeof(FalseSystem), typeof(CompletedTaskSystem), false)]
+    [InlineData(false, typeof(TrueSystem), typeof(PendingTaskSystem), true)]
+    [InlineData(false, typeof(PendingTaskSystem), typeof(TrueSystem), true)]
+    [InlineData(true, typeof(FalseSystem), typeof(TrueTaskSystem), false)]
+    [InlineData(true, typeof(FalseTaskSystem), typeof(TrueSystem), false)]
+    [InlineData(false, typeof(TrueTaskSystem), typeof(FalseSystem), true)]
+    public void InvokeAs_should_keep_non_default_result_when_another_handler_returns_task(bool defaultValue,
+        Type first, Type second, bool expected)
+    {
+        var dispatcher = CreateDispatcher(first, second);
+
+        dispatcher.InvokeAs(EventName, defaultValue).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Middleware_should_receive_task_when_no_handler_returns_bool()
+    {
+        var dispatcher = CreateDispatcher(typeof(PendingTaskSystem));
+        object? seen = null;
+        dispatcher.UseMiddleware(EventName, next => context => seen = next(context));
+
+        dispatcher.InvokeAs(EventName, false).ShouldBeFalse();
+
+        seen.ShouldBeAssignableTo<Task>();
     }
 }

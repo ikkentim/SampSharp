@@ -145,6 +145,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
     {
         object? result = null;
         object? explicitDefaultResult = null;
+        Task? taskResult = null;
 
         foreach (var targetSite in @event.TargetSites)
         {
@@ -161,6 +162,20 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             if (targetResult is Task task)
             {
                 HandleTask(task);
+
+                if (defaultResult is bool)
+                {
+                    if (task is Task<bool> { IsCompletedSuccessfully: true } boolTask)
+                    {
+                        targetResult = MethodResult.From(boolTask.Result);
+                    }
+                    else
+                    {
+                        // The task has no bool value, so it must not override the result of another handler.
+                        taskResult = task;
+                        continue;
+                    }
+                }
             }
 
             if (targetResult is null)
@@ -179,7 +194,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             result = targetResult;
         }
 
-        return result ?? explicitDefaultResult ?? defaultResult;
+        return result ?? explicitDefaultResult ?? taskResult ?? defaultResult;
     }
 
     private static bool IsDefaultResult(object targetResult, object? defaultResult)
