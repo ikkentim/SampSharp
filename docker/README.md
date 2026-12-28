@@ -69,17 +69,18 @@ Use the image of the same version as your `SampSharp.Sdk` package, as the compon
 Maintaining
 -----------
 
-The workflow [`docker.yml`](../.github/workflows/docker.yml) publishes the image when a `1.*` tag is pushed.
+The workflow [`docker.yml`](../.github/workflows/docker.yml) publishes the image as part of the release of a `1.*` tag. The image contains the same `SampSharp.so` as the release download.
 
 When open.mp releases a new version:
 
 1. Update `OPENMP_VERSION` and `OPENMP_SHA256` in the [`Dockerfile`](Dockerfile).
-2. Run the workflow by hand on `main` with the latest SampSharp version, to rebuild that release with the new server.
+2. Run the workflow by hand on `main` with the latest SampSharp version, to rebuild that release with the new server. The release must be published: a draft can not be downloaded.
 
 Running it by hand is also the way to pick up Debian security updates.
 
-To build the image locally, run this in the repository root (with submodules checked out):
+To build the image locally, first build the component on Linux (or WSL, or the devcontainer) and pass the directory which contains it as build context. Run this in the repository root:
 
 ```
-docker build -f docker/Dockerfile -t sampsharp .
+./build.sh component publish
+docker build -f docker/Dockerfile -t sampsharp build/artifacts/sampsharp-component
 ```

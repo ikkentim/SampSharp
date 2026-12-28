@@ -3,21 +3,12 @@
 # The image intentionally contains no .NET runtime, so it only has to be rebuilt for new SampSharp and open.mp releases.
 # Game modes add the runtime they target on top, see README.md.
 #
-# Build from the repository root (the external/sdk submodule must be checked out):
-#   docker build -f docker/Dockerfile -t sampsharp .
+# The component is not compiled here: the build context is a directory which contains a Linux x64 SampSharp.so, so the
+# image ships the same binary as the release. From the repository root, after `./build.sh component publish`:
+#   docker build -f docker/Dockerfile -t sampsharp build/artifacts/sampsharp-component
 
-# The component is built on the same distribution it runs on, so their glibc and libstdc++ always match.
+# Its glibc and libstdc++ must not be older than those of the system the component is built on (ubuntu-latest in CI).
 ARG DEBIAN_VERSION=trixie
-
-FROM debian:${DEBIAN_VERSION}-slim AS component
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates cmake g++ make \
-    && rm -rf /var/lib/apt/lists/*
-WORKDIR /src
-COPY external external
-COPY src/sampsharp-component src/sampsharp-component
-RUN cmake -S src/sampsharp-component -B /build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-    && cmake --build /build --parallel "$(nproc)"
 
 FROM debian:${DEBIAN_VERSION}-slim AS openmp
 # Update both values together. Builds: https://github.com/SampSharp/openmultiplayer-x64-builds/releases
@@ -51,7 +42,7 @@ RUN groupadd --gid "$APP_UID" app \
 
 WORKDIR /server
 COPY --from=openmp /openmp/ ./
-COPY --from=component /build/artifacts/SampSharp.so components/
+COPY SampSharp.so components/
 
 EXPOSE 7777/udp
 ENTRYPOINT ["./omp-server"]

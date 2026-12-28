@@ -1,4 +1,0 @@
-# docker/Dockerfile only needs the component sources and their dependencies.
-*
-!external
-!src/sampsharp-component

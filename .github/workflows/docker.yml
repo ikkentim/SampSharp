@@ -1,21 +1,20 @@
 name: Docker base image
 
 # The image has no .NET runtime in it, so it is only published for SampSharp releases, and by hand when open.mp
-# releases a new version (or the Debian packages need an update).
+# releases a new version (or the Debian packages need an update). It ships the component binary of the release:
+# release.yml calls this workflow with its build artifact, a manual run downloads it from the GitHub release.
 on:
-  push:
-    tags:
-      - '1.*'
+  workflow_call:
   pull_request:
     branches:
       - main
       - release/1.*
     paths:
       - .github/workflows/docker.yml
-      - .dockerignore
       - docker/**
       - src/sampsharp-component/**
       - external/**
+      - build.sh
   workflow_dispatch:
     inputs:
       version:
@@ -41,10 +40,34 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           git checkout --detach "refs/tags/$VERSION"
-          git restore --source="$GITHUB_SHA" --staged --worktree -- docker .dockerignore
+          git restore --source="$GITHUB_SHA" --staged --worktree -- docker
 
-      - name: Check out submodules
-        run: git submodule update --init --recursive
+      - name: Download the component of this release run
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@v8
+        with:
+          name: component-linux
+          path: ${{ runner.temp }}/component
+
+      - name: Download the component of the released version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Releases up to 1.0.0-prerelease2 have a single zip for both platforms.
+          gh release download "$VERSION" --dir "$RUNNER_TEMP/release" \
+            --pattern "SampSharp-$VERSION-linux-x64.zip" --pattern "SampSharp-$VERSION.zip"
+          unzip -j "$RUNNER_TEMP"/release/*.zip '*/components/SampSharp.so' -d "$RUNNER_TEMP/component"
+
+      # A pull request has no release to take the component from.
+      - name: Build the component
+        if: github.event_name == 'pull_request'
+        run: |
+          git submodule update --init --recursive
+          ./build.sh component publish
+          mkdir "$RUNNER_TEMP/component"
+          cp build/artifacts/sampsharp-component/SampSharp.so "$RUNNER_TEMP/component/"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -56,7 +79,7 @@ jobs:
           docker build -f docker/Dockerfile -t sampsharp:ci \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
-            .
+            "$RUNNER_TEMP/component"
 
       - name: Smoke test
         run: |
