@@ -4,7 +4,8 @@ using INPCComponent = SampSharp.OpenMp.Core.Api.INPCComponent;
 
 namespace SampSharp.Entities.SAMP;
 
-internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntityManager entityManager) : IOmpEntityProvider
+internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntityManager entityManager, IEventDispatcher eventDispatcher)
+    : IOmpEntityProvider
 {
     private readonly SafeComponentHandle<IActorsComponent> _actors = environment.SafeComponentHandleProvider.Get<IActorsComponent>();
     private readonly SafeComponentHandle<IClassesComponent> _classes = environment.SafeComponentHandleProvider.Get<IClassesComponent>();
@@ -152,7 +153,10 @@ internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntit
             return (Npc)ext.Component;
         }
 
-        var component = entityManager.AddComponent<Npc>(EntityId.NewEntityId(), Npcs, npc);
+        var creating = entityManager.GetComponent<CreatingNpc>();
+        var component = entityManager.AddComponent<Npc>(creating?.Entity ?? EntityId.NewEntityId(), Npcs, npc);
+        creating?.Destroy();
+        component.Destroying = x => eventDispatcher.Invoke("OnNPCDestroy", x.Entity);
         ext = new ComponentExtension(component);
         npc.AddExtension(ext);
         return component;

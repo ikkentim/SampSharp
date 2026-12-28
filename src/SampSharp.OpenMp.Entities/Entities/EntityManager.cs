@@ -66,7 +66,7 @@ internal sealed class EntityManager : IEntityManager
     {
         ArgumentNullException.ThrowIfNull(component);
 
-        if (!component.IsComponentAlive)
+        if (!CanDestroy(component))
         {
             return;
         }
@@ -81,29 +81,36 @@ internal sealed class EntityManager : IEntityManager
 
     public void Destroy(EntityId entity)
     {
+        if (!_entities.ContainsKey(entity))
+        {
+            return;
+        }
+
+        foreach (var child in GetChildren(entity))
+        {
+            Destroy(child);
+        }
+
+        // Destroying the last child removes an entity without components, which returns its node to the pool.
         if (!_entities.TryGetValue(entity, out var node))
         {
             return;
         }
 
-        while (node.FirstChild != null)
-        {
-            Destroy(node.FirstChild.Id);
-        }
-
         foreach (var component in node.Components.GetAll<Component>())
         {
-            if (!component.IsComponentAlive)
+            if (CanDestroy(component))
             {
-                continue;
+                DestroyComponent(node, component);
             }
-
-            node.Components.Remove(component);
-            _components.Remove(component);
-            component.InvokedDestroy();
         }
 
-        RemoveOne(node);
+        // The entity is not empty if this is called while one of its components is being destroyed, or if a component
+        // was added while destroying. In the former case the entity is removed once that component is destroyed.
+        if (_entities.TryGetValue(entity, out node) && node.IsEmpty)
+        {
+            RemoveOne(node);
+        }
     }
 
     public void Destroy<T>(EntityId entity) where T : Component
@@ -113,29 +120,13 @@ internal sealed class EntityManager : IEntityManager
             return;
         }
 
-        var count = node.Components.GetCount<T>();
-
-        switch (count)
+        // Removing the last component returns the node to the pool, after which none of the others can be destroyed.
+        foreach (var component in node.Components.GetAll<T>())
         {
-            case 0:
-                return;
-            case 1:
-                {
-                    var component = node.Components.Get<T>()!;
-                    RemoveOne(node, component);
-                    break;
-                }
-            default:
-                {
-                    var components = node.Components.GetAll<T>();
-
-                    foreach (var component in components)
-                    {
-                        RemoveOne(node, component);
-                    }
-
-                    break;
-                }
+            if (CanDestroy(component))
+            {
+                RemoveOne(node, component);
+            }
         }
     }
 
@@ -427,16 +418,38 @@ internal sealed class EntityManager : IEntityManager
         return entityNode;
     }
 
-    private void RemoveOne<T>(EntityNode node, T component) where T : Component
+    private static bool CanDestroy(Component component)
     {
-        node.Components.Remove(component);
-        _components.Remove(component);
+        return component.IsComponentAlive && !component.IsDestroying;
+    }
 
-        component.InvokedDestroy();
-
-        if (node.IsEmpty)
+    private void DestroyComponent(EntityNode node, Component component)
+    {
+        // The component remains attached while it is being destroyed, so that events which are raised by destroying its
+        // native object can still find it.
+        try
         {
-            RemoveOne(node);
+            component.InvokedDestroy();
+        }
+        finally
+        {
+            node.Components.Remove(component);
+            _components.Remove(component);
+        }
+    }
+
+    private void RemoveOne(EntityNode node, Component component)
+    {
+        try
+        {
+            DestroyComponent(node, component);
+        }
+        finally
+        {
+            if (node.IsEmpty)
+            {
+                RemoveOne(node);
+            }
         }
     }
 
