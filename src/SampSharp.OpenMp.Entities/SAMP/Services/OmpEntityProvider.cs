@@ -4,7 +4,8 @@ using INPCComponent = SampSharp.OpenMp.Core.Api.INPCComponent;
 
 namespace SampSharp.Entities.SAMP;
 
-internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntityManager entityManager) : IOmpEntityProvider
+internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntityManager entityManager, IEventDispatcher eventDispatcher)
+    : IOmpEntityProvider
 {
     private readonly SafeComponentHandle<IActorsComponent> _actors = environment.SafeComponentHandleProvider.Get<IActorsComponent>();
     private readonly SafeComponentHandle<IClassesComponent> _classes = environment.SafeComponentHandleProvider.Get<IClassesComponent>();
@@ -28,6 +29,29 @@ internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntit
     private ITextDrawsComponent TextDraws => _textDraws;
     private ITextLabelsComponent TextLabels => _textLabels;
     private IVehiclesComponent Vehicles => _vehicles;
+
+    // The parent of the NPC which is being created by CreateNpc.
+    private EntityId _newNpcParent;
+
+    /// <summary>
+    /// Creates an NPC. OnNPCCreate is raised while the NPC is being created, so its component is added from within the
+    /// native call.
+    /// </summary>
+    public Npc? CreateNpc(string name, EntityId parent)
+    {
+        _newNpcParent = parent;
+
+        try
+        {
+            var native = Npcs.Create(name);
+
+            return native.HasValue ? GetComponent(native) : null;
+        }
+        finally
+        {
+            _newNpcParent = default;
+        }
+    }
 
     public EntityId GetEntity(IActor actor)
     {
@@ -152,7 +176,11 @@ internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntit
             return (Npc)ext.Component;
         }
 
-        var component = entityManager.AddComponent<Npc>(EntityId.NewEntityId(), Npcs, npc);
+        var parent = _newNpcParent;
+        _newNpcParent = default;
+
+        var component = entityManager.AddComponent<Npc>(EntityId.NewEntityId(), parent, Npcs, npc);
+        component.Destroying = x => eventDispatcher.Invoke("OnNPCDestroy", x.Entity);
         ext = new ComponentExtension(component);
         npc.AddExtension(ext);
         return component;

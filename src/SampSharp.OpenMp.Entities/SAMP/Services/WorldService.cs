@@ -4,7 +4,7 @@ using SampSharp.OpenMp.Core.Api;
 
 namespace SampSharp.Entities.SAMP;
 
-internal sealed class WorldService(SampSharpEnvironment environment, IEntityManager entityManager, IOmpEntityProvider entityProvider) : IWorldService
+internal sealed class WorldService(SampSharpEnvironment environment, IEntityManager entityManager, OmpEntityProvider entityProvider) : IWorldService
 {
     private readonly SafeComponentHandle<IActorsComponent> _actors = environment.SafeComponentHandleProvider.Get<IActorsComponent>();
     private readonly SafeComponentHandle<IGangZonesComponent> _gangZones = environment.SafeComponentHandleProvider.Get<IGangZonesComponent>();
@@ -55,30 +55,12 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
 
     public Npc CreateNpc(string name, EntityId parent = default)
     {
-        if(Npcs == null)
+        if (Npcs == null)
         {
             throw new InvalidOperationException("NPC component not loaded.");
         }
 
-        var native = Npcs.Create(name);
-
-        if (!native.HasValue)
-        {
-            throw new InvalidOperationException("Failed to create NPC.");
-        }
-
-        var entityId = EntityId.NewEntityId();
-        var component = entityManager.AddComponent<Npc>(entityId, parent, Npcs, native);
-
-        var extension = native.TryGetExtension<ComponentExtension>();
-        if (extension is null)
-        {
-            // Extension should have already been added through OnNPCCreate event
-            extension = new ComponentExtension(component);
-            native.AddExtension(extension);
-        }
-
-        return component;
+        return entityProvider.CreateNpc(name, parent) ?? throw new InvalidOperationException("Failed to create NPC.");
     }
 
     public Vehicle CreateVehicle(VehicleModelType type, Vector3 position, float rotation, int color1, int color2, int respawnDelay = -1, bool addSiren = false, EntityId parent = default)

@@ -33,6 +33,10 @@ public class Npc : IdProvider
         Resource = npc;
     }
 
+    // Raises OnNPCDestroy when the gamemode destroys this component. The server raises its own event only after the
+    // component is gone.
+    internal Action<Npc>? Destroying { get; set; }
+
     private INPC Resource
     {
         get
@@ -865,6 +869,7 @@ public class Npc : IdProvider
     {
         if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
         {
+            Destroying?.Invoke(this);
             _npcs.Destroy(Resource);
         }
     }

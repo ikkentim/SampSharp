@@ -192,8 +192,15 @@ public abstract class Component
     internal void InvokedDestroy()
     {
         IsDestroying = true;
-        OnDestroyComponent();
-        IsComponentAlive = false;
+
+        try
+        {
+            OnDestroyComponent();
+        }
+        finally
+        {
+            IsComponentAlive = false;
+        }
     }
 
     /// <summary>
