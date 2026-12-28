@@ -79,7 +79,8 @@ void SampSharpComponent::onInit(IComponentList* components)
     {
         core_->logLn(Error,
                      "SampSharp requires open.mp %d.%d.%d or newer, but this server is running %d.%d.%d. The game mode "
-                     "has not been loaded. Update your server: https://github.com/openmultiplayer/open.mp/releases",
+                     "has not been loaded. Update your server: "
+                     "https://github.com/SampSharp/openmultiplayer-x64-builds/releases",
                      minimum.major, minimum.minor, minimum.patch, server.major, server.minor, server.patch);
         return;
     }
