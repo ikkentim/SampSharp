@@ -24,7 +24,15 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
         
         _lastTick = Stopwatch.GetTimestamp();
         
-        systemRegistry.Register(CreateTimersFromAssemblies);
+        systemRegistry.Register(() =>
+        {
+            CreateTimersFromAssemblies();
+            HotReload.Register(() =>
+            {
+                _lastTick = Stopwatch.GetTimestamp();
+                CreateTimersFromAssemblies();
+            });
+        });
     }
 
     public void Tick()
@@ -145,6 +153,12 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
             if (!IsValidInterval(attribute.IntervalTimeSpan))
             {
                 LogInvalidInterval(method, attribute.IntervalTimeSpan);
+                continue;
+            }
+
+            // After a hot reload only the new methods need a timer
+            if (_timers.Any(t => t.Reference?.Method == method && t.Reference.Target?.GetType() == target))
+            {
                 continue;
             }
 

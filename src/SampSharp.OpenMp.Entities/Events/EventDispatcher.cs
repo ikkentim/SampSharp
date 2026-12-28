@@ -34,7 +34,11 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         _entityManager = entityManager;
         _logger = logger;
         _unhandledExceptionHandler = unhandledExceptionHandler;
-        systemRegistry.Register(() => LoadTargetSites(systemRegistry));
+        systemRegistry.Register(() =>
+        {
+            LoadTargetSites(systemRegistry);
+            HotReload.Register(() => ReloadTargetSites(systemRegistry));
+        });
     }
 
     public void UseMiddleware(string name, Func<EventDelegate, EventDelegate> middleware)
@@ -202,6 +206,17 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         // Invokers wrap bool results in a MethodResult, while the default result is the boxed value itself.
         var value = targetResult is MethodResult methodResult ? methodResult.Value : targetResult;
         return value.Equals(defaultResult);
+    }
+
+    private void ReloadTargetSites(ISystemRegistry systemRegistry)
+    {
+        foreach (var @event in _events.Values)
+        {
+            @event.TargetSites.Clear();
+            @event.ClearCache();
+        }
+
+        LoadTargetSites(systemRegistry);
     }
 
     private void LoadTargetSites(ISystemRegistry systemRegistry)
