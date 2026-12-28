@@ -144,7 +144,7 @@ public class EventTests : TestBase, IAsyncLifetime
     public async Task Gang_zone_events_should_follow_player_position()
     {
         _npc.Position = Away;
-        var zone = Create(World.CreateGangZone(-50, -50, 50, 50));
+        var zone = Create(World.CreateGangZone(new Vector2(-50, -50), new Vector2(50, 50)));
         World.UseGangZoneCheck(zone, true);
         zone.Show(_player);
 
