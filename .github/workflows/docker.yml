@@ -1,0 +1,104 @@
+name: Docker base image
+
+# The image has no .NET runtime in it, so it is only published for SampSharp releases, and by hand when open.mp
+# releases a new version (or the Debian packages need an update).
+on:
+  push:
+    tags:
+      - '1.*'
+  pull_request:
+    branches:
+      - main
+      - release/1.*
+    paths:
+      - .github/workflows/docker.yml
+      - .dockerignore
+      - docker/**
+      - src/sampsharp-component/**
+      - external/**
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Released SampSharp version (tag) to rebuild with the Dockerfile of the selected branch'
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check out the sources of the release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git checkout --detach "refs/tags/$VERSION"
+          git restore --source="$GITHUB_SHA" --staged --worktree -- docker .dockerignore
+
+      - name: Check out submodules
+        run: git submodule update --init --recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build image
+        run: |
+          docker build -f docker/Dockerfile -t sampsharp:ci \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+            .
+
+      - name: Smoke test
+        run: |
+          dotnet publish test/TestMode.OpenMp.Entities -c Release -o "$RUNNER_TEMP/smoke/gamemode"
+          docker build -f docker/smoke-test.Dockerfile --build-arg BASE_IMAGE=sampsharp:ci -t sampsharp:smoke "$RUNNER_TEMP/smoke"
+          docker run -d --name smoke sampsharp:smoke --config sampsharp.assembly=TestMode.OpenMp.Entities
+          sleep 15
+          docker logs smoke 2>&1 | tee smoke.log
+          docker rm -f smoke
+          # Logged by the game mode's startup class, so the component, .NET and the libraries all work together.
+          grep -q 'This is a debug log message' smoke.log
+
+      - name: Log in to the container registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image
+        if: github.event_name != 'pull_request'
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          openmp=$(sed -n 's/^ARG OPENMP_VERSION=v//p' docker/Dockerfile)
+          tags=("$VERSION" "$VERSION-openmp$openmp")
+
+          # Moving tags only for stable releases, and never backwards when an older release is rebuilt.
+          stable='^[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ "$VERSION" =~ $stable ]]; then
+            minor="${VERSION%.*}"
+            if [ "$VERSION" = "$(git tag -l "$minor.*" | grep -E "$stable" | sort -V | tail -n 1)" ]; then
+              tags+=("$minor")
+            fi
+            if [ "$VERSION" = "$(git tag -l '1.*' | grep -E "$stable" | sort -V | tail -n 1)" ]; then
+              tags+=("latest")
+            fi
+          fi
+
+          for tag in "${tags[@]}"; do
+            docker tag sampsharp:ci "$image:$tag"
+            docker push "$image:$tag"
+          done
