@@ -1821,6 +1821,10 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets the type of object this player is editing.
     /// </summary>
+    /// <remarks>
+    /// open.mp 1.6.7 does not initialize this value. It is undefined until the player has started editing or selecting an
+    /// object, or <see cref="CancelEdit" /> has been called.
+    /// </remarks>
     public virtual ObjectEditingType EditingType => (ObjectEditingType)ObjectData.GetEditingType();
 
     /// <summary>

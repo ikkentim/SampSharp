@@ -602,8 +602,10 @@ public class PlayerTests : TestBase
     }
 
     [Fact]
-    public void EditingType_should_be_none_initially()
+    public void EditingType_should_be_none_after_cancel_edit()
     {
+        // open.mp does not initialize the editing type, so it has no defined value before the first edit or cancel
+        Player.CancelEdit();
         Player.EditingType.ShouldBe(ObjectEditingType.None);
     }
 
