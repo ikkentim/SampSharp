@@ -144,6 +144,8 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
     private object? InnerInvoke(EventContext context, Event @event, object? defaultResult)
     {
         object? result = null;
+        object? explicitDefaultResult = null;
+        Task? taskResult = null;
 
         foreach (var targetSite in @event.TargetSites)
         {
@@ -160,18 +162,46 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             if (targetResult is Task task)
             {
                 HandleTask(task);
+
+                if (defaultResult is bool)
+                {
+                    if (task is Task<bool> { IsCompletedSuccessfully: true } boolTask)
+                    {
+                        targetResult = MethodResult.From(boolTask.Result);
+                    }
+                    else
+                    {
+                        // The task has no bool value, so it must not override the result of another handler.
+                        taskResult = task;
+                        continue;
+                    }
+                }
             }
 
-            // Do not consider default result as invocation result
-            if (targetResult is null || targetResult == defaultResult)
+            if (targetResult is null)
             {
+                continue;
+            }
+
+            // A default result does not override the result of another handler. It is still remembered, so middleware
+            // receives the MethodResult of a handler if none of the handlers returned a different value.
+            if (IsDefaultResult(targetResult, defaultResult))
+            {
+                explicitDefaultResult = targetResult;
                 continue;
             }
 
             result = targetResult;
         }
 
-        return result ?? defaultResult;
+        return result ?? explicitDefaultResult ?? taskResult ?? defaultResult;
+    }
+
+    private static bool IsDefaultResult(object targetResult, object? defaultResult)
+    {
+        // Invokers wrap bool results in a MethodResult, while the default result is the boxed value itself.
+        var value = targetResult is MethodResult methodResult ? methodResult.Value : targetResult;
+        return value.Equals(defaultResult);
     }
 
     private void LoadTargetSites(ISystemRegistry systemRegistry)
