@@ -12,7 +12,7 @@ The 64-bit server is used by default. To use the 32-bit server, install the x86 
 </PropertyGroup>
 ```
 
-The C# debugger of Visual Studio Code cannot debug 32-bit processes, so use `dotnet run` with this server.
+The C# debugger of Visual Studio Code cannot debug 32-bit processes. Use `F5` in Visual Studio, or `dotnet run`.
 
 ## License
 
