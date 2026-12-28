@@ -17,7 +17,7 @@
         <ProjectReference Include="..\SampSharp.SourceGenerator\SampSharp.SourceGenerator.csproj" PrivateAssets="None" />
     </ItemGroup>
 
-    <!-- Experiment: only when packing with a server to bundle, see SampSharp.OpenMp.Runtime -->
+    <!-- Only when packing with a server to bundle, see SampSharp.OpenMp.Runtime -->
     <ItemGroup Condition="'$(OpenMpPackageSource)' != ''">
         <ProjectReference Include="..\SampSharp.OpenMp.Runtime\SampSharp.OpenMp.Runtime.csproj" PrivateAssets="None" />
     </ItemGroup>

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <!--
-        Experiment: the open.mp server with the SampSharp component, so a gamemode can be run without installing anything.
+        The open.mp server with the SampSharp component, so a gamemode can be run without installing anything.
         Only packed with -p:OpenMpPackageSource=<folder of an extracted win-x64 server>.
         Add -p:OpenMpPackageSourceLinux=<folder of an extracted linux-x64 server> to include Linux.
     -->
