@@ -60,9 +60,9 @@ public abstract partial class Extension : IDisposable
     }
 
     /// <summary>
-    /// When overridden in a derived class, performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources. This method is called by the public <see cref="Dispose" /> method and the finalizer.
+    /// When overridden in a derived class, performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources. This method is called by the public <see cref="Dispose()" /> method and the finalizer.
     /// </summary>
-    /// <param name="disposing"><see langword="true" /> if called from <see cref="Dispose" />; <see langword="false" /> if called from the finalizer.</param>
+    /// <param name="disposing"><see langword="true" /> if called from <see cref="Dispose()" />; <see langword="false" /> if called from the finalizer.</param>
     protected virtual void Dispose(bool disposing)
     {
 
