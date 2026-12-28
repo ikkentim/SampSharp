@@ -137,7 +137,7 @@ dotnet test SampSharp.slnx
 |---|---|---|
 | `dotnet-libraries.yml` | `main`, `release/1.*` | build, test, pack |
 | `component-linux.yml`, `component-win64.yml` | `main`, `release/1.*` | build the component |
-| `integration-tests.yml` | `main`, `release/1.*`, all pull requests | ABI, integration and template tests on Linux and Windows |
+| `integration-tests.yml` | `main`, `release/1.*`, all pull requests | ABI, integration and template tests on Linux and Windows; ABI and integration tests on Windows x86 |
 | `release.yml` | tags `1.*` | draft GitHub release, push to NuGet, publish the Docker base image |
 | `docker.yml` | called by `release.yml`, manual, pull requests | build, smoke test and push the Docker base image (pull requests: no push) |
 | `dotnet-legacy.yml` | `main`, `release/0.*` | legacy libraries |

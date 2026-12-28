@@ -3,7 +3,7 @@
 #
 #   test/run-integration-tests.sh <server-dir>
 #
-# <server-dir> contains omp-server(.exe) and the components directory of an x64 open.mp server. It is copied and not
+# <server-dir> contains omp-server(.exe) and the components directory of an open.mp server of the same architecture as the component. It is copied and not
 # modified. The SampSharp component must have been built with `build.sh component publish` (build.cmd on Windows).
 # The results are written to build/test-results/ci/integration.trx.
 set -euo pipefail

@@ -73,7 +73,7 @@ The workflow [`docker.yml`](../.github/workflows/docker.yml) publishes the image
 
 When open.mp releases a new version:
 
-1. Update `OPENMP_VERSION`, `OPENMP_SHA256` and `OPENMP_SHA256_WINDOWS` in [`openmp-server.env`](../openmp-server.env).
+1. Update `OPENMP_VERSION`, `OPENMP_SHA256`, `OPENMP_SHA256_WINDOWS` and `OPENMP_SHA256_WINDOWS_X86` in [`openmp-server.env`](../openmp-server.env).
 2. Run the workflow by hand on `main` with the latest SampSharp version, to rebuild that release with the new server. The release must be published: a draft can not be downloaded.
 
 Running it by hand is also the way to pick up Debian security updates.
