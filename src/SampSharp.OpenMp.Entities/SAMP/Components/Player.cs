@@ -1537,6 +1537,11 @@ public class Player : WorldEntity
     }
 
     /// <summary>
+    /// Gets a value indicating whether this player is leaving spectator mode.
+    /// </summary>
+    public virtual bool IsLeavingSpectatorMode => Resource.IsLeavingSpectatorMode();
+
+    /// <summary>
     /// Makes this player spectate another <see cref="Player" />.
     /// </summary>
     /// <remarks>Call <see cref="ToggleSpectating" /> before using this method.</remarks>
@@ -1812,6 +1817,11 @@ public class Player : WorldEntity
         ArgumentNullException.ThrowIfNull(@object);
         ObjectData.BeginEditing(@object);
     }
+
+    /// <summary>
+    /// Gets the type of object this player is editing.
+    /// </summary>
+    public virtual ObjectEditingType EditingType => (ObjectEditingType)ObjectData.GetEditingType();
 
     /// <summary>
     /// Cancels object editing mode for this player.

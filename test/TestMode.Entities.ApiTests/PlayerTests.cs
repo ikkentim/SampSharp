@@ -595,6 +595,19 @@ public class PlayerTests : TestBase
     }
 
     [Fact]
+    public void IsLeavingSpectatorMode_should_be_true_after_spectating_is_disabled()
+    {
+        Player.ToggleSpectating(false);
+        Player.IsLeavingSpectatorMode.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void EditingType_should_be_none_initially()
+    {
+        Player.EditingType.ShouldBe(ObjectEditingType.None);
+    }
+
+    [Fact]
     public void SpectatePlayer_with_mode_should_succeed()
     {
         Player.SpectatePlayer(Player, SpectateMode.Normal);

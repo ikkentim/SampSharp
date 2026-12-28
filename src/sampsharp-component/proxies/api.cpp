@@ -379,6 +379,10 @@ PROXY(INPC, void, kill, IPlayer*, uint8_t);
 PROXY(INPC, IPlayer*, getPlayerAimingAt);
 PROXY(INPC, IPlayer*, getPlayerMovingTo);
 PROXY(INPC, Vector3, getPositionMovingTo);
+PROXY(INPC, void, setVehiclePosition, Vector3, bool);
+PROXY(INPC, void, setVehicleRotation, GTAQuat, bool);
+PROXY(INPC, Vector3, getVehiclePosition);
+PROXY(INPC, GTAQuat, getVehicleRotation);
 PROXY_CAST(INPC, IIDProvider);
 PROXY(INPCComponent, INPC*, create, StringView);
 PROXY(INPCComponent, void, destroy, INPC&);
@@ -463,6 +467,7 @@ PROXY(IObject, void, attachToObject, IObject&, Vector3, Vector3, bool);
 
 PROXY(IPlayerObject, void, attachToObject, IPlayerObject&, Vector3, Vector3);
 PROXY(IPlayerObject, void, attachToPlayer, IPlayer&, Vector3, Vector3);
+PROXY_OVERLOAD(IPlayerObject, void, attachToObject, _sync, IPlayerObject&, Vector3, Vector3, bool);
 
 PROXY(IObjectsComponent, void, setDefaultCameraCollision, bool);
 PROXY(IObjectsComponent, bool, getDefaultCameraCollision);
@@ -491,6 +496,7 @@ PROXY(IPlayerObjectData, void, beginEditing, IObject&);
 PROXY_OVERLOAD(IPlayerObjectData, void, beginEditing, _player, IPlayerObject&);
 PROXY(IPlayerObjectData, bool, editingObject);
 PROXY(IPlayerObjectData, void, editAttachedObject, int);
+PROXY(IPlayerObjectData, ObjectEditingType, getEditingType);
 PROXY_CAST_NAMED(IPlayerObjectData, IPlayerObjectData, IPool<IPlayerObject>, IPool);
 
 // include/Server/Components/Pawn
@@ -1024,6 +1030,7 @@ PROXY(IPlayer, bool, areWeaponsAllowed);
 PROXY(IPlayer, void, allowTeleport, bool);
 PROXY(IPlayer, bool, isTeleportAllowed);
 PROXY(IPlayer, bool, isUsingOfficialClient);
+PROXY(IPlayer, bool, isLeavingSpectatorMode);
 PROXY_CAST(IPlayer, IEntity);
 
 PROXY(IPlayerPool, const FlatPtrHashSet<IPlayer>&, entries);

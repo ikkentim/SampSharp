@@ -90,6 +90,12 @@ public readonly partial struct IPlayerObjectData
     public partial void EditAttachedObject(int index);
 
     /// <summary>
+    /// Gets the type of object the player is editing.
+    /// </summary>
+    /// <returns>The type of object being edited.</returns>
+    public partial ObjectEditingType GetEditingType();
+
+    /// <summary>
     /// Gets the pool interface for managing player objects.
     /// </summary>
     /// <returns>A pool interface for player objects.</returns>

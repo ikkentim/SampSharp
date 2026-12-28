@@ -117,6 +117,23 @@ public class PlayerObjectTests : TestBase
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AttachToObject_with_sync_rotation_should_succeed(bool syncRotation)
+    {
+        var obj = _worldService.CreatePlayerObject(Player, 100, new Vector3(0, 0, 0), new Vector3(0, 0, 0));
+
+        try
+        {
+            _object.AttachTo(obj, new Vector3(0, 0, 0), new Vector3(0, 0, 0), syncRotation);
+        }
+        finally
+        {
+            obj.Destroy();
+        }
+    }
+
     [Fact]
     public void AttachToObject_should_succeed()
     {
