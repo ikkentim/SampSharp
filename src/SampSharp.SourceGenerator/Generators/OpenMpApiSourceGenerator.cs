@@ -1,14 +1,11 @@
 ﻿using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Diagnostics;
 using SampSharp.SourceGenerator.Generators.ApiStructs;
-using SampSharp.SourceGenerator.Generators.Marshalling;
 using SampSharp.SourceGenerator.Helpers;
 using SampSharp.SourceGenerator.Marshalling;
 using SampSharp.SourceGenerator.Models;
@@ -50,33 +47,6 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
 
             ctx.AddSource(info!.Symbol.ToHintName(), sourceText);
         });
-
-        // Export names are checked across all types: multiple types can share a native type name.
-        context.RegisterSourceOutput(attributedStructs.Collect(), static (ctx, infos) => ReportConflictingSignatures(ctx, infos!));
-    }
-
-    /// <summary>
-    /// Reports every method of which the native export is also declared with a different native signature.
-    /// </summary>
-    private static void ReportConflictingSignatures(SourceProductionContext context, ImmutableArray<StructStubGenerationContext> structs)
-    {
-        var conflicts = structs
-            .SelectMany(x => x.Methods)
-            .GroupBy(x => (x.Library, Name: ApiMethodMarshallingGenerator.ToExternName(x)))
-            .Where(x => x.Count() > 1 && x.Select(ApiMethodMarshallingGenerator.ToNativeSignature).Distinct().Count() > 1);
-
-        foreach (var conflict in conflicts)
-        {
-            foreach (var method in conflict)
-            {
-                context.ReportDiagnostic(
-                    Diagnostic.Create(
-                        GeneratorDiagnostics.Sash0009ConflictingNativeSignatures,
-                        method.Declaration.Identifier.GetLocation(),
-                        method.Symbol.ToDisplayString(),
-                        conflict.Key.Name));
-            }
-        }
     }
 
     private static CompilationUnitSyntax GenerateUnit(StructStubGenerationContext? info)
@@ -192,11 +162,9 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
 
         var isPartial = symbol.GetAttribute(Constants.ApiPartialAttributeFQN) != null;
         
-        var library = attribute.NamedArguments.FirstOrDefault(x => x.Key == "Library")
-            .Value.Value as string ?? "SampSharp";
+        var library = NativeExport.GetLibrary(attribute);
 
-        var nativeTypeName = attribute.NamedArguments.FirstOrDefault(x => x.Key == "NativeTypeName")
-            .Value.Value as string ?? symbol.Name;
+        var nativeTypeName = NativeExport.GetNativeTypeName(attribute, symbol);
 
         var wellKnownMarshallerTypes = WellKnownMarshallerTypes.Create(ctx.SemanticModel.Compilation);
         var ctxFactory = new IdentifierStubContextFactory(wellKnownMarshallerTypes);
