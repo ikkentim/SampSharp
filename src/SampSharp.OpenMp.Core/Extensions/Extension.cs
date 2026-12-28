@@ -75,24 +75,12 @@ public abstract partial class Extension : IDisposable
     }
 
     /// <summary>
-    /// When overridden in a derived class, performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources. This method is called once, by the public <see cref="Dispose()" /> method, when the extensible removes or destroys the extension, or by the finalizer.
+    /// When overridden in a derived class, performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources. This method is called once, by the public <see cref="Dispose()" /> method or when the extensible removes or destroys the extension.
     /// </summary>
-    /// <param name="disposing"><see langword="true" /> if called from <see cref="Dispose()" /> or when the extensible frees the extension; <see langword="false" /> if called from the finalizer.</param>
+    /// <param name="disposing">Always <see langword="true" />. An extension has no finalizer: it is kept alive until it is disposed or freed by the extensible.</param>
     protected virtual void Dispose(bool disposing)
     {
 
-    }
-
-    /// <summary>
-    /// Finalizes an instance of the <see cref="Extension" /> class.
-    /// </summary>
-    ~Extension()
-    {
-        // Theoretically, this should never be called, as one of the unmanaged resources is a GC handle pointing to this
-        // object. But just to be sure, we'll free the resources here as well.
-        FreeUnmanagedResources();
-
-        Dispose(false);
     }
 
     /// <summary>
@@ -244,7 +232,7 @@ public abstract partial class Extension : IDisposable
             // When called through Dispose, that method disposes after the extension has been removed.
             if (!_isDisposing)
             {
-#pragma warning disable CA1816 // The extensible disposes the extension here, so the finalizer must not do it again.
+#pragma warning disable CA1816 // The extensible disposes the extension here, as Dispose() would.
                 GC.SuppressFinalize(this);
 #pragma warning restore CA1816
                 RunGuarded(() => Dispose(true));
