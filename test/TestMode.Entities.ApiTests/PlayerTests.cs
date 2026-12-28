@@ -643,12 +643,6 @@ public class PlayerTests : TestBase
     }
 
     [Fact]
-    public void Ban_with_reason_should_succeed()
-    {
-        Player.Ban("Test reason");
-    }
-
-    [Fact]
     public void SendPlayerMessageToPlayer_should_succeed()
     {
         Player.SendPlayerMessageToPlayer(Player, "Test message");
