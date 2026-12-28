@@ -392,4 +392,16 @@ public readonly partial struct INPC
 
     /// <summary>Gets the world position the NPC is currently moving to.</summary>
     public partial Vector3 GetPositionMovingTo();
+
+    /// <summary>Sets the position of the NPC's vehicle.</summary>
+    public partial void SetVehiclePosition(Vector3 position, bool immediateUpdate);
+
+    /// <summary>Sets the rotation of the NPC's vehicle.</summary>
+    public partial void SetVehicleRotation(GTAQuat rotation, bool immediateUpdate);
+
+    /// <summary>Gets the position of the NPC's vehicle, or a zero vector if the NPC is not in a vehicle.</summary>
+    public partial Vector3 GetVehiclePosition();
+
+    /// <summary>Gets the rotation of the NPC's vehicle, or the identity rotation if the NPC is not in a vehicle.</summary>
+    public partial GTAQuat GetVehicleRotation();
 }

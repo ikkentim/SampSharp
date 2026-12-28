@@ -57,7 +57,9 @@ git submodule update --init --recursive
 3. `StartupContext` (Core) validates `SampSharpInitParams` (struct sizes and API version), registers the ready, cleanup and free-component callbacks and calls `IStartup.Initialize`.
 4. For Entities, `HostContextBinder` creates the `EcsHost` when initialized. The host starts on the native `IComponent::onReady`, loads the systems and fires `OnGameModeInit`. Cleanup fires `OnGameModeExit`.
 
-`SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side.
+`SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side; raise both when the proxy exports change.
+
+The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update the server version in `.devcontainer/on-create.sh`, `.github/workflows/integration-tests.yml` and `docker/Dockerfile`.
 
 ### Core (interop)
 

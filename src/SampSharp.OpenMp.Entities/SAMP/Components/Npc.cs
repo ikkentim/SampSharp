@@ -258,6 +258,26 @@ public class Npc : IdProvider
     public virtual int EnteringVehicleSeat => Resource.GetEnteringVehicleSeat();
 
     /// <summary>
+    /// Gets or sets the position of this NPC's vehicle. Returns a zero vector if the NPC is not in a vehicle. Use
+    /// <see cref="SetVehiclePosition" /> for the immediate-update overload.
+    /// </summary>
+    public virtual Vector3 VehiclePosition
+    {
+        get => Resource.GetVehiclePosition();
+        set => Resource.SetVehiclePosition(value, false);
+    }
+
+    /// <summary>
+    /// Gets or sets the rotation of this NPC's vehicle. Returns the identity rotation if the NPC is not in a vehicle. Use
+    /// <see cref="SetVehicleRotation" /> for the immediate-update overload.
+    /// </summary>
+    public virtual Quaternion VehicleRotation
+    {
+        get => Resource.GetVehicleRotation();
+        set => Resource.SetVehicleRotation(value, false);
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the siren on this NPC's vehicle is active.
     /// </summary>
     public virtual bool IsVehicleSirenUsed
@@ -364,6 +384,26 @@ public class Npc : IdProvider
     public virtual void SetRotation(Quaternion rotation, bool immediateUpdate)
     {
         Resource.SetRotation(rotation, immediateUpdate);
+    }
+
+    /// <summary>
+    /// Sets the position of this NPC's vehicle.
+    /// </summary>
+    /// <param name="position">The <see cref="Vector3" /> position to set.</param>
+    /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
+    public virtual void SetVehiclePosition(Vector3 position, bool immediateUpdate)
+    {
+        Resource.SetVehiclePosition(position, immediateUpdate);
+    }
+
+    /// <summary>
+    /// Sets the rotation of this NPC's vehicle.
+    /// </summary>
+    /// <param name="rotation">The rotation to set.</param>
+    /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
+    public virtual void SetVehicleRotation(Quaternion rotation, bool immediateUpdate)
+    {
+        Resource.SetVehicleRotation(rotation, immediateUpdate);
     }
 
     /// <summary>

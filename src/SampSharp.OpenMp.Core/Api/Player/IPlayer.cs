@@ -956,4 +956,10 @@ public readonly partial struct IPlayer
     /// </summary>
     /// <returns><see langword="true" /> if the player is using an official client; otherwise, <see langword="false" />.</returns>
     public partial bool IsUsingOfficialClient();
+
+    /// <summary>
+    /// Checks if the player is leaving spectator mode.
+    /// </summary>
+    /// <returns><see langword="true" /> if the player is leaving spectator mode; otherwise, <see langword="false" />.</returns>
+    public partial bool IsLeavingSpectatorMode();
 }
