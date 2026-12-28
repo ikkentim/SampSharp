@@ -91,6 +91,7 @@ Use `build.cmd` on Windows and `build.sh` on Linux:
 ```
 ./build.cmd component              # C++ open.mp component
 ./build.cmd component publish
+./build.cmd component publish --x86   # 32-bit, Windows only
 ./build.cmd libraries              # .NET libraries (Release)
 ./build.cmd libraries test
 ./build.cmd libraries publish      # create NuGet packages
@@ -119,7 +120,7 @@ dotnet test SampSharp.slnx
 - Unit tests (xUnit v3, Shouldly; Moq where needed): `Analyzer`, `CodeFixes`, `SourceGenerator`, `OpenMp.Core`, `OpenMp.Entities`, `OpenMp.Entities.Commands`, each as `test/SampSharp.<name>.Tests`.
 - Source generator tests use Verify snapshots (`test/SampSharp.SourceGenerator.Tests/Snapshots/`).
 - `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it. Run them with `test/run-integration-tests.sh <server-dir>` after `build.sh component publish`.
-- `test/run-template-test.sh <server-dir>` packs the libraries with the open.mp server, creates a project with `dotnet new` and runs it with `dotnet run`. Run it after `build.sh component publish`.
+- `test/run-template-test.sh <server-dir> [x86]` packs the libraries with the open.mp server, creates a project with `dotnet new` and runs it with `dotnet run`. Run it after `build.sh component publish`.
 - `.github/scripts/download-openmp-server.sh` downloads the server of `openmp-server.env` and verifies its checksum.
 - `test/SampSharp.OpenMp.Core.AbiTests` verifies the boundary between C# and the component without a server; it needs a special component build, see its README.
 - `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing. Run them with `dotnet run --project test/<name>`, or F5 in VS Code. This needs an open.mp server extracted to `build/openmp-server` (or set `OpenMpTestServer` to one) and `build.cmd component publish` / `build.sh component publish`. `test/Directory.Build.targets` uses the same targets as the `SampSharp.OpenMp.Runtime` package.
@@ -152,8 +153,8 @@ dotnet build SampSharp.slnx -p:Features=updated-memory-safety-rules -p:LangVersi
 | Workflow | Runs on | Does |
 |---|---|---|
 | `dotnet-libraries.yml` | `main`, `release/1.*` | build, test, pack |
-| `component-linux.yml`, `component-win64.yml` | `main`, `release/1.*` | build the component |
-| `integration-tests.yml` | `main`, `release/1.*`, all pull requests | ABI, integration and template tests on Linux and Windows |
+| `component.yml` | `main`, `release/1.*`, called by `release.yml` | build the component for linux-x64, win-x64 and win-x86 |
+| `integration-tests.yml` | `main`, `release/1.*`, all pull requests | ABI, integration and template tests on Linux, Windows and Windows x86 |
 | `release.yml` | tags `1.*` | draft GitHub release, push to NuGet, publish the Docker base image |
 | `docker.yml` | called by `release.yml`, manual, pull requests | build, smoke test and push the Docker base image (pull requests: no push) |
 | `dotnet-legacy.yml` | `main`, `release/0.*` | legacy libraries |

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Downloads and extracts the open.mp server of openmp-server.env.
 #
-#   .github/scripts/download-openmp-server.sh <out-dir> <win-x64|linux-x64>...
+#   .github/scripts/download-openmp-server.sh <out-dir> <win-x64|win-x86|linux-x64>...
 #
 # The server ends up in <out-dir>/<platform>. An archive which is already in <out-dir>/archives is not downloaded again.
 set -euo pipefail
 
-out="${1:?usage: $0 <out-dir> <win-x64|linux-x64>...}"
+out="${1:?usage: $0 <out-dir> <win-x64|win-x86|linux-x64>...}"
 shift
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$root/openmp-server.env"
@@ -14,10 +14,18 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 mkdir -p "$out/archives"
 
 for platform in "$@"; do
+    # The 64-bit servers are built by SampSharp, the 32-bit server is the official release
+    repository=SampSharp/openmultiplayer-x64-builds
+
     case "$platform" in
         win-x64)
             archive="open.mp-win-x64-$OPENMP_VERSION.zip"
             sha256="$OPENMP_SHA256_WINDOWS"
+            ;;
+        win-x86)
+            repository=openmultiplayer/open.mp
+            archive="open.mp-win-x86.zip"
+            sha256="$OPENMP_SHA256_WINDOWS_X86"
             ;;
         linux-x64)
             archive="open.mp-linux-x86_64-dynssl-$OPENMP_VERSION.tar.xz"
@@ -29,9 +37,10 @@ for platform in "$@"; do
             ;;
     esac
 
-    file="$out/archives/$archive"
+    # The name of the official archive does not contain the version
+    file="$out/archives/$OPENMP_VERSION-$archive"
     if [ ! -f "$file" ]; then
-        curl -fsSL -o "$file" "https://github.com/SampSharp/openmultiplayer-x64-builds/releases/download/$OPENMP_VERSION/$archive"
+        curl -fsSL -o "$file" "https://github.com/$repository/releases/download/$OPENMP_VERSION/$archive"
     fi
     echo "$sha256  $file" | sha256sum -c -
 

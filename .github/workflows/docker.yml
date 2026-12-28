@@ -47,7 +47,7 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/download-artifact@v8
         with:
-          name: component-linux
+          name: component-linux-x64
           path: ${{ runner.temp }}/component
 
       - name: Download the component of the released version

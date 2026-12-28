@@ -24,7 +24,7 @@ public static class VehicleData
         }
     }
 
-    [DllImport("SampSharp", EntryPoint = "vehicles_isValidComponentForVehicleModel")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_isValidComponentForVehicleModel", CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
     private static unsafe extern bool IsValidComponentForVehicleModelNative(int vehicleModel, int componentId);
 
@@ -41,7 +41,7 @@ public static class VehicleData
         }
     }
 
-    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleComponentSlot")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleComponentSlot", CallingConvention = CallingConvention.Cdecl)]
     private static unsafe extern int GetVehicleComponentSlotNative(int component);
 
     /// <summary>
@@ -59,7 +59,7 @@ public static class VehicleData
         }
     }
 
-    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleModelInfo")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getVehicleModelInfo", CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
     private static unsafe extern bool GetVehicleModelInfoNative(int model, VehicleModelInfoType type, out Vector3 outInfo);
 
@@ -79,7 +79,7 @@ public static class VehicleData
         }
     }
 
-    [DllImport("SampSharp", EntryPoint = "vehicles_getRandomVehicleColour")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getRandomVehicleColour", CallingConvention = CallingConvention.Cdecl)]
     private static unsafe extern void GetRandomVehicleColourNative(int modelId, out int colour1, out int colour2, out int colour3, out int colour4);
 
     /// <summary>
@@ -96,7 +96,7 @@ public static class VehicleData
         }
     }
 
-    [DllImport("SampSharp", EntryPoint = "vehicles_carColourIndexToColour")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_carColourIndexToColour", CallingConvention = CallingConvention.Cdecl)]
     private static unsafe extern Colour CarColourIndexToColourNative(int index, uint alpha);
 
     /// <summary>
@@ -112,7 +112,7 @@ public static class VehicleData
         }
     }
 
-    [DllImport("SampSharp", EntryPoint = "vehicles_getVehiclePassengerSeats")]
+    [DllImport("SampSharp", EntryPoint = "vehicles_getVehiclePassengerSeats", CallingConvention = CallingConvention.Cdecl)]
     private static unsafe extern byte GetVehiclePassengerSeatsNative(int model);
 }
 #pragma warning restore CA1401

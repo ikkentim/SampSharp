@@ -361,6 +361,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                 .WithModifiers(
                     TokenList(
                         Token(SyntaxKind.PrivateKeyword)))
+                .WithAttributeLists(SingletonList(AttributeFactory.UnmanagedFunctionPointer()))
                 .WithParameterList(parameters);
         });
     }

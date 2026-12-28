@@ -8,7 +8,17 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 add_subdirectory("../../external/sdk" "${CMAKE_BINARY_DIR}/external/sdk")
 include_directories(SYSTEM "../../external/dotnet")
 include_directories(SYSTEM "../../external/sdk/include")
-link_directories("../../external/dotnet")
+
+# 32-bit is supported on Windows only: there is no 32-bit x86 .NET runtime for Linux.
+if(NOT WIN32)
+    set(NETHOST_RUNTIME linux-x64)
+elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    set(NETHOST_RUNTIME win-x86)
+else()
+    set(NETHOST_RUNTIME win-x64)
+endif()
+set(NETHOST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../external/dotnet/${NETHOST_RUNTIME}")
+link_directories("${NETHOST_DIR}")
 
 # can be specified as arugment cmake -DCOMPONENTS_DIR="path/to/x64/server/components"
 if(DEFINED COMPONENTS_DIR AND NOT COMPONENTS_DIR STREQUAL "")
@@ -34,9 +44,9 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELWITHDEBINFO "${OUTDIR}")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${OUTDIR}")
 
 if(WIN32)
-    set(LIBNETHOST "${CMAKE_CURRENT_SOURCE_DIR}/../../external/dotnet/libnethost.lib")
+    set(LIBNETHOST "${NETHOST_DIR}/libnethost.lib")
 else()
-    set(LIBNETHOST "${CMAKE_CURRENT_SOURCE_DIR}/../../external/dotnet/libnethost.a")
+    set(LIBNETHOST "${NETHOST_DIR}/libnethost.a")
 endif()
 
 if(MSVC)

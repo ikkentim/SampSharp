@@ -10,8 +10,8 @@ public sealed class StartupContext : IStartupContext
 {
     // Delegates must be kept in memory to prevent GC
     // ReSharper disable PrivateFieldCanBeConvertedToLocalVariable
-    private readonly Action _cleanup;
-    private readonly Action _ready;
+    private readonly NativeCallback _cleanup;
+    private readonly NativeCallback _ready;
     private readonly OnFreeComponentDelegate _freeComponent;
     // ReSharper restore PrivateFieldCanBeConvertedToLocalVariable
 

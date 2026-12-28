@@ -18,7 +18,7 @@
     </ItemGroup>
 
     <!-- Only when packing with a server to bundle, see SampSharp.OpenMp.Runtime -->
-    <ItemGroup Condition="'$(OpenMpPackageSource)$(OpenMpPackageSourceLinux)' != ''">
+    <ItemGroup Condition="'$(OpenMpPackageSource)$(OpenMpPackageSourceX86)$(OpenMpPackageSourceLinux)' != ''">
         <ProjectReference Include="..\SampSharp.OpenMp.Runtime\SampSharp.OpenMp.Runtime.csproj" PrivateAssets="None" />
     </ItemGroup>
 

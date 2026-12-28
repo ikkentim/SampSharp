@@ -16,12 +16,19 @@ if /i "%~1"=="test" (
 
 set "CI_VERSION="
 set "NO_BUILD_ARG="
+set "COMPONENT_ARCH="
 
 :parse_options
 if "%~1"=="" goto options_done
 
 if /i "%~1"=="--no-build" (
     set "NO_BUILD_ARG=--no-build"
+    shift
+    goto parse_options
+)
+
+if /i "%~1"=="--x86" (
+    set "COMPONENT_ARCH=x86"
     shift
     goto parse_options
 )
@@ -90,14 +97,14 @@ if /i "%TARGET%"=="legacy-libraries" (
 if /i "%TARGET%"=="component" (
     if "%ACTION%"=="" (
         echo Building open.mp component...
-        call "%SCRIPTDIR%src\sampsharp-component\build.cmd"
+        call "%SCRIPTDIR%src\sampsharp-component\build.cmd" %COMPONENT_ARCH%
         if errorlevel 1 exit /b 1
         goto end
     ) else if /i "%ACTION%"=="publish" (
         echo Building and publishing open.mp component...
-        call "%SCRIPTDIR%src\sampsharp-component\build.cmd"
+        call "%SCRIPTDIR%src\sampsharp-component\build.cmd" %COMPONENT_ARCH%
         if errorlevel 1 exit /b 1
-        call "%SCRIPTDIR%src\sampsharp-component\publish.cmd"
+        call "%SCRIPTDIR%src\sampsharp-component\publish.cmd" %COMPONENT_ARCH%
         if errorlevel 1 exit /b 1
         goto end
     ) else (
@@ -157,6 +164,7 @@ echo   build.cmd clean                   - Delete build directory contents
 echo.
 echo Options:
 echo   --no-build            - Skip the build step for tests
+echo   --x86                 - Build the open.mp component for 32-bit x86 instead of x64
 echo   --version^=<version^>   - Set the CI package version
 exit /b 1
 

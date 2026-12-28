@@ -11,15 +11,7 @@ public readonly struct Size
     /// <summary>
     /// Gets the length in bytes of the Size structure.
     /// </summary>
-    public const int Length = 8; // 64-bits
-
-    static Size()
-    {
-        if (Length != Marshal.SizeOf<Size>())
-        {
-            throw new InvalidOperationException("Size structure has an unexpected size. Are you running a 32-bit build of SampSharp?");
-        }
-    }
+    public static int Length => IntPtr.Size;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Size" /> struct.

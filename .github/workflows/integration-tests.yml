@@ -34,6 +34,10 @@ jobs:
           - os: windows-latest
             platform: win-x64
             cmake-args: -T ClangCL
+          - os: windows-latest
+            platform: win-x86
+            cmake-args: -A Win32 -T ClangCL
+            dotnet-arch: x86
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -53,6 +57,13 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
+          # Empty for the default. For x86 this makes the whole job use the 32-bit SDK and runtime.
+          architecture: ${{ matrix.dotnet-arch }}
+
+      # The 32-bit open.mp server must find this runtime instead of the one installed on the runner
+      - name: Use the x86 runtime
+        if: matrix.platform == 'win-x86'
+        run: echo "DOTNET_ROOT_X86=$DOTNET_ROOT" >> "$GITHUB_ENV"
 
       - name: Setup CMake
         uses: lukka/get-cmake@latest
@@ -72,17 +83,17 @@ jobs:
       - name: Build component (Windows)
         if: runner.os == 'Windows'
         shell: cmd
-        run: .\build.cmd component publish
+        run: .\build.cmd component publish ${{ matrix.platform == 'win-x86' && '--x86' || '' }}
 
       - name: Download open.mp server
         run: bash .github/scripts/download-openmp-server.sh openmp ${{ matrix.platform }}
 
       - name: Run integration tests
-        run: bash test/run-integration-tests.sh openmp/${{ matrix.platform }}
+        run: bash test/run-integration-tests.sh openmp/${{ matrix.platform }} build/artifacts/sampsharp-component${{ matrix.platform == 'win-x86' && '-x86' || '' }}
 
       - name: Run a new project from the template
         if: ${{ !cancelled() }}
-        run: bash test/run-template-test.sh openmp/${{ matrix.platform }}
+        run: bash test/run-template-test.sh openmp/${{ matrix.platform }} ${{ matrix.dotnet-arch }}
 
       - name: Publish test results (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
@@ -97,5 +108,5 @@ jobs:
         uses: EnricoMi/publish-unit-test-result-action/windows@v2
         with:
           files: build/test-results/ci/*.trx
-          check_name: ABI and integration test results (Windows)
+          check_name: ABI and integration test results (Windows${{ matrix.platform == 'win-x86' && ' x86' || '' }})
           comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}

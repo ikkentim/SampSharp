@@ -12,17 +12,17 @@ namespace SampSharp.OpenMp.Core.Api;
 [NumberedTypeGenerator(nameof(Size), 25)]
 [NumberedTypeGenerator(nameof(Size), 32)]
 [NumberedTypeGenerator(nameof(Size), 46)]
-[StructLayout(LayoutKind.Explicit)]
+[StructLayout(LayoutKind.Sequential)]
 [DebuggerDisplay("{DebuggerDisplay(),nq}")]
 public readonly struct HybridString16
 {
     private const int Size = 16;
         
     // First bit is 1 if dynamic and 0 if static; the rest are the length
-    [FieldOffset(0)] private readonly unsafe Size _lenDynamic;
+    private readonly Size _lenDynamic;
         
-    [FieldOffset(Std.Size.Length), MarshalAs(UnmanagedType.ByValArray, SizeConst = Size)]
-    private readonly unsafe byte[]? _static;
+    [MarshalAs(UnmanagedType.ByValArray, SizeConst = Size)]
+    private readonly byte[]? _static;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HybridString16" /> struct.
@@ -31,26 +31,23 @@ public readonly struct HybridString16
     /// <exception cref="NotImplementedException">Throw if heap allocation is required; this has not been implemented.</exception>
     public HybridString16(string? inp)
     {
-        unsafe
+        if (inp == null)
         {
-            if (inp == null)
+            _static = new byte[Size];
+        }
+        else
+        {
+            var requiredSize = Encoding.GetByteCount(inp);
+            if (requiredSize < Size) // last byte is for null terminator
             {
                 _static = new byte[Size];
+                Encoding.GetBytes(inp, 0, inp.Length, _static, 0);
+
+                _lenDynamic = new Size(new nint((long)inp.Length << 1));
             }
             else
             {
-                var requiredSize = Encoding.GetByteCount(inp);
-                if (requiredSize < Size) // last byte is for null terminator
-                {
-                    _static = new byte[Size];
-                    Encoding.GetBytes(inp, 0, inp.Length, _static, 0);
-
-                    _lenDynamic = new Size(new nint((long)inp.Length << 1));
-                }
-                else
-                {
-                    throw new NotImplementedException("dynamic string size not implemented");
-                }
+                throw new NotImplementedException("dynamic string size not implemented");
             }
         }
     }
@@ -73,10 +70,7 @@ public readonly struct HybridString16
     {
         get
         {
-            unsafe
-            {
-                return (_lenDynamic.Value.ToInt64() & 1) != 0;
-            }
+            return (_lenDynamic.Value.ToInt64() & 1) != 0;
         }
     }
 
@@ -87,10 +81,7 @@ public readonly struct HybridString16
     {
         get
         {
-            unsafe
-            {
-                return (int)(_lenDynamic.Value.ToInt64() >> 1);
-            }
+            return (int)(_lenDynamic.Value.ToInt64() >> 1);
         }
     }
 

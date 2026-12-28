@@ -13,6 +13,7 @@ namespace TestEvents
             /// <summary>Gets the singleton instance of the <see cref = "EventHandlerMarshaller"/>.</summary>
             public static EventHandlerMarshaller Instance { get; } = new();
 
+            [global::System.Runtime.InteropServices.UnmanagedFunctionPointerAttribute(global::System.Runtime.InteropServices.CallingConvention.Cdecl)]
             private delegate global::SampSharp.OpenMp.Core.BlittableBoolean OnToggle_(global::SampSharp.OpenMp.Core.BlittableBoolean __enabled_native, int id);
             /// <inheritdoc/>
             protected override (nint, object) Create(IBoolEventHandler handler)

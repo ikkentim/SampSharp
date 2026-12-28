@@ -201,6 +201,7 @@ public readonly partial struct IConfig
         }
     }
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate bool ConfigEnumDelegate(StringView value, ConfigOptionType type);
 
     /// <summary>
