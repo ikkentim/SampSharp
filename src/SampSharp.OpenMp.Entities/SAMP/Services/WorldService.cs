@@ -69,30 +69,55 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
     {
         unsafe
         {
-            if(Npcs == null)
+            if (Npcs == null)
             {
-                throw new InvalidOperationException("NPC component not loaded.");
+                if(Npcs == null)
+                {
+                    throw new InvalidOperationException("NPC component not loaded.");
+                }
+
+                var native = Npcs.Create(name);
+
+                if (!native.HasValue)
+                {
+                    throw new InvalidOperationException("Failed to create NPC.");
+                }
+
+                var entityId = EntityId.NewEntityId();
+                var component = entityManager.AddComponent<Npc>(entityId, parent, Npcs, native);
+
+                var extension = native.TryGetExtension<ComponentExtension>();
+                if (extension is null)
+                {
+                    // Extension should have already been added through OnNPCCreate event
+                    extension = new ComponentExtension(component);
+                    native.AddExtension(extension);
+                }
+
+                return component;
             }
+        }
 
-            var native = Npcs.Create(name);
+        var creating = entityManager.AddComponent<CreatingNpc>(EntityId.NewEntityId(), parent);
 
-            if (!native.HasValue)
+        unsafe
+        {
+            try
             {
-                throw new InvalidOperationException("Failed to create NPC.");
+                var native = Npcs.Create(name);
+
+                if (!native.HasValue)
+                {
+                    throw new InvalidOperationException("Failed to create NPC.");
+                }
+
+                return entityProvider.GetComponent(native)!;
             }
-
-            var entityId = EntityId.NewEntityId();
-            var component = entityManager.AddComponent<Npc>(entityId, parent, Npcs, native);
-
-            var extension = native.TryGetExtension<ComponentExtension>();
-            if (extension is null)
+            finally
             {
-                // Extension should have already been added through OnNPCCreate event
-                extension = new ComponentExtension(component);
-                native.AddExtension(extension);
+                // Already destroyed if the component was added by the time the native call returned.
+                creating.Destroy();
             }
-
-            return component;
         }
     }
 

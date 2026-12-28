@@ -41,6 +41,8 @@ internal sealed partial class EcsHost(IServiceProvider serviceProvider, Unhandle
             _context = null;
             _serviceProvider = null;
         }
+
+        base.Dispose(disposing);
     }
 
     private void UnhandledExceptionHandler(string context, Exception exception)

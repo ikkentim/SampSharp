@@ -38,7 +38,10 @@ public class Startup : IStartup,
 
     public void OnConsoleCommandListRequest(FlatHashSetStringView commands)
     {
-        commands.Emplace("banana");
+        unsafe
+        {
+            commands.Emplace("banana");
+        }
     }
 
     public void OnTick(Microseconds elapsed, TimePoint now)

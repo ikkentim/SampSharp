@@ -1,0 +1,5 @@
+bin/
+obj/
+
+# Personal settings, such as OpenMpServerDir
+*.user

@@ -12,6 +12,24 @@ public class NpcServiceTests : TestBase
 
     // --- Path operations ---
 
+    // --- Vehicle ---
+
+    [Fact]
+    public void VehiclePosition_should_be_zero_when_not_in_vehicle()
+    {
+        var npc = Services.GetRequiredService<IWorldService>().CreateNpc("VehicleNpc");
+
+        try
+        {
+            npc.VehiclePosition.ShouldBe(Vector3.Zero);
+            npc.VehicleRotation.ShouldBe(Quaternion.Identity);
+        }
+        finally
+        {
+            npc.DestroyEntity();
+        }
+    }
+
     [Fact]
     public void CreatePath_should_return_non_negative_id()
     {

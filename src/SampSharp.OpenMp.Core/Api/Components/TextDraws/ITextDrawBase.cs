@@ -31,7 +31,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="position">The new position of the textdraw.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetPosition(Vector2 position);
+    public unsafe partial ITextDrawBase SetPosition(Vector2 position);
 
     /// <summary>
     /// Sets the text of the textdraw.
@@ -53,7 +53,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="size">The new letter size.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetLetterSize(Vector2 size);
+    public unsafe partial ITextDrawBase SetLetterSize(Vector2 size);
     private unsafe partial void GetLetterSize(out Vector2 size);
 
     /// <summary>
@@ -76,7 +76,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="size">The new textdraw area size.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetTextSize(Vector2 size);
+    public unsafe partial ITextDrawBase SetTextSize(Vector2 size);
     private unsafe partial void GetTextSize(out Vector2 size);
 
     /// <summary>
@@ -99,7 +99,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="alignment">The alignment to set.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetAlignment(TextDrawAlignmentTypes alignment);
+    public unsafe partial ITextDrawBase SetAlignment(TextDrawAlignmentTypes alignment);
 
     /// <summary>
     /// Gets the alignment of the textdraw's text.
@@ -114,7 +114,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour">The new letter colour.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetColour(Colour colour);
+    public unsafe partial ITextDrawBase SetColour(Colour colour);
     private unsafe partial void GetLetterColour(out Colour colour);
 
     /// <summary>
@@ -137,7 +137,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="use">Whether to use a box. <see langword="true" /> to use a box, <see langword="false" /> otherwise.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase UseBox(bool use);
+    public unsafe partial ITextDrawBase UseBox(bool use);
 
     /// <summary>
     /// Gets whether the textdraw uses a box.
@@ -152,7 +152,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour">The new box colour.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetBoxColour(Colour colour);
+    public unsafe partial ITextDrawBase SetBoxColour(Colour colour);
 
     /// <summary>
     /// Gets the colour of the textdraw's box.
@@ -181,7 +181,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="shadow">The shadow strength.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetShadow(int shadow);
+    public unsafe partial ITextDrawBase SetShadow(int shadow);
 
     /// <summary>
     /// Gets the shadow strength of the textdraw.
@@ -196,7 +196,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="outline">The outline thickness.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetOutline(int outline);
+    public unsafe partial ITextDrawBase SetOutline(int outline);
 
     /// <summary>
     /// Gets the outline thickness of the textdraw.
@@ -211,7 +211,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour">The new background colour.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetBackgroundColour(Colour colour);
+    public unsafe partial ITextDrawBase SetBackgroundColour(Colour colour);
     private unsafe partial void GetBackgroundColour(out Colour colour);
 
     /// <summary>
@@ -234,7 +234,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="style">The drawing style.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetStyle(TextDrawStyle style);
+    public unsafe partial ITextDrawBase SetStyle(TextDrawStyle style);
 
     /// <summary>
     /// Gets the drawing style of the textdraw.
@@ -249,7 +249,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="proportional">Whether the textdraw is proportional. <see langword="true" /> for proportional, <see langword="false" /> otherwise.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetProportional(bool proportional);
+    public unsafe partial ITextDrawBase SetProportional(bool proportional);
 
     /// <summary>
     /// Gets whether the textdraw is proportional.
@@ -264,7 +264,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="selectable">Whether the textdraw is selectable. <see langword="true" /> for selectable, <see langword="false" /> otherwise.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetSelectable(bool selectable);
+    public unsafe partial ITextDrawBase SetSelectable(bool selectable);
 
     /// <summary>
     /// Gets whether the textdraw is selectable.
@@ -279,7 +279,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="model">The model ID to preview.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetPreviewModel(int model);
+    public unsafe partial ITextDrawBase SetPreviewModel(int model);
 
     /// <summary>
     /// Gets the preview model for the textdraw.
@@ -294,7 +294,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="rotation">The rotation vector.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetPreviewRotation(Vector3 rotation);
+    public unsafe partial ITextDrawBase SetPreviewRotation(Vector3 rotation);
 
     /// <summary>
     /// Gets the preview rotation for the textdraw.
@@ -310,7 +310,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour2">The second vehicle colour.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetPreviewVehicleColour(int colour1, int colour2);
+    public unsafe partial ITextDrawBase SetPreviewVehicleColour(int colour1, int colour2);
     private unsafe partial void GetPreviewVehicleColour(out Pair<int, int> result);
 
     /// <summary>
@@ -333,7 +333,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="zoom">The zoom factor.</param>
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ref ITextDrawBase SetPreviewZoom(float zoom);
+    public unsafe partial ITextDrawBase SetPreviewZoom(float zoom);
 
     /// <summary>
     /// Gets the preview zoom factor for the textdraw.

@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Immutable;
+﻿using SampSharp.CodeGeneration.Shared;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
-using SampSharp.SourceGenerator.SyntaxFactories;
+using SampSharp.CodeGeneration.Shared.Helpers;
+using SampSharp.SourceGenerator.Models;
+using SampSharp.CodeGeneration.Shared.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators;
@@ -14,47 +15,65 @@ namespace SampSharp.SourceGenerator.Generators;
 [Generator]
 public class NumberedTypeSourceGenerator : IIncrementalGenerator
 {
+    /// <summary>
+    /// The name of the pipeline step which produces the models.
+    /// </summary>
+    public const string TrackingName = "NumberedTypeModels";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var structDeclarations = context.SyntaxProvider.ForAttributeWithMetadataName(Constants.NumberedTypeGeneratorAttributeFQN,
-            predicate: static (s, _) => s is StructDeclarationSyntax, transform: static (ctx, _) => GetSemanticTargetForGeneration(ctx));
+        var models = context.SyntaxProvider.ForAttributeWithMetadataName(Constants.NumberedTypeGeneratorAttributeFQN,
+                predicate: static (s, _) => s is StructDeclarationSyntax,
+                transform: static (ctx, _) => GetModel(ctx))
+            .Where(x => x is not null)
+            .WithTrackingName(TrackingName);
 
-        var compilationAndStructs = context.CompilationProvider.Combine(structDeclarations.Collect());
-
-        context.RegisterSourceOutput(compilationAndStructs, static (spc, source) => Execute(source.Left, source.Right, spc));
+        context.RegisterSourceOutput(models, static (spc, model) => Execute(model!, spc));
     }
 
-    private static StructData GetSemanticTargetForGeneration(GeneratorAttributeSyntaxContext context)
+    private static NumberedTypeModel? GetModel(GeneratorAttributeSyntaxContext context)
     {
-        var attributes = new AttributeData[context.Attributes.Length];
+        var symbol = (INamedTypeSymbol)context.TargetSymbol;
 
-        for (var i = 0; i < context.Attributes.Length; i++)
+        // Get the original struct declaration
+        if (symbol.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is not StructDeclarationSyntax declaration)
         {
-            var attribute = context.Attributes[i];
-            var fieldName = attribute.ConstructorArguments[0].Value as string ?? "unknown";
-            var value = (int)attribute.ConstructorArguments[1].Value!;
-
-            attributes[i] = new AttributeData(fieldName, value);
+            return null;
         }
 
-        return new StructData((StructDeclarationSyntax)context.TargetNode, attributes);
+        var compilation = context.SemanticModel.Compilation;
+
+        // Get the struct with fully qualified types. The rewritten syntax may lack whitespace between tokens, so
+        // normalize it before converting it to text.
+        var qualified = FullyQualifyTypes(declaration, compilation)
+            .WithoutLeadingTrivia()
+            .NormalizeWhitespace(elasticTrivia: true)
+            .ToFullString();
+
+        var variants = context.Attributes.Select(x => new NumberedVariantModel(
+            x.ConstructorArguments[0].Value as string ?? "unknown",
+            (int)x.ConstructorArguments[1].Value!));
+
+        var parseOptions = (CSharpParseOptions)declaration.SyntaxTree.Options;
+
+        return new NumberedTypeModel(
+            symbol.Name,
+            symbol.ContainingNamespace.ToDisplayString(),
+            qualified,
+            declaration.GetLeadingTrivia().ToFullString(),
+            compilation.Options.NullableContextOptions == NullableContextOptions.Enable,
+            parseOptions.PreprocessorSymbolNames.ToEquatableArray(),
+            variants.ToEquatableArray());
     }
 
-    private static void Execute(Compilation compilation, ImmutableArray<StructData> datas, SourceProductionContext context)
+    private static void Execute(NumberedTypeModel model, SourceProductionContext context)
     {
-        foreach (var data in datas)
+        foreach (var variant in model.Variants)
         {
-            foreach (var attribute in data.Attributes)
-            {
+            var newStructName = GetNewStructName(model.Name, variant.Value);
+            var source = GenerateNewStructSource(model, newStructName, variant);
 
-                var model = compilation.GetSemanticModel(data.Declaration.SyntaxTree);
-                var symbol = model.GetDeclaredSymbol(data.Declaration)!;
-
-                var newStructName = GetNewStructName(symbol.Name, attribute.Value);
-                var source = GenerateNewStructSource(symbol, newStructName, attribute.Field, attribute.Value, compilation);
-
-                context.AddSource($"{newStructName}.g.cs", source);
-            }
+            context.AddSource($"{newStructName}.g.cs", source);
         }
     }
 
@@ -70,22 +89,18 @@ public class NumberedTypeSourceGenerator : IIncrementalGenerator
         return $"{baseName}{value}";
     }
 
-    private static SourceText GenerateNewStructSource(INamedTypeSymbol symbol, string newStructName, string fieldName, int value, Compilation compilation)
+    private static SourceText GenerateNewStructSource(NumberedTypeModel model, string newStructName, NumberedVariantModel variant)
     {
-        // Get the original struct declaration
-        if (symbol.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is not StructDeclarationSyntax structDeclarationSyntax)
-        {
-            throw new InvalidOperationException("Unable to retrieve the struct declaration syntax.");
-        }
-
-        // Get the struct with fully qualified types
-        var qualifiedStruct = FullyQualifyTypes(structDeclarationSyntax, compilation);
+        var fieldName = variant.Field;
+        var value = variant.Value;
+        var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(model.PreprocessorSymbols);
+        var qualifiedStruct = (StructDeclarationSyntax)ParseMemberDeclaration(model.Declaration, options: parseOptions)!;
 
         // Rename the struct
         var updatedStruct = qualifiedStruct.WithIdentifier(Identifier(newStructName));
 
         // Enable nullable if required
-        if (compilation.Options.NullableContextOptions == NullableContextOptions.Enable)
+        if (model.NullableEnabled)
         {
             
             updatedStruct = updatedStruct.WithOpenBraceToken(
@@ -143,13 +158,13 @@ public class NumberedTypeSourceGenerator : IIncrementalGenerator
             .WithAttributeLists(
                 List(updatedAttributes))
             .WithLeadingTrivia(
-                structDeclarationSyntax.GetLeadingTrivia());
+                ParseLeadingTrivia(model.LeadingTrivia));
 
         // Generate the updated namespace and code
         var namespaceDeclaration = 
             NamespaceDeclaration(
                     ParseName(
-                        symbol.ContainingNamespace.ToDisplayString()))
+                        model.Namespace))
             .AddMembers(updatedStruct);
 
         var unit = CompilationUnit()
@@ -173,9 +188,4 @@ public class NumberedTypeSourceGenerator : IIncrementalGenerator
         var rewriter = new FullyQualifiedTypeRewriter(semanticModel);
         return (StructDeclarationSyntax)rewriter.Visit(structDeclaration);
     }
-
-
-    private readonly record struct StructData(StructDeclarationSyntax Declaration, AttributeData[] Attributes);
-
-    private readonly record struct AttributeData(string Field, int Value);
 }

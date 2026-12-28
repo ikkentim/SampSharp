@@ -29,9 +29,13 @@ public readonly struct PeerNetworkData
         /// Converts the network ID to an <see cref="IPEndPoint" /> instance.
         /// </summary>
         /// <returns>An <see cref="IPEndPoint" /> representing the peer's address and port.</returns>
-        public IPEndPoint ToEndpoint()
+        /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+        public unsafe IPEndPoint ToEndpoint()
         {
-            return new IPEndPoint(Address.ToAddress(), Port);
+            unsafe
+            {
+                return new IPEndPoint(Address.ToAddress(), Port);
+            }
         }
     }
 

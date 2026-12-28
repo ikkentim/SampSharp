@@ -40,7 +40,13 @@ public readonly struct FlatHashSetStringView : IReadOnlyCollection<string?>
 
         while (iter != End())
         {
-            yield return iter.Get<StringView>().ToString();
+            string value;
+            unsafe
+            {
+                value = iter.Get<StringView>().ToString();
+            }
+
+            yield return value;
             iter = Next(iter);
         }
     }
@@ -83,7 +89,8 @@ public readonly struct FlatHashSetStringView : IReadOnlyCollection<string?>
     /// Adds a value to this set.
     /// </summary>
     /// <param name="value">The value to add.</param>
-    public void Emplace(string value)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void Emplace(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 

@@ -1,0 +1,31 @@
+<Project>
+
+    <!--
+        Run the test game modes with `dotnet run` / F5, the same way the SampSharp.OpenMp.Runtime package does for users.
+
+        The server is taken from OpenMpTestServer (property or environment variable), by default build/openmp-server,
+        and the component from `build.cmd component publish` / `build.sh component publish`.
+        Set OpenMpServerDir to use a server with its own components instead.
+    -->
+    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('TestMode.OpenMp.'))">
+        <_RepoDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</_RepoDir>
+        <OpenMpTestServer Condition="'$(OpenMpTestServer)' == ''">$(_RepoDir)build/openmp-server</OpenMpTestServer>
+        <OpenMpPackageDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OpenMpTestServer)'))</OpenMpPackageDir>
+        <_RepoComponent Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(_RepoDir)build/artifacts/sampsharp-component/SampSharp.dll</_RepoComponent>
+        <_RepoComponent Condition="'$(_RepoComponent)' == ''">$(_RepoDir)build/artifacts/sampsharp-component/SampSharp.so</_RepoComponent>
+    </PropertyGroup>
+
+    <ItemGroup Condition="$(MSBuildProjectName.StartsWith('TestMode.OpenMp.')) And Exists('$(_RepoComponent)')">
+        <OpenMpComponent Include="$(_RepoComponent)" />
+    </ItemGroup>
+
+    <ImportGroup Condition="$(MSBuildProjectName.StartsWith('TestMode.OpenMp.'))">
+        <Import Project="$(MSBuildThisFileDirectory)../src/SampSharp.OpenMp.Runtime/build/SampSharp.OpenMp.Runtime.targets" />
+    </ImportGroup>
+
+    <Target Name="CheckRepoOpenMpServer" AfterTargets="Build" Condition="$(MSBuildProjectName.StartsWith('TestMode.OpenMp.')) And '$(OpenMpServerDir)' == ''">
+        <Message Condition="'$(_OpenMpEnabled)' != 'true'" Importance="high" Text="$(MSBuildProjectName) cannot be run: extract an open.mp server to $(OpenMpPackageDir) or set OpenMpTestServer." />
+        <Message Condition="'$(_OpenMpEnabled)' == 'true' And !Exists('$(_RepoComponent)')" Importance="high" Text="$(MSBuildProjectName) has no SampSharp component: run 'build component publish'." />
+    </Target>
+
+</Project>

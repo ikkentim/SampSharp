@@ -19,7 +19,7 @@ public sealed class StartupContext : IStartupContext
     /// The API version of the native open.mp component which supports this version of the managed API. This is used to check for version mismatches between the managed and native
     /// components.
     /// </summary>
-    private const int SupportedApiVersion = 1;
+    private const int SupportedApiVersion = 2;
 
     private IStartup? _configurator;
 
@@ -100,6 +100,8 @@ public sealed class StartupContext : IStartupContext
     {
         _configurator = configurator;
 
+        StartupHooks.Run();
+
         configurator.Initialize(this);
         Initialized?.Invoke(this, EventArgs.Empty);
     }
@@ -110,6 +112,7 @@ public sealed class StartupContext : IStartupContext
     public static void MainInfoProvider()
     {
         LaunchInstructions.Write();
+        Environment.ExitCode = 1;
     }
 
     private static void VersionCheck(SampSharpInitParams init)
@@ -140,8 +143,11 @@ public sealed class StartupContext : IStartupContext
 
     private void FallbackExceptionHandler(string context, Exception ex)
     {
-        Core.LogLine(LogLevel.Error, $"Unhandled exception during {context}:");
-        Core.LogLine(LogLevel.Error, ex.ToString());
+        unsafe
+        {
+            Core.LogLine(LogLevel.Error, $"Unhandled exception during {context}:");
+            Core.LogLine(LogLevel.Error, ex.ToString());
+        }
     }
 
     private void OnCleanup()

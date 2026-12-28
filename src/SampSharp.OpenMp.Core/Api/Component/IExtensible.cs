@@ -71,15 +71,30 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <typeparam name="T">The type of the managed extension.</typeparam>
     /// <param name="extension">The managed extension to remove.</param>
-    /// <exception cref="ArgumentException">Thrown if the extension could not be found.</exception>
+    /// <exception cref="ArgumentException">Thrown if this instance of the extension was not added to this extensible.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the extension is already being removed, such as when called from its own <c>Cleanup</c> method.</exception>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe void RemoveExtension<T>(T extension) where T : Extension
     {
         ArgumentNullException.ThrowIfNull(extension);
 
+        var unmanaged = extension.GetUnmanaged();
+
+        // open.mp is already removing it; removing it again would free it twice.
+        if (extension.IsFreeing)
+        {
+            throw new InvalidOperationException("The extension is already being removed.");
+        }
+
+        // open.mp removes by ID, which would remove another instance of the same type.
+        if (!extension.IsAttachedTo(this))
+        {
+            throw new ArgumentException("The extension was not added to this extensible.", nameof(extension));
+        }
+
         unsafe
         {
-            RemoveExtension(extension.GetUnmanaged());
+            RemoveExtension(unmanaged);
         }
     }
 
@@ -89,11 +104,18 @@ public readonly partial struct IExtensible
     /// <typeparam name="T">The type of the managed extension.</typeparam>
     /// <param name="extension">An instance of the extension to add. The extension will be disposed if the extension could not be added to this extensible.</param>
     /// <remarks>A managed extension can only be added to one extensible.</remarks>
-    /// <exception cref="ArgumentException">Throw when an instance of the extension type was already added to this extensible.</exception>
+    /// <exception cref="ArgumentException">Thrown if an instance of the extension type was already added to this extensible.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if <paramref name="extension" /> was already added to an extensible.</exception>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe void AddExtension<T>(T extension) where T : Extension
     {
         ArgumentNullException.ThrowIfNull(extension);
+
+        // Checked here because the failure handling below must not dispose an extension which is already in use.
+        if (extension.IsAttached)
+        {
+            throw new InvalidOperationException("Can only apply to one extensible");
+        }
 
         var unmanaged = extension.GetUnmanaged();
 
@@ -112,6 +134,9 @@ public readonly partial struct IExtensible
                 throw;
             }
         }
+
+        // Lets Dispose remove the extension from this extensible before freeing it.
+        extension.Attach(this);
     }
 
     /// <summary>

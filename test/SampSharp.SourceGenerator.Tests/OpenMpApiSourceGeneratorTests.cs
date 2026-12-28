@@ -206,4 +206,59 @@ public class OpenMpApiSourceGeneratorTests : VerifyBase
         var generated = result.GeneratedTrees.Single().ToString();
         Assert.Contains("EntryPoint = \"ICombinedApi_remove_uid\"", generated);
     }
+
+    [Fact]
+    public void Types_with_the_same_name_in_different_namespaces_should_each_be_generated()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+
+            namespace First
+            {
+                [OpenMpApi]
+                public readonly partial struct IThing;
+            }
+
+            namespace Second
+            {
+                [OpenMpApi]
+                public readonly partial struct IThing;
+            }
+            """;
+
+        var result = CompilationHelper.RunGenerator(source, new OpenMpApiSourceGenerator()).GetRunResult();
+
+        Assert.Null(result.Results.Single().Exception);
+        Assert.Equal(2, result.GeneratedTrees.Length);
+    }
+
+    [Fact]
+    public void Forwarded_members_should_only_be_guarded_when_they_call_into_native_code()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+
+            namespace TestApi;
+
+            [OpenMpApi]
+            public readonly partial struct IBase
+            {
+                public partial int Native();
+
+                public int HandWritten()
+                {
+                    return 0;
+                }
+            }
+
+            [OpenMpApi(typeof(IBase))]
+            public readonly partial struct IDerived;
+            """;
+
+        var result = CompilationHelper.RunGenerator(source, new OpenMpApiSourceGenerator()).GetRunResult();
+
+        var generated = string.Concat(result.GeneratedTrees);
+        Assert.Contains("\"IDerived.Native\"", generated);
+        Assert.DoesNotContain("\"IDerived.HandWritten\"", generated);
+    }
 }

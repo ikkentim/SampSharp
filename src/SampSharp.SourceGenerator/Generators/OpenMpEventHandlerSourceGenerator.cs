@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SampSharp.CodeGeneration.Shared;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -8,13 +9,13 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SampSharp.SourceGenerator.Generators.Marshalling;
 using SampSharp.SourceGenerator.Generics;
-using SampSharp.SourceGenerator.Helpers;
-using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.CodeGeneration.Shared.Helpers;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 using SampSharp.SourceGenerator.Models;
-using SampSharp.SourceGenerator.SyntaxFactories;
+using SampSharp.CodeGeneration.Shared.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.HelperSyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.TypeSyntaxFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.HelperSyntaxFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.TypeSyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators;
 
@@ -37,6 +38,11 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
 
     private static readonly ApiEventDelegateMarshallingGenerator _marshallingGenerator = new();
 
+    /// <summary>
+    /// The name of the pipeline step which produces the models.
+    /// </summary>
+    public const string TrackingName = "EventHandlerModels";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var attributedInterfaces = context.SyntaxProvider
@@ -44,32 +50,33 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                 Constants.EventHandlerAttributeFQN, 
                 static (s, _) => s is InterfaceDeclarationSyntax str && str.IsPartial(), 
                 static(ctx, ct) => GetInterfaceDeclaration(ctx, ct))
-            .Where(x => x is not null);
+            .Where(x => x is not null)
+            .WithTrackingName(TrackingName);
 
         
         context.RegisterSourceOutput(attributedInterfaces, (ctx, info) =>
         {
-            var interfaceDeclaration = InterfaceDeclaration(info!.Syntax.Identifier)
-                .WithModifiers(info.Syntax.Modifiers)
+            var interfaceDeclaration = InterfaceDeclaration(ParseToken(info!.Declaration.Identifier))
+                .WithModifiers(TokenModel.ToTokenList(info.Declaration.Modifiers))
                 .WithMembers(GenerateInterfaceMembers(info))
                 .WithBaseList(
                     BaseList(SingletonSeparatedList<BaseTypeSyntax>(
                         SimpleBaseType(
                             GenericType(
                                 Constants.EventHandlerFQN, 
-                                ParseTypeName(info.Syntax.Identifier.ToString()))))))
+                                ParseTypeName(info.Declaration.Identifier))))))
                 .WithAttributeLists(List([
                     AttributeFactory.GeneratedCode()
                 ]));
 
-            if (info.Syntax.TypeParameterList != null)
+            if (info.Declaration.TypeParameterList is { } typeParameterList)
             {
-                interfaceDeclaration = interfaceDeclaration.WithTypeParameterList(info.Syntax.TypeParameterList);
+                interfaceDeclaration = interfaceDeclaration.WithTypeParameterList(typeParameterList);
             }
 
             var namespaceDeclaration = NamespaceDeclaration(
                     ParseName(
-                        info.Symbol.ContainingNamespace.ToDisplayString()))
+                        info.Declaration.Namespace))
                 .AddMembers(interfaceDeclaration);
 
             var unit = CompilationUnit()
@@ -80,7 +87,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
             var sourceText = unit.NormalizeWhitespace()
                 .GetText(Encoding.UTF8);
 
-            ctx.AddSource($"{info.Symbol.Name}.g.cs", sourceText);
+            ctx.AddSource(info.Declaration.HintName, sourceText);
         });
     }
 
@@ -136,11 +143,11 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                     SimpleBaseType(
                         GenericType(
                             Constants.EventHandlerMarshallerFQN, 
-                            ParseTypeName(ctx.Symbol.Name))))))
+                            ParseTypeName(ctx.Declaration.Name))))))
             .WithLeadingTrivia(TriviaFactory.Docs([
                 XmlText("Manages the marshalling of native event handlers for "),
                 TriviaFactory.SeeElement(
-                    ParseTypeName(ctx.Symbol.Name)),
+                    ParseTypeName(ctx.Declaration.Name)),
                 XmlText(".")
                 ], []))
             .WithMembers(GenerateManagerMembers(ctx));
@@ -190,7 +197,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
     {
         var delegateVars = ctx.Methods.Select(method =>
             VariableDeclarator(
-                    Identifier($"__{method.Symbol.Name}_delegate"))
+                    Identifier($"__{method.Name}_delegate"))
                 .WithInitializer(
                     EqualsValueClause(
                         GenerateDelegateExpression(method))));
@@ -198,7 +205,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
         
         var functionPointerVars = ctx.Methods.Select(method => 
             VariableDeclarator(
-                    Identifier($"__{method.Symbol.Name}_ptr"))
+                    Identifier($"__{method.Name}_ptr"))
                 .WithInitializer(
                     EqualsValueClause(
                         InvocationExpression(
@@ -210,7 +217,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                                 ArgumentList(
                                     SingletonSeparatedList(
                                         Argument(
-                                            IdentifierName($"__{method.Symbol.Name}_delegate"))))))));
+                                            IdentifierName($"__{method.Name}_delegate"))))))));
 
         // protected override (nint, object) Create(HandlerType handler)
         return MethodDeclaration(
@@ -229,7 +236,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                     SingletonSeparatedList(
                         Parameter(
                                 Identifier("handler"))
-                            .WithType(ParseTypeName(ctx.Symbol.Name)))))
+                            .WithType(ParseTypeName(ctx.Declaration.Name)))))
             .WithLeadingTrivia(
                 TriviaFactory.InheritDoc())
             .WithBody(
@@ -269,7 +276,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                                                     SeparatedList<CollectionElementSyntax>(
                                                         ctx.Methods.Select(method => 
                                                             ExpressionElement(
-                                                                IdentifierName($"__{method.Symbol.Name}_delegate")))
+                                                                IdentifierName($"__{method.Name}_delegate")))
                                                     ))))))),
 
                     // nint handle = __PInvoke(__x_ptr, ...);
@@ -288,7 +295,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                                                         ArgumentList(
                                                             SeparatedList(ctx.Methods.Select(method =>
                                                                 Argument(
-                                                                    IdentifierName($"__{method.Symbol.Name}_ptr"))))))))))),
+                                                                    IdentifierName($"__{method.Name}_ptr"))))))))))),
 
                     // return (handle, data);
                     ReturnStatement(
@@ -350,7 +357,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
             
             return DelegateDeclaration(
                     returnType,
-                    Identifier($"{method.Symbol.Name}_"))
+                    Identifier($"{method.Name}_"))
                 .WithModifiers(
                     TokenList(
                         Token(SyntaxKind.PrivateKeyword)))
@@ -360,7 +367,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
 
     private static LocalFunctionStatementSyntax GenerateExternFunctionCreate(EventInterfaceStubGenerationContext ctx)
     {
-        var parameters = ctx.Methods.Select(x => new ParamForwardInfo($"_{x.Symbol.Name}", IntPtrType, RefKind.None));
+        var parameters = ctx.Methods.Select(x => new ParamForwardInfo($"_{x.Name}", IntPtrType, RefKind.None));
 
         return GenerateExternFunction(
             library: ctx.Library, 
@@ -428,11 +435,18 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                     return null;
                 }
 
-                return new MarshallingStubGenerationContext(x.methodSymbol, parameters, returnValueContext);
+                return new MarshallingStubGenerationContext(
+                    x.methodSymbol.Name,
+                    x.methodSymbol.ReturnsVoid,
+                    x.methodSymbol.ReturnsByRef || x.methodSymbol.ReturnsByRefReadonly,
+                    x.methodSymbol.ReturnType is { IsReferenceType: true, NullableAnnotation: NullableAnnotation.NotAnnotated },
+                    parameters.ToEquatableArray(),
+                    returnValueContext);
             })
             .Where(x => x != null)
-            .ToArray();
+            .Select(x => x!)
+            .ToEquatableArray();
 
-        return new EventInterfaceStubGenerationContext(symbol, targetNode, methods!, library, nativeTypeName);
+        return new EventInterfaceStubGenerationContext(TypeDeclarationModel.Create(symbol, targetNode), methods, library, nativeTypeName);
     }
 }

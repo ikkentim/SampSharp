@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build TestMode.OpenMp.Entities",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/test/TestMode.OpenMp.Entities"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build TestMode.OpenMp.Core",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/test/TestMode.OpenMp.Core"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

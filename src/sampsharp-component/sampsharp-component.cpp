@@ -71,6 +71,19 @@ void SampSharpComponent::provideConfiguration(ILogger& logger, IEarlyConfig& con
 
 void SampSharpComponent::onInit(IComponentList* components)
 {
+    // Calling into an older server through the SDK is undefined behaviour, so don't start the game mode at all. The build
+    // number is not compared; it is not meaningful for custom server builds.
+    const SemanticVersion server = core_->getVersion();
+    const SemanticVersion minimum{OPENMP_MIN_VERSION_MAJOR, OPENMP_MIN_VERSION_MINOR, OPENMP_MIN_VERSION_PATCH};
+    if (server.compare(minimum, false) < 0)
+    {
+        core_->logLn(Error,
+                     "SampSharp requires open.mp %d.%d.%d or newer, but this server is running %d.%d.%d. The game mode "
+                     "has not been loaded. Update your server: https://sampsharp.net/download.html",
+                     minimum.major, minimum.minor, minimum.patch, server.major, server.minor, server.patch);
+        return;
+    }
+
     const IConfig& config = core_->getConfig();
 
     const auto directory = config.getString(CFG_DIRECTORY);

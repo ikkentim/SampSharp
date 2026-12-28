@@ -1,48 +1,87 @@
-﻿using System.Net;
+using System.Net;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
 
 /// <summary>
-/// Represents a network peer address, supporting both IPv4 and IPv6.
+/// Represents the IPv4 or IPv6 address of a peer.
 /// </summary>
-[StructLayout(LayoutKind.Sequential)]
+[StructLayout(LayoutKind.Explicit, Size = 20)]
 public readonly struct PeerAddress
 {
-    /// <summary>
-    /// Indicates whether the address is an IPv6 address.
-    /// </summary>
-    public readonly bool Ipv6;
+    // A C++ bool is a single byte, followed by padding which must not be read.
+    [FieldOffset(0)]
+    private readonly unsafe byte _ipv6;
+
+    // The IPv4 and IPv6 address share their storage, as in the native union.
+    [FieldOffset(4)]
+    private readonly unsafe uint _v4;
+
+    [FieldOffset(4)]
+    private readonly unsafe AddressBytes _bytes;
 
     /// <summary>
-    /// The IPv4 address represented as a 32-bit unsigned integer.
-    /// This field is only used if <see cref="Ipv6" /> is <c>false</c>.
+    /// Gets a value indicating whether this is an IPv6 address.
     /// </summary>
-    public readonly uint V4;
-
-    /// <summary>
-    /// The raw bytes of the address.
-    /// For IPv6, this contains the full 16-byte address.
-    /// For IPv4, this may be unused.
-    /// </summary>
-    [MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)]
-    public readonly byte[] Bytes;
-
-    /// <summary>
-    /// Converts the peer address to an <see cref="IPAddress" /> instance.
-    /// </summary>
-    /// <returns>An <see cref="IPAddress" /> representing the peer address.</returns>
-    public IPAddress ToAddress()
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe bool Ipv6
     {
-        if (Ipv6)
+        get
         {
-            Span<byte> buf = stackalloc byte[46]; // INET6_ADDRSTRLEN
-            Bytes.CopyTo(buf);
-            return new IPAddress(buf);
+            unsafe
+            {
+                return _ipv6 != 0;
+            }
         }
-        else
+    }
+
+    /// <summary>
+    /// Gets the IPv4 address. Only meaningful if <see cref="Ipv6" /> is <see langword="false" />.
+    /// </summary>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe uint V4
+    {
+        get
         {
-            return new IPAddress(V4);
+            unsafe
+            {
+                return _v4;
+            }
         }
+    }
+
+    /// <summary>
+    /// Gets the bytes of the IPv6 address. Only meaningful if <see cref="Ipv6" /> is <see langword="true" />.
+    /// </summary>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe byte[] Bytes
+    {
+        get
+        {
+            unsafe
+            {
+                return ((ReadOnlySpan<byte>)_bytes).ToArray();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Converts this value to an <see cref="IPAddress" />.
+    /// </summary>
+    /// <returns>The IP address.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe IPAddress ToAddress()
+    {
+        unsafe
+        {
+            return Ipv6 ? new IPAddress((ReadOnlySpan<byte>)_bytes) : new IPAddress(V4);
+        }
+    }
+
+    [InlineArray(16)]
+    private struct AddressBytes
+    {
+        private byte _element;
     }
 }

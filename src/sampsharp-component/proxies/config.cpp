@@ -24,3 +24,4 @@ extern "C" SDK_EXPORT void __CDECL IConfig_enumOptions(IConfig* subject, OptionE
     OptionEnumeratorCallbackImpl impl(callback);
     subject->enumOptions(impl);
 }
+ABI_SIGNATURE(IConfig_enumOptions)

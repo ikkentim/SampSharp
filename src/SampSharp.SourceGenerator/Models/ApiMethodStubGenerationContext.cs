@@ -1,13 +1,22 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Marshalling;
+﻿using SampSharp.CodeGeneration.Shared.Models;
+using SampSharp.CodeGeneration.Shared.Helpers;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 
 namespace SampSharp.SourceGenerator.Models;
 
-public record ApiMethodStubGenerationContext(
-    MethodDeclarationSyntax Declaration,
-    IMethodSymbol Symbol,
-    IdentifierStubContext[] Parameters,
+public sealed record ApiMethodStubGenerationContext(
+    string Name,
+    bool ReturnsVoid,
+    bool ReturnsByRef,
+    bool ReturnsNonNullableReference,
+    EquatableArray<IdentifierStubContext> Parameters,
     IdentifierStubContext ReturnValue,
+    string Identifier,
+    EquatableArray<TokenModel> Modifiers,
+    string ReturnTypeName,
+    bool ReturnsByRefReadonly,
+    EquatableArray<ParameterModel> DeclaredParameters,
+    string ContainingTypeName,
     string Library,
-    string NativeTypeName) : MarshallingStubGenerationContext(Symbol, Parameters, ReturnValue);
+    string ExternName)
+    : MarshallingStubGenerationContext(Name, ReturnsVoid, ReturnsByRef, ReturnsNonNullableReference, Parameters, ReturnValue);

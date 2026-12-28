@@ -1,38 +1,38 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
+﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
+using SampSharp.CodeGeneration.Shared.Helpers;
 
 namespace SampSharp.SourceGenerator.Models;
 
-public record StructStubGenerationContext(
-    ISymbol Symbol,
-    StructDeclarationSyntax Syntax,
-    ApiMethodStubGenerationContext[] Methods,
-    ImplementingType[] ImplementingTypes,
+public sealed record StructStubGenerationContext(
+    TypeDeclarationModel Declaration,
+    string GlobalName,
+    EquatableArray<ApiMethodStubGenerationContext> Methods,
+    EquatableArray<ImplementingType> ImplementingTypes,
     bool IsPartial,
     string Library,
-    List<MemberDeclarationSyntax> PublicMembers)
+    EquatableArray<InterfaceMemberModel> InterfaceMembers)
 {
-    public TypeSyntax Type { get; } = GetSelfType(Symbol, Syntax);
-
-    private static TypeSyntax GetSelfType(ISymbol symbol, StructDeclarationSyntax syntax)
-    {
-        if (syntax.TypeParameterList == null)
-        {
-            return ParseTypeName(symbol.Name);
-        }
-
-        return GenericName(
-                Identifier(symbol.Name))
-            .WithTypeArgumentList(
-                TypeArgumentList(
-                    SeparatedList<TypeSyntax>(
-                        syntax.TypeParameterList!.Parameters.Select(x => IdentifierName(x.Identifier)))));
-    }
+    public TypeSyntax Type => Declaration.SelfType;
 }
 
-public readonly record struct ImplementingType(DefiniteType Type, DefiniteType[] CastPath);
+/// <summary>
+/// A type implemented by an API struct.
+/// </summary>
+/// <param name="Name">The name of the type.</param>
+/// <param name="GlobalName">The fully qualified name of the type.</param>
+/// <param name="CastTypeName">The name of the type as used in casts, which refers to the type parameters of the struct.</param>
+/// <param name="IsComponent">Whether the type is IComponent.</param>
+/// <param name="CastPath">The names of the types to cast through to reach this type.</param>
+/// <param name="Methods">The methods to forward to this type.</param>
+public sealed record ImplementingType(
+    string Name,
+    string GlobalName,
+    string CastTypeName,
+    bool IsComponent,
+    EquatableArray<string> CastPath,
+    EquatableArray<ForwardingMethodModel> Methods);
 
-public readonly record struct DefiniteType(ITypeSymbol Symbol, TypeSyntax Syntax);
+/// <summary>
+/// A public method of an API struct which is declared on its managed interface.
+/// </summary>
+public sealed record InterfaceMemberModel(string LeadingTrivia, string Declaration);

@@ -1,10 +1,10 @@
 ﻿using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 using SampSharp.SourceGenerator.Models;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.HelperSyntaxFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.HelperSyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators.Marshalling;
 
@@ -21,7 +21,7 @@ public class ApiEventDelegateMarshallingGenerator() : MarshallingGeneratorBase(M
             expr = MemberAccessExpression(
                 SyntaxKind.SimpleMemberAccessExpression,
                 IdentifierName(LocalHandler),
-                IdentifierName(ctx.Symbol.Name));
+                IdentifierName(ctx.Name));
         }
         else
         {
@@ -37,7 +37,7 @@ public class ApiEventDelegateMarshallingGenerator() : MarshallingGeneratorBase(M
         }
 
         return CastExpression(
-            IdentifierName($"{ctx.Symbol.Name}_"),
+            IdentifierName($"{ctx.Name}_"),
             expr);
     }
 
@@ -47,7 +47,7 @@ public class ApiEventDelegateMarshallingGenerator() : MarshallingGeneratorBase(M
                     MemberAccessExpression(
                         SyntaxKind.SimpleMemberAccessExpression,
                         IdentifierName(LocalHandler),
-                        IdentifierName(ctx.Symbol.Name)))
+                        IdentifierName(ctx.Name)))
                 .WithArgumentList(
                     ArgumentList(
                         SeparatedList(

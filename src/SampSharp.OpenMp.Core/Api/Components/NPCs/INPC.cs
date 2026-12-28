@@ -513,4 +513,20 @@ public readonly partial struct INPC
     /// <summary>Gets the world position the NPC is currently moving to.</summary>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial Vector3 GetPositionMovingTo();
+
+    /// <summary>Sets the position of the NPC's vehicle.</summary>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetVehiclePosition(Vector3 position, bool immediateUpdate);
+
+    /// <summary>Sets the rotation of the NPC's vehicle.</summary>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetVehicleRotation(GTAQuat rotation, bool immediateUpdate);
+
+    /// <summary>Gets the position of the NPC's vehicle, or a zero vector if the NPC is not in a vehicle.</summary>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial Vector3 GetVehiclePosition();
+
+    /// <summary>Gets the rotation of the NPC's vehicle, or the identity rotation if the NPC is not in a vehicle.</summary>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial GTAQuat GetVehicleRotation();
 }

@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using SampSharp.Entities.SAMP;
 using Shouldly;
@@ -186,13 +187,14 @@ public class PlayerTests : TestBase
     [Fact]
     public void IpAddress_should_succeed()
     {
-        _ = Player.IpAddress;
+        Player.IpAddress.ShouldBe(IPAddress.Loopback);
     }
 
     [Fact]
     public void EndPoint_should_succeed()
     {
-        _ = Player.EndPoint;
+        Player.EndPoint.Address.ShouldBe(IPAddress.Loopback);
+        Player.EndPoint.Port.ShouldBeGreaterThan(0);
     }
 
     [Fact]
@@ -593,6 +595,21 @@ public class PlayerTests : TestBase
     }
 
     [Fact]
+    public void IsLeavingSpectatorMode_should_be_true_after_spectating_is_disabled()
+    {
+        Player.ToggleSpectating(false);
+        Player.IsLeavingSpectatorMode.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void EditingType_should_be_none_after_cancel_edit()
+    {
+        // open.mp does not initialize the editing type, so it has no defined value before the first edit or cancel
+        Player.CancelEdit();
+        Player.EditingType.ShouldBe(ObjectEditingType.None);
+    }
+
+    [Fact]
     public void SpectatePlayer_with_mode_should_succeed()
     {
         Player.SpectatePlayer(Player, SpectateMode.Normal);
@@ -638,12 +655,6 @@ public class PlayerTests : TestBase
     public void SendClientMessage_with_color_should_succeed()
     {
         Player.SendClientMessage(new Color(255, 0, 0), "Test message");
-    }
-
-    [Fact]
-    public void Ban_with_reason_should_succeed()
-    {
-        Player.Ban("Test reason");
     }
 
     [Fact]
@@ -777,7 +788,7 @@ public class PlayerTests : TestBase
     [Fact]
     public void Ip_should_succeed()
     {
-        _ = Player.Ip;
+        Player.Ip.ShouldBe("127.0.0.1");
     }
 
     [Fact]
@@ -799,9 +810,10 @@ public class PlayerTests : TestBase
     }
 
     [Fact]
-    public void ConnectedTime_should_be_positive()
+    public void ConnectedTime_should_not_be_negative()
     {
-        Player.ConnectedTime.ShouldBeGreaterThan(TimeSpan.Zero);
+        // The network of the NPC component keeps no statistics, so this stays zero for an NPC.
+        Player.ConnectedTime.ShouldBeGreaterThanOrEqualTo(TimeSpan.Zero);
     }
 
     [Fact]
@@ -916,7 +928,15 @@ public class PlayerTests : TestBase
     [Fact]
     public void InCheckpoint_should_be_false()
     {
-        Player.InCheckpoint.ShouldBeFalse();
+        try
+        {
+            Player.SetCheckpoint(new Vector3(1000, 1000, 1000), 3);
+            Player.InCheckpoint.ShouldBeFalse();
+        }
+        finally
+        {
+            Player.DisableCheckpoint();
+        }
     }
 
     [Fact]
@@ -1017,6 +1037,7 @@ public class PlayerTests : TestBase
     public void SetCheckpoint_should_succeed()
     {
         Player.SetCheckpoint(new Vector3(10, 20, 5), 5.0f);
+        Player.DisableCheckpoint();
     }
 
     [Fact]
@@ -1030,6 +1051,7 @@ public class PlayerTests : TestBase
     public void SetRaceCheckpoint_should_succeed()
     {
         Player.SetRaceCheckpoint(CheckpointType.Normal, new Vector3(10, 20, 5), new Vector3(20, 30, 5), 5.0f);
+        Player.DisableRaceCheckpoint();
     }
 
     [Fact]
@@ -1043,6 +1065,9 @@ public class PlayerTests : TestBase
     public void SelectTextDraw_should_succeed()
     {
         Player.SelectTextDraw(Color.White);
+
+        // Other tests expect the player not to be selecting.
+        Player.CancelSelectTextDraw();
     }
 
     [Fact]

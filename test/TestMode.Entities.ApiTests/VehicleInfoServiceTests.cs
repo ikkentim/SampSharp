@@ -12,7 +12,8 @@ public class VehicleInfoServiceTests : TestBase
     [Fact]
     public void GetComponentType_should_return_valid_type()
     {
-        var type = Sut.GetComponentType(1025);
+        // 1004 is a hood; 1025 is a set of wheels.
+        var type = Sut.GetComponentType(1004);
         type.ShouldBe(CarModType.Hood);
     }
 

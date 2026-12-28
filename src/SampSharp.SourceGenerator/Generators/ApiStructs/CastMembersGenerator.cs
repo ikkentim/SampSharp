@@ -1,13 +1,13 @@
-﻿using System.Collections.Generic;
+﻿using SampSharp.CodeGeneration.Shared;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Helpers;
 using SampSharp.SourceGenerator.Models;
-using SampSharp.SourceGenerator.SyntaxFactories;
+using SampSharp.CodeGeneration.Shared.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.TypeSyntaxFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.TypeSyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators.ApiStructs;
 
@@ -20,11 +20,12 @@ public static class CastMembersGenerator
 
         foreach (var impl in ctx.ImplementingTypes)
         {
+            var castType = ParseTypeName(impl.CastTypeName);
             var block = CreateCastBlock(ctx, isFirst, impl);
 
             yield return ConversionOperatorDeclaration(
                     Token(SyntaxKind.ExplicitKeyword),
-                    impl.Type.Syntax)
+                    castType)
                 .WithModifiers(
                     TokenList(
                         Token(SyntaxKind.PublicKeyword), 
@@ -37,7 +38,7 @@ public static class CastMembersGenerator
                                 .WithType(
                                     ctx.Type))))
                 .WithLeadingTrivia(
-                    TriviaFactory.DocsOpCast(ctx.Type, impl.Type.Syntax))
+                    TriviaFactory.DocsOpCast(ctx.Type, castType))
                 .WithBody(HelperSyntaxFactory.UnsafeBody(block));
 
             // Generate reverse cast (impl.Type -> ctx.Type)
@@ -56,14 +57,14 @@ public static class CastMembersGenerator
                             Parameter(
                                     Identifier("value"))
                                 .WithType(
-                                    impl.Type.Syntax))))
+                                    castType))))
                 .WithLeadingTrivia(
-                    TriviaFactory.DocsOpCast(impl.Type.Syntax, ctx.Type))
+                    TriviaFactory.DocsOpCast(castType, ctx.Type))
                 .WithBody(HelperSyntaxFactory.UnsafeBody(reverseBlock));
 
             isFirst = false;
 
-            if (!generatedFromComponentHandle && impl.Type.Symbol.IsSame(Constants.IComponentFQN))
+            if (!generatedFromComponentHandle && impl.IsComponent)
             {
                 yield return GenerateFromComponentHandle(ctx);
                 generatedFromComponentHandle = true;
@@ -74,12 +75,13 @@ public static class CastMembersGenerator
     private static BlockSyntax CreateCastBlock(StructStubGenerationContext ctx, bool isFirst, ImplementingType impl)
     {
         BlockSyntax block;
+        var castType = ParseTypeName(impl.CastTypeName);
 
         if (isFirst)
         {
             block = Block(SingletonList<StatementSyntax>(
                 ReturnStatement(
-                    ObjectCreationExpression(impl.Type.Syntax)
+                    ObjectCreationExpression(castType)
                         .WithArgumentList(
                             ArgumentList(
                                 SingletonSeparatedList(
@@ -91,9 +93,9 @@ public static class CastMembersGenerator
         }
         else
         {
-            if (impl.CastPath.Length == 1)
+            if (impl.CastPath.Count == 1)
             {
-                var func = GenerateExternFunctionCast(ctx, impl.Type.Symbol);
+                var func = GenerateExternFunctionCast(ctx, impl.Name);
 
                 var invoke = InvocationExpression(
                         IdentifierName("__PInvoke"))
@@ -107,7 +109,7 @@ public static class CastMembersGenerator
                                         IdentifierName("Handle"))))));
 
                 var ret = ReturnStatement(
-                    ObjectCreationExpression(impl.Type.Syntax)
+                    ObjectCreationExpression(castType)
                         .WithArgumentList(
                             ArgumentList(
                                 SingletonSeparatedList(
@@ -121,7 +123,7 @@ public static class CastMembersGenerator
             }
             else
             {
-                var cast = impl.CastPath.Aggregate((ExpressionSyntax)IdentifierName("value"), (current, c) => CastExpression(c.Syntax, current));
+                var cast = impl.CastPath.Aggregate((ExpressionSyntax)IdentifierName("value"), (current, c) => CastExpression(ParseTypeName(c), current));
 
                 block = Block(SingletonList<StatementSyntax>(
                     ReturnStatement(cast)));
@@ -134,6 +136,7 @@ public static class CastMembersGenerator
     private static BlockSyntax CreateReverseCastBlock(StructStubGenerationContext ctx, bool isFirst, ImplementingType impl)
     {
         BlockSyntax block;
+        var castType = ParseTypeName(impl.CastTypeName);
 
         if (isFirst)
         {
@@ -152,10 +155,10 @@ public static class CastMembersGenerator
         }
         else
         {
-            if (impl.CastPath.Length == 1)
+            if (impl.CastPath.Count == 1)
             {
                 // Use extern function for the reverse cast
-                var func = GenerateExternFunctionCastReverse(ctx, impl.Type.Symbol);
+                var func = GenerateExternFunctionCastReverse(ctx, impl.Name);
 
                 var invoke = InvocationExpression(
                         IdentifierName("__PInvoke"))
@@ -186,7 +189,7 @@ public static class CastMembersGenerator
                 // For multi-step cast paths, apply the reverse cast chain directly
                 var cast = impl.CastPath.AsEnumerable().Reverse().Aggregate(
                     (ExpressionSyntax)IdentifierName("value"), 
-                    (current, c) => CastExpression(c.Syntax, current));
+                    (current, c) => CastExpression(ParseTypeName(c), current));
 
                 // Wrap the result in a cast to ctx.Type
                 var finalCast = CastExpression(ctx.Type, cast);
@@ -238,20 +241,20 @@ public static class CastMembersGenerator
     }
 
 
-    private static LocalFunctionStatementSyntax GenerateExternFunctionCast(StructStubGenerationContext ctx, ITypeSymbol target)
+    private static LocalFunctionStatementSyntax GenerateExternFunctionCast(StructStubGenerationContext ctx, string target)
     {
         return HelperSyntaxFactory.GenerateExternFunction(
             library: ctx.Library, 
-            externName: $"cast_{ctx.Symbol.Name}_to_{target.Name}",
+            externName: $"cast_{ctx.Declaration.Name}_to_{target}",
             externReturnType: IntPtrType, 
             parameters: [new HelperSyntaxFactory.ParamForwardInfo("ptr", IntPtrType, RefKind.None)]);
     }
 
-    private static LocalFunctionStatementSyntax GenerateExternFunctionCastReverse(StructStubGenerationContext ctx, ITypeSymbol source)
+    private static LocalFunctionStatementSyntax GenerateExternFunctionCastReverse(StructStubGenerationContext ctx, string source)
     {
         return HelperSyntaxFactory.GenerateExternFunction(
             library: ctx.Library, 
-            externName: $"cast_{source.Name}_to_{ctx.Symbol.Name}",
+            externName: $"cast_{source}_to_{ctx.Declaration.Name}",
             externReturnType: IntPtrType, 
             parameters: [new HelperSyntaxFactory.ParamForwardInfo("ptr", IntPtrType, RefKind.None)]);
     }

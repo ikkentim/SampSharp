@@ -19,12 +19,13 @@ public class XunitSystem : ISystem
     public static IServiceProvider ServiceProvider { get; private set; } = null!;
 
     [Event]
-    public void OnGameModeInit(IServerService serverService)
+    public void OnGameModeInit(IServerService serverService, IWorldService worldService)
     {
         serverService.AddPlayerClass(1, new Vector3(0, 0, 10), 0);
 
         
-        serverService.ConnectNpc("tester", "npcidle");
+        // An NPC of the NPC component. IServerService.ConnectNpc needs the samp-npc executable, which x64 servers lack.
+        worldService.CreateNpc("tester");
     }
 
     [Event]
@@ -44,7 +45,15 @@ public class XunitSystem : ISystem
 
     public async Task RunXUnit()
     {
-        var runner = new ConsoleRunner(["-parallel", "none"], Assembly.GetExecutingAssembly());
+        List<string> args = ["-parallel", "none"];
+
+        var results = Environment.GetEnvironmentVariable("SAMPSHARP_TEST_RESULTS");
+        if (!string.IsNullOrEmpty(results))
+        {
+            args.AddRange(["-trx", results]);
+        }
+
+        var runner = new ConsoleRunner(args.ToArray(), Assembly.GetExecutingAssembly());
         var exitCode = await runner.EntryPoint();
 
         Environment.Exit(exitCode);

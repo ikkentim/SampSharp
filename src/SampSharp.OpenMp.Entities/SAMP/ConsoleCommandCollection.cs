@@ -36,6 +36,9 @@ public class ConsoleCommandCollection(FlatHashSetStringView set) : IReadOnlyColl
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        set.Emplace(command);
+        unsafe
+        {
+            set.Emplace(command);
+        }
     }
 }

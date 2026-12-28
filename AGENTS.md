@@ -25,6 +25,7 @@ SampSharp is a C# framework for writing game modes for open.mp and SA-MP servers
 | `SampSharp.OpenMp.Entities/` | Entity component system, events, services, dialogs, timers |
 | `SampSharp.OpenMp.Entities.Commands/` | Player and console command processor |
 | `SampSharp.SourceGenerator/` | Generates the entry point and the interop marshalling |
+| `SampSharp.CodeGeneration.Shared/` | Source compiled into both the generator and the analyzer (marshalling logic, shared constants); imported through `Shared.props`, not a project |
 | `SampSharp.Analyzer/` | Roslyn diagnostics for API struct and event handler declarations |
 | `SampSharp.CodeFixes/` | Code fixes for some of those diagnostics |
 | `SampSharp.Sdk/` | Meta package that users reference; pulls in all of the above .NET projects |
@@ -35,6 +36,7 @@ SampSharp is a C# framework for writing game modes for open.mp and SA-MP servers
 
 - `test/` - unit tests and test game modes (see [Testing](#testing))
 - `external/` - `sdk` (open.mp SDK, git submodule), `dotnet` (nethost/hostfxr), `jetbrains` annotations
+- `docker/` - Docker base image with the open.mp server and the component, without a .NET runtime (`docker/README.md`)
 - `build/` - build output only, gitignored
 - `env/` - runtime folder for the **legacy** SA-MP server; only `pawn.json` is tracked
 - `.devcontainer/` - Linux dev environment with a pre-built x64 open.mp server
@@ -55,7 +57,9 @@ git submodule update --init --recursive
 3. `StartupContext` (Core) validates `SampSharpInitParams` (struct sizes and API version), registers the ready, cleanup and free-component callbacks and calls `IStartup.Initialize`.
 4. For Entities, `HostContextBinder` creates the `EcsHost` when initialized. The host starts on the native `IComponent::onReady`, loads the systems and fires `OnGameModeInit`. Cleanup fires `OnGameModeExit`.
 
-`SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side.
+`SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side; raise both when the proxy exports change.
+
+The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update `openmp-server.env`, which the devcontainer, the integration tests and the Docker image read.
 
 ### Core (interop)
 
@@ -76,7 +80,7 @@ git submodule update --init --recursive
 
 ### Analyzer
 
-Diagnostics `SASH0001`-`SASH0008` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`.
+Diagnostics `SASH0001`-`SASH0009` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`. `SASH0009` uses the marshalling logic in `SampSharp.CodeGeneration.Shared` to determine native signatures.
 
 ## Building
 
@@ -114,8 +118,11 @@ dotnet test SampSharp.slnx
 
 - Unit tests (xUnit v3, Shouldly; Moq where needed): `Analyzer`, `CodeFixes`, `SourceGenerator`, `OpenMp.Core`, `OpenMp.Entities`, `OpenMp.Entities.Commands`, each as `test/SampSharp.<name>.Tests`.
 - Source generator tests use Verify snapshots (`test/SampSharp.SourceGenerator.Tests/Snapshots/`).
-- `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it.
-- `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing.
+- `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it. Run them with `test/run-integration-tests.sh <server-dir>` after `build.sh component publish`.
+- `test/run-template-test.sh <server-dir>` packs the libraries with the open.mp server, creates a project with `dotnet new` and runs it with `dotnet run`. Run it after `build.sh component publish`.
+- `.github/scripts/download-openmp-server.sh` downloads the server of `openmp-server.env` and verifies its checksum.
+- `test/SampSharp.OpenMp.Core.AbiTests` verifies the boundary between C# and the component without a server; it needs a special component build, see its README.
+- `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing. Run them with `dotnet run --project test/<name>`, or F5 in VS Code. This needs an open.mp server extracted to `build/openmp-server` (or set `OpenMpTestServer` to one) and `build.cmd component publish` / `build.sh component publish`. `test/Directory.Build.targets` uses the same targets as the `SampSharp.OpenMp.Runtime` package.
 - Name new unit tests `<subject>_should_<scenario>`.
 
 ## Code Conventions
@@ -146,7 +153,9 @@ dotnet build SampSharp.slnx -p:Features=updated-memory-safety-rules -p:LangVersi
 |---|---|---|
 | `dotnet-libraries.yml` | `main`, `release/1.*` | build, test, pack |
 | `component-linux.yml`, `component-win64.yml` | `main`, `release/1.*` | build the component |
-| `release.yml` | tags `1.*` | draft GitHub release, push to NuGet |
+| `integration-tests.yml` | `main`, `release/1.*`, all pull requests | ABI, integration and template tests on Linux and Windows |
+| `release.yml` | tags `1.*` | draft GitHub release, push to NuGet, publish the Docker base image |
+| `docker.yml` | called by `release.yml`, manual, pull requests | build, smoke test and push the Docker base image (pull requests: no push) |
 | `dotnet-legacy.yml` | `main`, `release/0.*` | legacy libraries |
 | `plugin-legacy-*.yml` | `master`, `release/0.*`, tags `0.*` | legacy plugin |
 | `release-legacy.yml` | tags `0.*` | legacy release |

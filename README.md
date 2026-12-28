@@ -18,9 +18,20 @@ The SampSharp .NET packages provided are available on [NuGet.org](https://www.nu
 
 For general documentation and guides, see [https://sampsharp.net](https://sampsharp.net)
 
+Docker
+------
+The `ghcr.io/ikkentim/sampsharp` image contains an open.mp server with SampSharp, to which you add the .NET runtime and your game mode. See [docker/README.md](docker/README.md).
+
 Examples
 --------
 Example gamemodes and sample projects are available at [https://github.com/sampsharp/samples](https://github.com/sampsharp/samples)
+
+Projects
+--------
+Real projects built with SampSharp:
+
+- [Capture the Flag](https://github.com/DevD4v3/Capture-The-Flag)
+- [Open Roleplay](https://github.com/OpenRoleplay/OpenRP.Framework)
 
 Building for Developers
 -----------------------

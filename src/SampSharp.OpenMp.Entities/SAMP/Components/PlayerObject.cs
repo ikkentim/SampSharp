@@ -308,6 +308,23 @@ public class PlayerObject : WorldEntity
         }
     }
 
+    /// <summary>
+    /// Attaches this object to the specified <paramref name="target" /> <see cref="PlayerObject" />.
+    /// </summary>
+    /// <param name="target">The player object to attach this object to.</param>
+    /// <param name="offset">The offset position relative to the target object.</param>
+    /// <param name="rotation">The rotation to apply to this object.</param>
+    /// <param name="syncRotation">A value indicating whether to synchronize the rotation with the target object.</param>
+    public virtual void AttachTo(PlayerObject target, Vector3 offset, Vector3 rotation, bool syncRotation)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        
+        unsafe
+        {
+            Resource.AttachToObject(target, offset, rotation, syncRotation);
+        }
+    }
+
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {

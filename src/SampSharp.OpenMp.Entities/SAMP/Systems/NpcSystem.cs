@@ -39,9 +39,15 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
 
     public void OnNPCDestroy(INPC npc)
     {
+        // When the gamemode destroys the component, the event has already been raised by the component.
         unsafe
         {
-            _eventDispatcher.Invoke("OnNPCDestroy", _entityProvider.GetEntity(npc));
+            var component = _entityProvider.GetComponent(npc);
+
+            if (component is { IsDestroying: false })
+            {
+                _eventDispatcher.Invoke("OnNPCDestroy", component.Entity);
+            }
         }
     }
 

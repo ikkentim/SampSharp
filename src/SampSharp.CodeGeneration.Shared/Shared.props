@@ -1,0 +1,9 @@
+<!--
+  Code which is shared between SampSharp.SourceGenerator and SampSharp.Analyzer. It is compiled into both assemblies
+  instead of being a library of its own, so neither of them has a dependency to ship or to load.
+-->
+<Project>
+    <ItemGroup>
+        <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" LinkBase="Shared" />
+    </ItemGroup>
+</Project>

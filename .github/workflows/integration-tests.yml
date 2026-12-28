@@ -1,0 +1,101 @@
+name: CI - ABI and integration tests
+
+on:
+  push:
+    branches:
+      - main
+      - release/1.*
+    paths: &paths
+      - .github/workflows/integration-tests.yml
+      - .github/scripts/**
+      - src/SampSharp.*/**
+      - src/sampsharp-component/**
+      - external/**
+      - openmp-server.env
+      - SampSharp.slnx
+      - test/**
+      - Directory.Build.props
+      - Directory.Packages.props
+      - build.cmd
+      - build.sh
+
+  pull_request:
+    paths: *paths
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+            cmake-args: -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          - os: windows-latest
+            platform: win-x64
+            cmake-args: -T ClangCL
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Build component with ABI test exports
+        run: |
+          cmake -S src/sampsharp-component -B build/cmake/component-abi -DSAMPSHARP_ABI_TESTS=ON ${{ matrix.cmake-args }}
+          cmake --build build/cmake/component-abi --config RelWithDebInfo --parallel 4
+
+      - name: Run ABI tests
+        run: dotnet test test/SampSharp.OpenMp.Core.AbiTests --results-directory build/test-results/ci --logger "trx;LogFileName=abi.trx"
+
+      - name: Build component (Linux)
+        if: runner.os == 'Linux'
+        run: ./build.sh component publish
+
+      - name: Build component (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: .\build.cmd component publish
+
+      - name: Download open.mp server
+        run: bash .github/scripts/download-openmp-server.sh openmp ${{ matrix.platform }}
+
+      - name: Run integration tests
+        run: bash test/run-integration-tests.sh openmp/${{ matrix.platform }}
+
+      - name: Run a new project from the template
+        if: ${{ !cancelled() }}
+        run: bash test/run-template-test.sh openmp/${{ matrix.platform }}
+
+      - name: Publish test results (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: build/test-results/ci/*.trx
+          check_name: ABI and integration test results (Linux)
+          comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}
+
+      - name: Publish test results (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        uses: EnricoMi/publish-unit-test-result-action/windows@v2
+        with:
+          files: build/test-results/ci/*.trx
+          check_name: ABI and integration test results (Windows)
+          comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}

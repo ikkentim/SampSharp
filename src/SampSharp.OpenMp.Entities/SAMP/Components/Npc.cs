@@ -33,6 +33,10 @@ public class Npc : IdProvider
         Resource = npc;
     }
 
+    // Raises OnNPCDestroy when the gamemode destroys this component. The server raises its own event only after the
+    // component is gone.
+    internal Action<Npc>? Destroying { get; set; }
+
     private INPC Resource
     {
         get
@@ -582,6 +586,50 @@ public class Npc : IdProvider
     }
 
     /// <summary>
+    /// Gets or sets the position of this NPC's vehicle. Returns a zero vector if the NPC is not in a vehicle. Use
+    /// <see cref="SetVehiclePosition" /> for the immediate-update overload.
+    /// </summary>
+    public virtual Vector3 VehiclePosition
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehiclePosition();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehiclePosition(value, false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the rotation of this NPC's vehicle. Returns the identity rotation if the NPC is not in a vehicle. Use
+    /// <see cref="SetVehicleRotation" /> for the immediate-update overload.
+    /// </summary>
+    public virtual Quaternion VehicleRotation
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicleRotation();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehicleRotation(value, false);
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the siren on this NPC's vehicle is active.
     /// </summary>
     public virtual bool IsVehicleSirenUsed
@@ -828,6 +876,32 @@ public class Npc : IdProvider
         unsafe
         {
             Resource.SetRotation(rotation, immediateUpdate);
+        }
+    }
+
+    /// <summary>
+    /// Sets the position of this NPC's vehicle.
+    /// </summary>
+    /// <param name="position">The <see cref="Vector3" /> position to set.</param>
+    /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
+    public virtual void SetVehiclePosition(Vector3 position, bool immediateUpdate)
+    {
+        unsafe
+        {
+            Resource.SetVehiclePosition(position, immediateUpdate);
+        }
+    }
+
+    /// <summary>
+    /// Sets the rotation of this NPC's vehicle.
+    /// </summary>
+    /// <param name="rotation">The rotation to set.</param>
+    /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
+    public virtual void SetVehicleRotation(Quaternion rotation, bool immediateUpdate)
+    {
+        unsafe
+        {
+            Resource.SetVehicleRotation(rotation, immediateUpdate);
         }
     }
 
@@ -1500,10 +1574,8 @@ public class Npc : IdProvider
     {
         unsafe
         {
-            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
-            {
-                _npcs.Destroy(Resource);
-            }
+            Destroying?.Invoke(this);
+            _npcs.Destroy(Resource);
         }
     }
 

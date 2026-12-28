@@ -75,3 +75,10 @@ else()
         target_link_libraries(SampSharp PRIVATE OMP-SDK ${LIBNETHOST})
     endif() 
 endif()
+
+# Adds exports which let test/SampSharp.OpenMp.Core.AbiTests invoke event handlers without a server.
+option(SAMPSHARP_ABI_TESTS "Include the test-only ABI exports" OFF)
+
+if(SAMPSHARP_ABI_TESTS)
+    target_compile_definitions(SampSharp PRIVATE SAMPSHARP_ABI_TESTS)
+endif()

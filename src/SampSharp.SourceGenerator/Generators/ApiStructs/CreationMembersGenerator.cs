@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SampSharp.SourceGenerator.Models;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.TriviaFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.TriviaFactory;
 
 namespace SampSharp.SourceGenerator.Generators.ApiStructs;
 
@@ -57,7 +57,7 @@ public static class CreationMembersGenerator
 
     private static ConstructorDeclarationSyntax GenerateConstructor(StructStubGenerationContext ctx)
     {
-        return ConstructorDeclaration(Identifier(ctx.Symbol.Name))
+        return ConstructorDeclaration(Identifier(ctx.Declaration.Name))
             .WithParameterList(ParameterList(
                 SingletonSeparatedList(
                     Parameter(Identifier("handle")).WithType(ParseTypeName("nint"))

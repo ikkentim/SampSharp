@@ -101,6 +101,9 @@ public class LoggerTextWriter(ILogger logger, LogLevel logLevel) : TextWriter
 
     private void WriteLineToLogger(string? line)
     {
-        logger.LogLine(logLevel, line ?? string.Empty);
+        unsafe
+        {
+            logger.LogLine(logLevel, line ?? string.Empty);
+        }
     }
 }

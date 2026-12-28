@@ -32,13 +32,15 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// <param name="handler">The event handler to add.</param>
     /// <param name="priority">The priority at which the handler should receive the events.</param>
     /// <returns><see langword="true" /> if the handler was added; otherwise, <see langword="false" />.</returns>
-    public bool AddEventHandler(T handler, EventPriority priority = EventPriority.Default)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe bool AddEventHandler(T handler, EventPriority priority = EventPriority.Default)
     {
-        var handlerHandle = T.Marshaller.Marshal(handler).Create();
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.AddEventHandler");
 
+        var dispatcher = _handle;
         unsafe
         {
-            return EventDispatcherInterop.AddEventHandler(_handle, handlerHandle, priority);
+            return T.Marshaller.Marshal(handler).Register(handle => EventDispatcherInterop.AddEventHandler(dispatcher, handle, priority));
         }
     }
 
@@ -47,8 +49,11 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// </summary>
     /// <param name="handler">The event handler to remove.</param>
     /// <returns><see langword="true" /> if the event handler was removed; otherwise, <see langword="false" />.</returns>
-    public bool RemoveEventHandler(T handler)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe bool RemoveEventHandler(T handler)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.RemoveEventHandler");
+
         var reference = T.Marshaller.Marshal(handler);
         var handlerHandle = reference.Handle;
 
@@ -75,8 +80,11 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// <param name="handler">The event handler to check</param>
     /// <param name="priority">The priority at which the handler receives the events.</param>
     /// <returns><see langword="true" /> if the event handler was added; otherwise, <see langword="false" />.</returns>
-    public bool HasEventHandler(T handler, out EventPriority priority)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe bool HasEventHandler(T handler, out EventPriority priority)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.HasEventHandler");
+
         var handlerHandle = T.Marshaller.Marshal(handler).Handle;
         priority = default;
 
@@ -90,8 +98,11 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// Returns the number of event handlers registered with this event dispatcher.
     /// </summary>
     /// <returns>The number of event handlers registered.</returns>
-    public int Count()
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe int Count()
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.Count");
+
         unsafe
         {
             return (int)EventDispatcherInterop.Count(_handle);

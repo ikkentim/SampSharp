@@ -42,7 +42,8 @@ public readonly partial struct ILogger
     /// </summary>
     /// <param name="level">The severity level at which to log the line.</param>
     /// <param name="msg">The message to log.</param>
-    public void LogLine(LogLevel level, string msg)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void LogLine(LogLevel level, string msg)
     {
         ArgumentNullException.ThrowIfNull(msg);
 
@@ -62,7 +63,8 @@ public readonly partial struct ILogger
     /// Prints a new line to the console.
     /// </summary>
     /// <param name="msg">The message to log.</param>
-    public void PrintLine(string msg)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void PrintLine(string msg)
     {
         ArgumentNullException.ThrowIfNull(msg);
 

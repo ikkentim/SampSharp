@@ -102,6 +102,13 @@ public readonly partial struct IPlayerObjectData
     public unsafe partial void EditAttachedObject(int index);
 
     /// <summary>
+    /// Gets the type of object the player is editing.
+    /// </summary>
+    /// <returns>The type of object being edited.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial ObjectEditingType GetEditingType();
+
+    /// <summary>
     /// Gets the pool interface for managing player objects.
     /// </summary>
     /// <returns>A pool interface for player objects.</returns>

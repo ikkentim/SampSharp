@@ -1107,4 +1107,11 @@ public readonly partial struct IPlayer
     /// <returns><see langword="true" /> if the player is using an official client; otherwise, <see langword="false" />.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial bool IsUsingOfficialClient();
+
+    /// <summary>
+    /// Checks if the player is leaving spectator mode.
+    /// </summary>
+    /// <returns><see langword="true" /> if the player is leaving spectator mode; otherwise, <see langword="false" />.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool IsLeavingSpectatorMode();
 }

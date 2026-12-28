@@ -1,9 +1,8 @@
 ﻿using System.Linq;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Helpers;
-using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 using SampSharp.SourceGenerator.Models;
-using SampSharp.SourceGenerator.SyntaxFactories;
+using SampSharp.CodeGeneration.Shared.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators.Marshalling;
@@ -15,10 +14,19 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
 
     public MemberDeclarationSyntax GenerateNativeMethod(ApiMethodStubGenerationContext ctx)
     {
-        return MethodDeclaration(TypeSyntaxFactory.TypeNameGlobal(ctx.Symbol), ctx.Declaration.Identifier)
-            .WithModifiers(ctx.Declaration.Modifiers)
-            .WithParameterList(HelperSyntaxFactory.ToParameterListSyntax(ctx.Symbol.Parameters))
-            .WithBody(HelperSyntaxFactory.UnsafeBody(GetMarshallingBlock(ctx)));
+        var returnType = TypeSyntaxFactory.ReturnTypeName(ctx.ReturnTypeName, ctx.ReturnsByRef, ctx.ReturnsByRefReadonly);
+
+        return MethodDeclaration(returnType, ParseToken(ctx.Identifier))
+            .WithModifiers(TokenModel.ToTokenList(ctx.Modifiers))
+            .WithParameterList(HelperSyntaxFactory.ToParameterListSyntax(ctx.DeclaredParameters))
+            .WithBody(HelperSyntaxFactory.UnsafeBody(AddHandleGuard(ctx, GetMarshallingBlock(ctx))));
+    }
+
+    private static BlockSyntax AddHandleGuard(ApiMethodStubGenerationContext ctx, BlockSyntax block)
+    {
+        var guard = HandleGuardFactory.ThrowIfEmpty(ctx.ContainingTypeName, ctx.Name);
+
+        return block.WithStatements(block.Statements.Insert(0, guard));
     }
 
     protected override BlockSyntax GetMarshallingBlock(MarshallingStubGenerationContext ctx)
@@ -62,18 +70,9 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
 
         return HelperSyntaxFactory.GenerateExternFunction(
             library: ctx.Library, 
-            externName: ToExternName(ctx),
+            externName: ctx.ExternName,
             externReturnType: externReturnType, 
             parameters: ctx.Parameters.Select(x => HelperSyntaxFactory.ToForwardInfo(x, true)), 
             parametersPrefix: handleParam);
-    }
-
-    private static string ToExternName(ApiMethodStubGenerationContext ctx)
-    {
-        var functionName = ctx.Symbol.GetAttribute(Constants.FunctionAttributeFQN)?.ConstructorArguments[0].Value as string
-                           ?? StringUtil.FirstCharToLower(ctx.Symbol.Name);
-        var overload = ctx.Symbol.GetAttribute(Constants.OverloadAttributeFQN)?.ConstructorArguments[0].Value as string;
-
-        return $"{ctx.NativeTypeName}_{functionName}{overload}";
     }
 }

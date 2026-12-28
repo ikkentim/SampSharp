@@ -5,8 +5,8 @@
 
 set -e
 
-# Pre-built open.mp release v1.5.8.3079 (x86_64, dynamic OpenSSL)
-OPENMP_URL="https://github.com/SampSharp/openmultiplayer-x64-builds/releases/download/v1.5.8.3079/open.mp-linux-x86_64-dynssl-v1.5.8.3079.tar.xz"
+. "$(dirname "$0")/../openmp-server.env"
+OPENMP_URL="https://github.com/SampSharp/openmultiplayer-x64-builds/releases/download/$OPENMP_VERSION/open.mp-linux-x86_64-dynssl-$OPENMP_VERSION.tar.xz"
 OPENMP_DIR="/openmp"
 
 echo "=== SampSharp devcontainer setup ==="

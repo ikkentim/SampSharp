@@ -8,7 +8,7 @@ internal struct FlatPtrHashSetIterator : IEquatable<FlatPtrHashSetIterator>
     private nint _value; // NodePtr mKeyVals{nullptr};
     private nint _info; // uint8_t const* mInfo{nullptr};
     
-    public readonly T Get<T>() where T : unmanaged
+    public readonly unsafe T Get<T>() where T : unmanaged
     {
         unsafe
         {
@@ -31,7 +31,7 @@ internal struct FlatPtrHashSetIterator : IEquatable<FlatPtrHashSetIterator>
         return _value.GetHashCode();
     }
 
-    public void Advance()
+    public unsafe void Advance()
     {
         unsafe
         {

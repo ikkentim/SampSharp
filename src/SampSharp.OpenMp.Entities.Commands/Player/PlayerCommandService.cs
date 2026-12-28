@@ -28,6 +28,12 @@ internal class PlayerCommandService : IPlayerCommandService
         // Scan for player commands into the shared registry
         var scanner = new CommandScanner(systemRegistry, unhandledExceptionHandler, loggerFactory.CreateLogger<CommandScanner>());
         scanner.ScanPlayerCommands(_registry, parserFactory);
+
+        HotReload.Register(() =>
+        {
+            _registry.Clear();
+            scanner.ScanPlayerCommands(_registry, parserFactory);
+        });
     }
 
     public ICommandRegistry Registry => _registry;

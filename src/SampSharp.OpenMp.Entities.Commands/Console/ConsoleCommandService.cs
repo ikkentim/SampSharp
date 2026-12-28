@@ -28,6 +28,12 @@ internal class ConsoleCommandService : IConsoleCommandService
         // Scan for console commands
         var scanner = new CommandScanner(systemRegistry, unhandledExceptionHandler, loggerFactory.CreateLogger<CommandScanner>());
         scanner.ScanConsoleCommands(_registry, parserFactory);
+
+        HotReload.Register(() =>
+        {
+            _registry.Clear();
+            scanner.ScanConsoleCommands(_registry, parserFactory);
+        });
     }
 
     public ICommandRegistry Registry => _registry;

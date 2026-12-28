@@ -2304,6 +2304,20 @@ public class Player : WorldEntity
     }
 
     /// <summary>
+    /// Gets a value indicating whether this player is leaving spectator mode.
+    /// </summary>
+    public virtual bool IsLeavingSpectatorMode
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsLeavingSpectatorMode();
+            }
+        }
+    }
+
+    /// <summary>
     /// Makes this player spectate another <see cref="Player" />.
     /// </summary>
     /// <remarks>Call <see cref="ToggleSpectating" /> before using this method.</remarks>
@@ -2625,6 +2639,24 @@ public class Player : WorldEntity
         unsafe
         {
             ObjectData.BeginEditing(@object);
+        }
+    }
+
+    /// <summary>
+    /// Gets the type of object this player is editing.
+    /// </summary>
+    /// <remarks>
+    /// open.mp 1.6.7 does not initialize this value. It is undefined until the player has started editing or selecting an
+    /// object, or <see cref="CancelEdit" /> has been called.
+    /// </remarks>
+    public virtual ObjectEditingType EditingType
+    {
+        get
+        {
+            unsafe
+            {
+                return (ObjectEditingType)ObjectData.GetEditingType();
+            }
         }
     }
 

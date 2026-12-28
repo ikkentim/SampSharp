@@ -31,7 +31,10 @@ internal sealed class SafeEventHandlerRegistration<TComponent, TEventHandler>(Sa
             return;
         }
 
-        dispatcher.RemoveEventHandler(handler);
+        unsafe
+        {
+            dispatcher.RemoveEventHandler(handler);
+        }
     }
 }
 
@@ -63,6 +66,9 @@ internal sealed class SafeEventHandlerRegistration<TEventHandler>(SampSharpEnvir
             return;
         }
 
-        dispatcher.RemoveEventHandler(handler);
+        unsafe
+        {
+            dispatcher.RemoveEventHandler(handler);
+        }
     }
 }
