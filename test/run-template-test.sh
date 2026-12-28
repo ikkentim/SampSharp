@@ -2,20 +2,26 @@
 # Checks that a new project from the template runs: packs the libraries with the open.mp server, creates a project with
 # `dotnet new` and starts it with `dotnet run`.
 #
-#   test/run-template-test.sh <server-dir>
+#   test/run-template-test.sh <server-dir> [x86]
 #
-# <server-dir> contains an x64 open.mp server for the current platform, see .github/scripts/download-openmp-server.sh.
+# <server-dir> contains an open.mp server for the current platform, see .github/scripts/download-openmp-server.sh.
 # The SampSharp component must have been built with `build.sh component publish` (build.cmd on Windows).
+# With "x86" the server is a 32-bit one, the component is built with --x86 and the project sets OpenMpPlatform.
 set -euo pipefail
 
-server_source="$(cd "${1:?usage: $0 <server-dir>}" && pwd)"
+server_source="$(cd "${1:?usage: $0 <server-dir> [x86]}" && pwd)"
 root="$(cd "$(dirname "$0")/.." && pwd)"
+arch="${2:-x64}"
 version="0.0.0-templatetest"
 
 case "$(uname -s)" in
     MINGW* | MSYS*)
         native() { cygpath -m "$1"; }
-        export OpenMpPackageSource="$(native "$server_source")"
+        if [ "$arch" = x86 ]; then
+            export OpenMpPackageSourceX86="$(native "$server_source")"
+        else
+            export OpenMpPackageSource="$(native "$server_source")"
+        fi
         ;;
     *)
         native() { printf '%s' "$1"; }
@@ -37,6 +43,11 @@ cd "$work/project"
 
 # The range in the template does not include prereleases
 sed -i "s/\[0\.0\.0,)/$version/" TemplateTest.csproj
+
+if [ "$arch" = x86 ]; then
+    # What a user does to select the 32-bit server
+    sed -i "s#</PropertyGroup>#  <OpenMpPlatform>win-x86</OpenMpPlatform>\n  </PropertyGroup>#" TemplateTest.csproj
+fi
 
 cat > nuget.config <<XML
 <configuration>

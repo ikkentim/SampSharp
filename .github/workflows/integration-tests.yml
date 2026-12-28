@@ -92,9 +92,8 @@ jobs:
         run: bash test/run-integration-tests.sh openmp/${{ matrix.platform }} build/artifacts/sampsharp-component${{ matrix.platform == 'win-x86' && '-x86' || '' }}
 
       - name: Run a new project from the template
-        # The runtime package has no x86 server
-        if: ${{ !cancelled() && matrix.platform != 'win-x86' }}
-        run: bash test/run-template-test.sh openmp/${{ matrix.platform }}
+        if: ${{ !cancelled() }}
+        run: bash test/run-template-test.sh openmp/${{ matrix.platform }} ${{ matrix.dotnet-arch }}
 
       - name: Publish test results (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}

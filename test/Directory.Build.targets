@@ -12,6 +12,7 @@
         <OpenMpTestServer Condition="'$(OpenMpTestServer)' == ''">$(_RepoDir)build/openmp-server</OpenMpTestServer>
         <OpenMpPackageDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OpenMpTestServer)'))</OpenMpPackageDir>
         <_RepoComponent Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(_RepoDir)build/artifacts/sampsharp-component/SampSharp.dll</_RepoComponent>
+        <_RepoComponent Condition="'$(OpenMpPlatform)' == 'win-x86'">$(_RepoDir)build/artifacts/sampsharp-component-x86/SampSharp.dll</_RepoComponent>
         <_RepoComponent Condition="'$(_RepoComponent)' == ''">$(_RepoDir)build/artifacts/sampsharp-component/SampSharp.so</_RepoComponent>
     </PropertyGroup>
 

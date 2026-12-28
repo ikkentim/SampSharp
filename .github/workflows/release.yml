@@ -36,6 +36,12 @@ jobs:
           name: component-win-x64
           path: ./component-windows
 
+      - name: Download Windows x86 component
+        uses: actions/download-artifact@v8
+        with:
+          name: component-win-x86
+          path: ./component-windows-x86
+
       - name: Download Linux component
         uses: actions/download-artifact@v8
         with:
@@ -43,17 +49,19 @@ jobs:
           path: ./component-linux
 
       - name: Download open.mp server
-        run: bash .github/scripts/download-openmp-server.sh openmp win-x64 linux-x64
+        run: bash .github/scripts/download-openmp-server.sh openmp win-x64 win-x86 linux-x64
 
       - name: Create release packages
         run: |
           package="SampSharp-${VERSION}"
 
-          mkdir -p "windows/$package/components" "linux/$package/components"
+          mkdir -p "windows/$package/components" "windows-x86/$package/components" "linux/$package/components"
           cp component-windows/SampSharp.dll component-windows/SampSharp.pdb "windows/$package/components/"
+          cp component-windows-x86/SampSharp.dll component-windows-x86/SampSharp.pdb "windows-x86/$package/components/"
           cp component-linux/SampSharp.so "linux/$package/components/"
 
           (cd windows && zip -r "../$package-windows-x64.zip" "$package/")
+          (cd windows-x86 && zip -r "../$package-windows-x86.zip" "$package/")
           (cd linux && zip -r "../$package-linux-x64.zip" "$package/")
 
       - name: Create Release
@@ -64,6 +72,7 @@ jobs:
           prerelease: ${{ contains(env.VERSION, 'prerelease') || contains(env.VERSION, 'rc') }}
           files: |
             SampSharp-${{ env.VERSION }}-windows-x64.zip
+            SampSharp-${{ env.VERSION }}-windows-x86.zip
             SampSharp-${{ env.VERSION }}-linux-x64.zip
           fail_on_unmatched_files: true
 
@@ -71,8 +80,10 @@ jobs:
       - name: Pack NuGet packages
         env:
           OpenMpPackageSource: ${{ github.workspace }}/openmp/win-x64
+          OpenMpPackageSourceX86: ${{ github.workspace }}/openmp/win-x86
           OpenMpPackageSourceLinux: ${{ github.workspace }}/openmp/linux-x64
           SampSharpComponent: ${{ github.workspace }}/component-windows/SampSharp.dll
+          SampSharpComponentX86: ${{ github.workspace }}/component-windows-x86/SampSharp.dll
           SampSharpComponentLinux: ${{ github.workspace }}/component-linux/SampSharp.so
         run: ./build.sh libraries publish --version="${{ env.VERSION }}"
 
