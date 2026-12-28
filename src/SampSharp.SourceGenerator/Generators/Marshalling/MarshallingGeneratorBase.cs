@@ -32,12 +32,12 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
     {
         var invoke = GetInvocation(ctx);
 
-        if (ctx.Symbol.ReturnsVoid)
+        if (ctx.ReturnsVoid)
         {
             return Block(ExpressionStatement(invoke));
         }
             
-        if (ctx.Symbol.ReturnsByRef || ctx.Symbol.ReturnsByRefReadonly)
+        if (ctx.ReturnsByRef)
         {
             invoke = RefExpression(invoke);
         }
@@ -115,7 +115,7 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
                         .AddRange(steps.CleanupCaller)));
 
         // add return statement if the method returns a value
-        if (!ctx.Symbol.ReturnsVoid)
+        if (!ctx.ReturnsVoid)
         {
             ExpressionSyntax returnExpression = IdentifierName(MarshallerConstants.LocalReturnValue);
 
@@ -126,7 +126,7 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
                         SyntaxKind.PointerIndirectionExpression,
                         returnExpression));
             }
-            else if (ctx.Symbol.ReturnType is { IsReferenceType: true, NullableAnnotation: NullableAnnotation.NotAnnotated })
+            else if (ctx.ReturnsNonNullableReference)
             {
                 returnExpression = PostfixUnaryExpression(SyntaxKind.SuppressNullableWarningExpression, returnExpression);
             }
@@ -188,7 +188,7 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
             .AddRange(steps.PinnedMarshal); // << is likely broken, unsupported scenario for now since we don't need it.
 
         // add return statement if the method returns a value
-        if (!ctx.Symbol.ReturnsVoid)
+        if (!ctx.ReturnsVoid)
         {
             var returnIdentifier = ctx.ReturnValue.Generator.UsesNativeIdentifier
                 ? ctx.ReturnValue.GetNativeId()
@@ -200,7 +200,7 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
             {
                 returnExpression = RefExpression(returnExpression);
             }
-            else if (ctx.Symbol.ReturnType is { IsReferenceType: true, NullableAnnotation: NullableAnnotation.NotAnnotated })
+            else if (ctx.ReturnsNonNullableReference)
             {
                 returnExpression = PostfixUnaryExpression(SyntaxKind.SuppressNullableWarningExpression, returnExpression);
             }
@@ -251,7 +251,7 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
             }
         }
         
-        if (!ctx.Symbol.ReturnsVoid)
+        if (!ctx.ReturnsVoid)
         {
             var managedReturnType = ctx.ReturnValue.ManagedType.TypeName;
             if (ctx.ReturnsByRef)
@@ -259,7 +259,7 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
                 // when marshalling ref-return types are marshalled as pointers
                 managedReturnType = PointerType(managedReturnType);
             }
-            else if (ctx.Symbol.ReturnType is { IsReferenceType: true, NullableAnnotation: NullableAnnotation.NotAnnotated })
+            else if (ctx.ReturnsNonNullableReference)
             {
                 managedReturnType = NullableType(managedReturnType);
             }
@@ -326,7 +326,7 @@ public abstract class MarshallingGeneratorBase(MarshalDirection direction)
 
     private static ExpressionSyntax AddReturnValueAssignmentToInvoke(MarshallingStubGenerationContext ctx, ExpressionSyntax invoke)
     {
-        if (!ctx.Symbol.ReturnsVoid)
+        if (!ctx.ReturnsVoid)
         {
             var assignedLocal = ctx.ReturnValue.Direction == MarshalDirection.ManagedToUnmanaged &&
                                 ctx.ReturnValue.Generator.UsesNativeIdentifier
