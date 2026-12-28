@@ -10,11 +10,14 @@ include_directories(SYSTEM "../../external/dotnet")
 include_directories(SYSTEM "../../external/sdk/include")
 
 # 32-bit is supported on Windows only: there is no 32-bit x86 .NET runtime for Linux.
-if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
-    set(NETHOST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../external/dotnet/win-x86")
+if(NOT WIN32)
+    set(NETHOST_RUNTIME linux-x64)
+elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    set(NETHOST_RUNTIME win-x86)
 else()
-    set(NETHOST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../external/dotnet")
+    set(NETHOST_RUNTIME win-x64)
 endif()
+set(NETHOST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../external/dotnet/${NETHOST_RUNTIME}")
 link_directories("${NETHOST_DIR}")
 
 # can be specified as arugment cmake -DCOMPONENTS_DIR="path/to/x64/server/components"
