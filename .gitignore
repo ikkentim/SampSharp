@@ -32,3 +32,12 @@ desktop.ini
 
 # Verify snapshot received files (auto-generated during test runs; never committed)
 *.received.*
+
+# Shared launch configurations for the test game modes
+!/.vscode/
+/.vscode/*
+!/.vscode/launch.json
+!/.vscode/tasks.json
+
+# NuGet build folder of the runtime package, not build output
+!src/SampSharp.OpenMp.Runtime/build/
