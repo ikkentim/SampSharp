@@ -13,4 +13,9 @@
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     </ItemGroup>
 
+    <!-- Both assemblies handle hot reload for their own services -->
+    <ItemGroup>
+        <Compile Include="..\SampSharp.OpenMp.Entities\Utilities\HotReload.cs" Link="_shared\HotReload.cs" />
+    </ItemGroup>
+
 </Project>
