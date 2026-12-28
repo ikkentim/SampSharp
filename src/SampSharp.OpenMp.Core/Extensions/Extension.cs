@@ -47,6 +47,7 @@ public abstract partial class Extension : IDisposable
     /// <summary>
     /// Detaches this extension from the extensible it is currently applied to and destroys all resources held by this extension.
     /// </summary>
+    /// <exception cref="InvalidOperationException">Thrown if the extensible this extension is added to is freeing one of its extensions.</exception>
     public void Dispose()
     {
         // While the unmanaged side is freeing the extension it owns the unmanaged counterpart, so a call from Cleanup
@@ -204,7 +205,7 @@ public abstract partial class Extension : IDisposable
     /// </summary>
     /// <param name="extensible">The extensible entity to attach this extension to.</param>
     /// <exception cref="InvalidOperationException">
-    /// Throw if this extension was already attached to another
+    /// Thrown if this extension was already attached to another
     /// entity.
     /// </exception>
     internal void Attach(IExtensible extensible)

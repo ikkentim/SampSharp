@@ -46,6 +46,7 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <param name="extension">The extension to remove.</param>
     /// <exception cref="ArgumentException">Thrown if the extension could not be found.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if called while this extensible is freeing one of its extensions.</exception>
     public void RemoveExtension(IExtension extension)
     {
         if (extension == null)
@@ -90,7 +91,7 @@ public readonly partial struct IExtensible
     /// <typeparam name="T">The type of the managed extension.</typeparam>
     /// <param name="extension">An instance of the extension to add. The extension will be disposed if the extension could not be added to this extensible.</param>
     /// <remarks>A managed extension can only be added to one extensible.</remarks>
-    /// <exception cref="ArgumentException">Throw when an instance of the extension type was already added to this extensible.</exception>
+    /// <exception cref="ArgumentException">Thrown if an instance of the extension type was already added to this extensible.</exception>
     /// <exception cref="InvalidOperationException">Thrown if <paramref name="extension" /> was already added to an extensible, or if called while this extensible is freeing one of its extensions.</exception>
     public void AddExtension<T>(T extension) where T : Extension
     {
