@@ -1,7 +1,6 @@
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using SampSharp.OpenMp.Core;
-using Shouldly;
 
 namespace TestMode.Entities.ApiTests;
 
@@ -10,11 +9,14 @@ namespace TestMode.Entities.ApiTests;
 /// </summary>
 public class EventRecorder : ISystem
 {
+    private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(15);
     private static readonly List<(string Name, object?[] Arguments)> _events = [];
+    private static readonly List<Waiter> _waiters = [];
 
     public static void Clear()
     {
         _events.Clear();
+        _waiters.Clear();
     }
 
     public static int Count(string name, object subject)
@@ -26,30 +28,53 @@ public class EventRecorder : ISystem
     /// Waits until an event is raised of which the first argument is <paramref name="subject" />. Returns on the main
     /// thread.
     /// </summary>
+    /// <exception cref="TimeoutException">The event was not raised in time.</exception>
     public static async Task<object?[]> WaitFor(string name, object subject, Func<object?[], bool>? match = null)
     {
-        var timeout = DateTime.UtcNow.AddSeconds(15);
+        await TaskHelper.SwitchToMainThread();
 
-        while (true)
+        var waiter = new Waiter(name, subject, match);
+
+        var found = _events.FirstOrDefault(x => waiter.Matches(x.Name, x.Arguments));
+        if (found.Name != null)
         {
-            await TaskHelper.SwitchToMainThread();
-
-            var found = _events.FirstOrDefault(x => x.Name == name && Equals(x.Arguments[0], subject) && (match?.Invoke(x.Arguments) ?? true));
-            if (found.Name != null)
-            {
-                return found.Arguments;
-            }
-
-            DateTime.UtcNow.ShouldBeLessThan(timeout,
-                $"{name} was not raised. Raised: {string.Join(", ", _events.Select(x => x.Name))}");
-
-            await Task.Delay(20);
+            return found.Arguments;
         }
+
+        _waiters.Add(waiter);
+
+        using var cancellation = new CancellationTokenSource(_timeout);
+        object?[] arguments;
+
+        try
+        {
+            // Without the captured context, the timeout is also reported when the server no longer ticks.
+            arguments = await waiter.Source.Task.WaitAsync(cancellation.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            throw new TimeoutException($"{name} was not raised. Raised: {string.Join(", ", _events.Select(x => x.Name))}");
+        }
+
+        await TaskHelper.SwitchToMainThread();
+        return arguments;
     }
 
     private static void Record(string name, params object?[] arguments)
     {
         _events.Add((name, arguments));
+        _waiters.RemoveAll(x => x.Matches(name, arguments) && x.Source.TrySetResult(arguments));
+    }
+
+    private sealed record Waiter(string Name, object Subject, Func<object?[], bool>? Match)
+    {
+        // Continuations must not run while the event is still being handled.
+        public TaskCompletionSource<object?[]> Source { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public bool Matches(string name, object?[] arguments)
+        {
+            return name == Name && Equals(arguments[0], Subject) && (Match?.Invoke(arguments) ?? true);
+        }
     }
 
     [Event]
