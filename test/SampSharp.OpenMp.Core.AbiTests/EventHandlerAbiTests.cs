@@ -1,0 +1,117 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+using SampSharp.OpenMp.Core.Api;
+using Shouldly;
+using Xunit;
+
+namespace SampSharp.OpenMp.Core.AbiTests;
+
+/// <summary>
+/// Invokes every callback of every event handler through the native proxy and verifies what arrives in C#, and what the
+/// component receives back.
+/// </summary>
+public class EventHandlerAbiTests
+{
+    private static readonly Type[] _handlers = typeof(IPlayer).Assembly.GetTypes()
+        .Where(t => t.IsInterface && t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEventHandler<>)))
+        // IPoolEventHandler<T> is generic; any entity type will do.
+        .Select(t => t.IsGenericTypeDefinition ? t.MakeGenericType(typeof(IPlayer)) : t)
+        .OrderBy(t => t.Name)
+        .ToArray();
+
+    public static TheoryData<string, string, bool> Callbacks
+    {
+        get
+        {
+            var data = new TheoryData<string, string, bool>();
+
+            foreach (var handler in _handlers)
+            {
+                foreach (var method in handler.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    data.Add(handler.Name, method.Name, true);
+                    data.Add(handler.Name, method.Name, false);
+                }
+            }
+
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Callbacks))]
+    public void Callback_should_cross_the_boundary_intact(string handlerName, string methodName, bool flag)
+    {
+        var handlerType = _handlers.Single(t => t.Name == handlerName);
+        var method = handlerType.GetMethod(methodName)!;
+
+        // The answer is the opposite of the flag, which is the value of bool arguments.
+        object?[]? received = null;
+        var calls = 0;
+
+        Action<MethodInfo, object?[]> record = (called, args) =>
+        {
+            called.Name.ShouldBe(methodName);
+            received = args;
+            calls++;
+        };
+
+        var returned = (int)typeof(EventHandlerAbiTests)
+            .GetMethod(nameof(Invoke), BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(handlerType)
+            .Invoke(null, [ExportName(handlerType, method), record, !flag, flag])!;
+
+        calls.ShouldBe(1);
+
+        var parameters = method.GetParameters();
+        var actual = parameters.Select((p, i) => $"{p.Name}={ExpectedValues.Describe(received![i])}");
+        var expected = parameters.Select((p, i) => $"{p.Name}={ExpectedValues.Expected(p.ParameterType, i, flag)}");
+
+        actual.ShouldBe(expected);
+        returned.ShouldBe(method.ReturnType == typeof(bool) && !flag ? 1 : 0);
+    }
+
+    private static string ExportName(Type handlerType, MethodInfo method)
+    {
+        return $"AbiTest_{handlerType.Name.Split('`')[0][1..]}_{char.ToLowerInvariant(method.Name[0])}{method.Name[1..]}";
+    }
+
+    private static unsafe int Invoke<T>(string export, Action<MethodInfo, object?[]> record, bool answer, bool flag)
+        where T : class, IEventHandler<T>
+    {
+        var library = NativeLibrary.Load("SampSharp", typeof(EventHandlerAbiTests).Assembly, null);
+
+        NativeLibrary.TryGetExport(library, export, out var function)
+            .ShouldBeTrue($"Export {export} is missing. Add an ABI_EVENT line to abi-tests/event-handlers.inl.");
+
+        var handler = DispatchProxy.Create<T, RecordingHandler>();
+        var recorder = (RecordingHandler)(object)handler;
+        recorder.Record = record;
+        recorder.Answer = answer;
+
+        var reference = T.Marshaller.Marshal(handler);
+        var native = reference.Create();
+
+        try
+        {
+            return ((delegate* unmanaged[Cdecl]<nint, int, int>)function)(native, flag ? 1 : 0);
+        }
+        finally
+        {
+            reference.Free();
+        }
+    }
+
+    public class RecordingHandler : DispatchProxy
+    {
+        public Action<MethodInfo, object?[]> Record { get; set; } = null!;
+
+        public bool Answer { get; set; }
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        {
+            Record(targetMethod!, args!);
+            return targetMethod!.ReturnType == typeof(bool) ? Answer : null;
+        }
+    }
+}

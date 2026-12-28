@@ -2,7 +2,9 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using SampSharp.SourceGenerator.Helpers;
 using SampSharp.SourceGenerator.Models;
+using SampSharp.SourceGenerator.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 using static SampSharp.SourceGenerator.SyntaxFactories.HelperSyntaxFactory;
 using static SampSharp.SourceGenerator.SyntaxFactories.TypeSyntaxFactory;
@@ -12,6 +14,66 @@ namespace SampSharp.SourceGenerator.Generators.ApiStructs;
 public static class ForwardingMembersGenerator
 {
     /// <summary>
+    /// Returns the models of the methods of the specified type which are to be forwarded.
+    /// </summary>
+    public static EquatableArray<ForwardingMethodModel> CreateMethodModels(ITypeSymbol implementingType)
+    {
+        // only forward public ordinary methods, excluding Equals
+        return implementingType.GetMembers()
+            .OfType<IMethodSymbol>()
+            .Where(x => !x.IsStatic && x is
+            {
+                MethodKind: MethodKind.Ordinary,
+                Name: not "Equals" and not "GetHashCode",
+                DeclaredAccessibility: Accessibility.Public
+            })
+            .Select(CreateMethodModel)
+            .ToEquatableArray();
+    }
+
+    private static ForwardingMethodModel CreateMethodModel(IMethodSymbol method)
+    {
+        var leadingTrivia = method.DeclaringSyntaxReferences
+            .Select(x => x.GetSyntax())
+            .OfType<MethodDeclarationSyntax>()
+            .FirstOrDefault(x => x.HasLeadingTrivia)?
+            .GetLeadingTrivia()
+            .ToFullString() ?? string.Empty;
+
+        var returnTypeName = TypeTextGlobal(method.ReturnType);
+        if (method.ReturnNullableAnnotation == NullableAnnotation.Annotated)
+        {
+            returnTypeName += "?";
+        }
+
+        var isNative = method.DeclaringSyntaxReferences
+            .Any(x => x.GetSyntax() is MethodDeclarationSyntax declaration && declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
+
+        return new ForwardingMethodModel(
+            method.Name,
+            returnTypeName,
+            method.ReturnsVoid,
+            method.ReturnsByRef,
+            method.ReturnsByRefReadonly,
+            ParameterModel.FromSymbols(method.Parameters),
+            method.TypeParameters.Select(CreateTypeParameterModel).ToEquatableArray(),
+            leadingTrivia,
+            isNative);
+    }
+
+    private static TypeParameterModel CreateTypeParameterModel(ITypeParameterSymbol x)
+    {
+        return new TypeParameterModel(
+            x.Name,
+            x.HasReferenceTypeConstraint,
+            x.HasUnmanagedTypeConstraint,
+            x.HasValueTypeConstraint,
+            x.HasNotNullConstraint,
+            x.ConstraintTypes.Select(c => c.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).ToEquatableArray(),
+            x.HasConstructorConstraint);
+    }
+
+    /// <summary>
     /// Returns members for implementing the types specified in the CodeGen attribute.
     /// </summary>
     public static SyntaxList<MemberDeclarationSyntax> GenerateImplementingTypeMembers(StructStubGenerationContext ctx)
@@ -20,43 +82,19 @@ public static class ForwardingMembersGenerator
 
         foreach (var impl in ctx.ImplementingTypes)
         {
-            var implementingType = impl.Type;
-            // only forward public ordinary methods, excluding Equals
-            var implementingMethods = implementingType.Symbol.GetMembers()
-                .OfType<IMethodSymbol>()
-                .Where(x => !x.IsStatic && x is
-                {
-                    MethodKind: MethodKind.Ordinary,
-                    Name: not "Equals" and not "GetHashCode",
-                    DeclaredAccessibility: Accessibility.Public
-                })
-                .ToList();
-
-            foreach (var implementingMethod in implementingMethods)
+            foreach (var implementingMethod in impl.Methods)
             {
-                SyntaxTriviaList leadingTrivia = default;
-                foreach (var reference in implementingMethod.DeclaringSyntaxReferences)
-                {
-                    var syntax = reference.GetSyntax();
-
-                    if (syntax is MethodDeclarationSyntax { HasLeadingTrivia: true })
-                    {
-                        leadingTrivia = syntax.GetLeadingTrivia();
-                        break;
-                    }
-                }
-
                 var method = MethodDeclaration(
-                        TypeNameGlobal(implementingMethod, true), 
+                        ReturnTypeName(implementingMethod.ReturnTypeName, implementingMethod.ReturnsByRef, implementingMethod.ReturnsByRefReadonly), 
                         implementingMethod.Name)
                     .WithParameterList(ToParameterListSyntax(implementingMethod.Parameters))
                     .WithModifiers(
                         TokenList(
                             Token(SyntaxKind.PublicKeyword)))
-                    .WithLeadingTrivia(leadingTrivia);
+                    .WithLeadingTrivia(ParseLeadingTrivia(implementingMethod.LeadingTrivia));
 
                 SimpleNameSyntax memberName = IdentifierName(implementingMethod.Name);
-                if (implementingMethod.TypeParameters.Length > 0)
+                if (implementingMethod.TypeParameters.Count > 0)
                 {
                     method = method.WithTypeParameterList(
                         TypeParameterList(
@@ -80,7 +118,7 @@ public static class ForwardingMembersGenerator
 
                 var target = ParenthesizedExpression(
                     CastExpression(
-                        implementingType.Syntax,
+                        ParseTypeName(impl.CastTypeName),
                         ThisExpression()));
 
                 var invocation =  
@@ -94,27 +132,22 @@ public static class ForwardingMembersGenerator
                                 SeparatedList(
                                     implementingMethod.Parameters.Select(symbol => WithPInvokeParameterRefToken(Argument(IdentifierName(symbol.Name)), symbol.RefKind)))));
                 
+
                 if (implementingMethod.ReturnsVoid)
                 {
                     method = method.WithBody(
-                        Block(
-                            SingletonList(
-                                ExpressionStatement(invocation))));
+                        Block(Guarded(ctx, implementingMethod, ExpressionStatement(invocation))));
                 }
                 else if (implementingMethod.ReturnsByRef || implementingMethod.ReturnsByRefReadonly)
                 {
                     method = method.WithBody(
-                        Block(
-                            SingletonList(
-                                ReturnStatement(
+                        Block(Guarded(ctx, implementingMethod, ReturnStatement(
                                     RefExpression(invocation)))));
                 }
                 else
                 {
                     method = method.WithBody(
-                        Block(
-                            SingletonList(
-                                ReturnStatement(invocation))));
+                        Block(Guarded(ctx, implementingMethod, ReturnStatement(invocation))));
                 }
                 
                 result = result.Add(method);
@@ -124,7 +157,19 @@ public static class ForwardingMembersGenerator
         return result;
     }
 
-    private static SeparatedSyntaxList<TypeParameterConstraintSyntax> ToConstraintList(ITypeParameterSymbol x)
+    /// <summary>
+    /// Prefixes the forwarding statement with a handle guard if the target method is a native method, so the exception
+    /// names the type the member was called on. Hand written members decide for themselves whether they accept an empty
+    /// handle.
+    /// </summary>
+    private static SyntaxList<StatementSyntax> Guarded(StructStubGenerationContext ctx, ForwardingMethodModel target, StatementSyntax statement)
+    {
+        return target.IsNative
+            ? List([HandleGuardFactory.ThrowIfEmpty(ctx.Declaration.Name, target.Name), statement])
+            : SingletonList(statement);
+    }
+
+    private static SeparatedSyntaxList<TypeParameterConstraintSyntax> ToConstraintList(TypeParameterModel x)
     {
         var result = SeparatedList<TypeParameterConstraintSyntax>();
 
@@ -158,11 +203,8 @@ public static class ForwardingMembersGenerator
         return result;
     }
 
-    private static TypeParameterConstraintSyntax ToTypeConstraint(ITypeSymbol typeSymbol)
+    private static TypeParameterConstraintSyntax ToTypeConstraint(string typeName)
     {
-
-        var typeSyntax = ParseTypeName(typeSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
-
-        return TypeConstraint(typeSyntax);
+        return TypeConstraint(ParseTypeName(typeName));
     }
 }

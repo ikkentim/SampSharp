@@ -57,3 +57,12 @@ extern "C" SDK_EXPORT void __CDECL FlatHashSetStringView_emplace(FlatHashSet<Str
 {
     set.emplace(value);
 }
+ABI_SIGNATURE(FlatPtrHashSet_begin)
+ABI_SIGNATURE(FlatPtrHashSet_end)
+ABI_SIGNATURE(FlatPtrHashSet_inc)
+ABI_SIGNATURE(FlatPtrHashSet_size)
+ABI_SIGNATURE(FlatHashSetStringView_begin)
+ABI_SIGNATURE(FlatHashSetStringView_end)
+ABI_SIGNATURE(FlatHashSetStringView_inc)
+ABI_SIGNATURE(FlatHashSetStringView_size)
+ABI_SIGNATURE(FlatHashSetStringView_emplace)

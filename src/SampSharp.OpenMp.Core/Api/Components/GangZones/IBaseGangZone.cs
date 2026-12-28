@@ -74,19 +74,31 @@ public readonly partial struct IBaseGangZone
     /// <returns>A collection of players the gangzone is visible to.</returns>
     public partial FlatPtrHashSet<IPlayer> GetShownFor();
 
+    private partial void GetFlashingColourForPlayer(IPlayer player, out Colour colour);
+
     /// <summary>
     /// Gets the flashing colour of the gangzone for the specified player.
     /// </summary>
     /// <param name="player">The player to get the flashing colour for.</param>
     /// <returns>The flashing colour of the gangzone for the player.</returns>
-    public partial Colour GetFlashingColourForPlayer(IPlayer player);
+    public Colour GetFlashingColourForPlayer(IPlayer player)
+    {
+        GetFlashingColourForPlayer(player, out var result);
+        return result;
+    }
+
+    private partial void GetColourForPlayer(IPlayer player, out Colour colour);
 
     /// <summary>
     /// Gets the colour of the gangzone for the specified player.
     /// </summary>
     /// <param name="player">The player to get the colour for.</param>
     /// <returns>The colour of the gangzone for the player.</returns>
-    public partial Colour GetColourForPlayer(IPlayer player);
+    public Colour GetColourForPlayer(IPlayer player)
+    {
+        GetColourForPlayer(player, out var result);
+        return result;
+    }
 
     /// <summary>
     /// Sets the legacy player for this gangzone, used for ID mapping in per-player gangzones.

@@ -26,7 +26,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="position">The new position of the textdraw.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetPosition(Vector2 position);
+    public partial ITextDrawBase SetPosition(Vector2 position);
 
     /// <summary>
     /// Sets the text of the textdraw.
@@ -45,7 +45,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="size">The new letter size.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetLetterSize(Vector2 size);
+    public partial ITextDrawBase SetLetterSize(Vector2 size);
     private partial void GetLetterSize(out Vector2 size);
 
     /// <summary>
@@ -63,7 +63,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="size">The new textdraw area size.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetTextSize(Vector2 size);
+    public partial ITextDrawBase SetTextSize(Vector2 size);
     private partial void GetTextSize(out Vector2 size);
 
     /// <summary>
@@ -81,7 +81,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="alignment">The alignment to set.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetAlignment(TextDrawAlignmentTypes alignment);
+    public partial ITextDrawBase SetAlignment(TextDrawAlignmentTypes alignment);
 
     /// <summary>
     /// Gets the alignment of the textdraw's text.
@@ -94,7 +94,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="colour">The new letter colour.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetColour(Colour colour);
+    public partial ITextDrawBase SetColour(Colour colour);
     private partial void GetLetterColour(out Colour colour);
 
     /// <summary>
@@ -112,7 +112,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="use">Whether to use a box. <see langword="true" /> to use a box, <see langword="false" /> otherwise.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase UseBox(bool use);
+    public partial ITextDrawBase UseBox(bool use);
 
     /// <summary>
     /// Gets whether the textdraw uses a box.
@@ -125,7 +125,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="colour">The new box colour.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetBoxColour(Colour colour);
+    public partial ITextDrawBase SetBoxColour(Colour colour);
 
     /// <summary>
     /// Gets the colour of the textdraw's box.
@@ -148,7 +148,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="shadow">The shadow strength.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetShadow(int shadow);
+    public partial ITextDrawBase SetShadow(int shadow);
 
     /// <summary>
     /// Gets the shadow strength of the textdraw.
@@ -161,7 +161,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="outline">The outline thickness.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetOutline(int outline);
+    public partial ITextDrawBase SetOutline(int outline);
 
     /// <summary>
     /// Gets the outline thickness of the textdraw.
@@ -174,7 +174,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="colour">The new background colour.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetBackgroundColour(Colour colour);
+    public partial ITextDrawBase SetBackgroundColour(Colour colour);
     private partial void GetBackgroundColour(out Colour colour);
 
     /// <summary>
@@ -192,7 +192,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="style">The drawing style.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetStyle(TextDrawStyle style);
+    public partial ITextDrawBase SetStyle(TextDrawStyle style);
 
     /// <summary>
     /// Gets the drawing style of the textdraw.
@@ -205,7 +205,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="proportional">Whether the textdraw is proportional. <see langword="true" /> for proportional, <see langword="false" /> otherwise.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetProportional(bool proportional);
+    public partial ITextDrawBase SetProportional(bool proportional);
 
     /// <summary>
     /// Gets whether the textdraw is proportional.
@@ -218,7 +218,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="selectable">Whether the textdraw is selectable. <see langword="true" /> for selectable, <see langword="false" /> otherwise.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetSelectable(bool selectable);
+    public partial ITextDrawBase SetSelectable(bool selectable);
 
     /// <summary>
     /// Gets whether the textdraw is selectable.
@@ -231,7 +231,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="model">The model ID to preview.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetPreviewModel(int model);
+    public partial ITextDrawBase SetPreviewModel(int model);
 
     /// <summary>
     /// Gets the preview model for the textdraw.
@@ -244,7 +244,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="rotation">The rotation vector.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetPreviewRotation(Vector3 rotation);
+    public partial ITextDrawBase SetPreviewRotation(Vector3 rotation);
 
     /// <summary>
     /// Gets the preview rotation for the textdraw.
@@ -258,7 +258,7 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour1">The first vehicle colour.</param>
     /// <param name="colour2">The second vehicle colour.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetPreviewVehicleColour(int colour1, int colour2);
+    public partial ITextDrawBase SetPreviewVehicleColour(int colour1, int colour2);
     private partial void GetPreviewVehicleColour(out Pair<int, int> result);
 
     /// <summary>
@@ -276,7 +276,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="zoom">The zoom factor.</param>
     /// <returns>This instance for chaining.</returns>
-    public partial ref ITextDrawBase SetPreviewZoom(float zoom);
+    public partial ITextDrawBase SetPreviewZoom(float zoom);
 
     /// <summary>
     /// Gets the preview zoom factor for the textdraw.

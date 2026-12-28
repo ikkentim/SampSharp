@@ -36,3 +36,8 @@ extern "C" SDK_EXPORT void __CDECL ILogger_logLnU8(ILogger* subject, LogLevel le
     }
     return subject->logLnU8(level, "%s", msg);
 }
+
+ABI_SIGNATURE(ILogger_printLn)
+ABI_SIGNATURE(ILogger_logLn)
+ABI_SIGNATURE(ILogger_printLnU8)
+ABI_SIGNATURE(ILogger_logLnU8)

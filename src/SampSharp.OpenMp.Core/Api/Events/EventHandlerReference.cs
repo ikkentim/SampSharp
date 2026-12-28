@@ -31,6 +31,21 @@ public readonly struct EventHandlerReference<TEventHandler> where TEventHandler 
     }
 
     /// <summary>
+    /// Creates a reference and passes it to <paramref name="register" />. The reference is released again if the
+    /// registration is rejected.
+    /// </summary>
+    internal bool Register(Func<nint, bool> register)
+    {
+        if (register(Create()))
+        {
+            return true;
+        }
+
+        Free();
+        return false;
+    }
+
+    /// <summary>
     /// Decreases the reference count of the native event handler or frees its resources.
     /// </summary>
     public void Free()

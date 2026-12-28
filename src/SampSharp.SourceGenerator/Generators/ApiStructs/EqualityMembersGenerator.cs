@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -13,17 +12,7 @@ public static class EqualityMembersGenerator
 {
     public static IEnumerable<MemberDeclarationSyntax> GenerateEqualityMembers(StructStubGenerationContext ctx)
     {
-        var self = ParseTypeName(ctx.Symbol.Name);
-
-        if (ctx.Syntax.TypeParameterList != null)
-        {
-            self = GenericName(
-                    Identifier(ctx.Symbol.Name))
-                .WithTypeArgumentList(
-                    TypeArgumentList(
-                        SeparatedList<TypeSyntax>(
-                            ctx.Syntax.TypeParameterList.Parameters.Select(x => IdentifierName(x.Identifier)))));
-        }
+        var self = ctx.Type;
 
         // public readonly bool HasValue => _handle != default;
         yield return PropertyDeclaration(

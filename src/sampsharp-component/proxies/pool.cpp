@@ -17,3 +17,4 @@ extern "C" SDK_EXPORT const void* __CDECL IPool_entries(IPool<IIDProvider>* pool
 
     return static_cast<const void*>(&entriesRef);
 }
+ABI_SIGNATURE(IPool_entries)

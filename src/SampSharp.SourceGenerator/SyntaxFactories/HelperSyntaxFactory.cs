@@ -1,12 +1,11 @@
 ﻿using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.SourceGenerator.Models;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.TypeSyntaxFactory;
 
 namespace SampSharp.SourceGenerator.SyntaxFactories;
 
@@ -38,9 +37,9 @@ public static class HelperSyntaxFactory
             .WithLeadingTrivia(Comment(MarshallingCodeGenDocumentation.COMMENT_P_INVOKE));
     }
 
-    public static ParameterListSyntax ToParameterListSyntax(ImmutableArray<IParameterSymbol> parameters)
+    public static ParameterListSyntax ToParameterListSyntax(IEnumerable<ParameterModel> parameters)
     {
-        return ToParameterListSyntax([], parameters.Select(x => new ParamForwardInfo(x.Name, TypeNameGlobal(x.Type), x.RefKind)));
+        return ToParameterListSyntax([], parameters.Select(x => new ParamForwardInfo(x.Name, ParseTypeName(x.TypeName), x.RefKind)));
     }
 
     public static ParameterListSyntax ToParameterListSyntax(ParameterSyntax[] prefix, IEnumerable<ParamForwardInfo> parameters, bool removeIn = false)

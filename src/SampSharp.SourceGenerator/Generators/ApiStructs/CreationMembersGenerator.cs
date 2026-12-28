@@ -57,7 +57,7 @@ public static class CreationMembersGenerator
 
     private static ConstructorDeclarationSyntax GenerateConstructor(StructStubGenerationContext ctx)
     {
-        return ConstructorDeclaration(Identifier(ctx.Symbol.Name))
+        return ConstructorDeclaration(Identifier(ctx.Declaration.Name))
             .WithParameterList(ParameterList(
                 SingletonSeparatedList(
                     Parameter(Identifier("handle")).WithType(ParseTypeName("nint"))

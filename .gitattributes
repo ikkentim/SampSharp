@@ -1,0 +1,2 @@
+# Run by bash, also on Windows
+*.sh text eol=lf

@@ -86,23 +86,24 @@ public static class TypeSyntaxFactory
                 : symbol.ToDisplayString());
     }
 
-    public static TypeSyntax TypeNameGlobal(IMethodSymbol returnTypeOfMethod, bool includeNullable = false)
+    /// <summary>
+    /// The text of <see cref="TypeNameGlobal(ITypeSymbol)" />, for storing in the generator pipeline.
+    /// </summary>
+    public static string TypeTextGlobal(ITypeSymbol symbol)
     {
-        var result = TypeNameGlobal(returnTypeOfMethod.ReturnType);
-        
-        if (includeNullable && returnTypeOfMethod.ReturnNullableAnnotation == NullableAnnotation.Annotated)
+        return TypeNameGlobal(symbol).NormalizeWhitespace().ToFullString();
+    }
+
+    public static TypeSyntax ReturnTypeName(string typeName, bool returnsByRef, bool returnsByRefReadonly)
+    {
+        var result = ParseTypeName(typeName);
+
+        if (returnsByRefReadonly)
         {
-            result = NullableType(result);
+            return RefType(result).WithReadOnlyKeyword(Token(SyntaxKind.ReadOnlyKeyword));
         }
 
-        if (returnTypeOfMethod.ReturnsByRef || returnTypeOfMethod.ReturnsByRefReadonly)
-        {
-            result = returnTypeOfMethod.ReturnsByRefReadonly
-                ? RefType(result).WithReadOnlyKeyword(Token(SyntaxKind.ReadOnlyKeyword))
-                : RefType(result);
-        }
-
-        return result;
+        return returnsByRef ? RefType(result) : result;
     }
 
     public static TypeSyntax GenericType(string typeFQN, TypeSyntax typeArgument)

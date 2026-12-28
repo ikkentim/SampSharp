@@ -30,35 +30,41 @@ namespace SampSharp.SourceGenerator.Generators;
 [Generator]
 public class OpenMpApiSourceGenerator : IIncrementalGenerator
 {
+    /// <summary>
+    /// The name of the pipeline step which produces the models.
+    /// </summary>
+    public const string TrackingName = "ApiStructModels";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var attributedStructs = context.SyntaxProvider.ForAttributeWithMetadataName(
                 Constants.ApiAttributeFQN,
                 static (s, _) => s is StructDeclarationSyntax str && str.IsPartial(), 
                 static (ctx, ct) => GetStructDeclaration(ctx, ct))
-            .Where(x => x is not null);
+            .Where(x => x is not null)
+            .WithTrackingName(TrackingName);
 
         context.RegisterSourceOutput(attributedStructs, (ctx, info) =>
         {
-            var unit = GenerateUnit(info);
+            var unit = GenerateUnit(info!);
 
             var sourceText = unit.NormalizeWhitespace(elasticTrivia: true)
                 .GetText(Encoding.UTF8);
 
-            ctx.AddSource($"{info!.Symbol.Name}.g.cs", sourceText);
+            ctx.AddSource(info!.Declaration.HintName, sourceText);
         });
     }
 
-    private static CompilationUnitSyntax GenerateUnit(StructStubGenerationContext? info)
+    private static CompilationUnitSyntax GenerateUnit(StructStubGenerationContext info)
     {
-        var modifiers = info!.Syntax.Modifiers;
+        var modifiers = TokenModel.ToTokenList(info.Declaration.Modifiers);
             
-        if (!info.Syntax.HasModifier(SyntaxKind.UnsafeKeyword))
+        if (!modifiers.Any(SyntaxKind.UnsafeKeyword))
         {
             modifiers = modifiers.Insert(modifiers.IndexOf(SyntaxKind.PartialKeyword), Token(SyntaxKind.UnsafeKeyword));
         }
         
-        var structDeclaration = StructDeclaration(info.Syntax.Identifier)
+        var structDeclaration = StructDeclaration(ParseToken(info.Declaration.Identifier))
             .WithModifiers(modifiers)
             .WithMembers(GenerateStructMembers(info))
             .WithBaseList(
@@ -71,13 +77,13 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
                     AttributeFactory.SkipLocalsInit()
                 ]));
 
-        if(info.Syntax.TypeParameterList != null)
+        if (info.Declaration.TypeParameterList is { } typeParameterList)
         {
-            structDeclaration = structDeclaration.WithTypeParameterList(info.Syntax.TypeParameterList);
+            structDeclaration = structDeclaration.WithTypeParameterList(typeParameterList);
         }
 
         var namespaceDeclaration = NamespaceDeclaration(
-                ParseName(info.Symbol.ContainingNamespace.ToDisplayString()))
+                ParseName(info.Declaration.Namespace))
             .AddMembers(structDeclaration);
 
         var unit = CompilationUnit()
@@ -93,24 +99,11 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
     /// </summary>
     private static IEnumerable<SimpleBaseTypeSyntax> GenerateBaseTypes(StructStubGenerationContext ctx)
     {
-        var self = ParseTypeName(ctx.Symbol.Name);
-
-        if (ctx.Syntax.TypeParameterList != null)
-        {
-            self = GenericName(
-                    Identifier(ctx.Symbol.Name))
-                .WithTypeArgumentList(
-                    TypeArgumentList(
-                        SeparatedList<TypeSyntax>(
-                            ctx.Syntax.TypeParameterList.Parameters.Select(x => IdentifierName(x.Identifier)))));
-        }
-
-        
         IEnumerable<SimpleBaseTypeSyntax> result = [
             SimpleBaseType(
                 GenericType(
                     Constants.IEquatableFQN, 
-                    self))
+                    ctx.Type))
         ];
 
         if(!ctx.IsPartial)
@@ -118,12 +111,12 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
             result = result
                 .Append(
                     SimpleBaseType(
-                        ParseTypeName($"{TypeNameGlobal((ITypeSymbol)ctx.Symbol)}.{InterfaceMemberGenerator.InterfaceName}")))
+                        ParseTypeName($"{ctx.GlobalName}.{InterfaceMemberGenerator.InterfaceName}")))
                 .Concat(
                 ctx.ImplementingTypes.Select(
                 x => SimpleBaseType(
                     ParseTypeName(
-                        $"{TypeNameGlobal(x.Type.Symbol)}.{InterfaceMemberGenerator.InterfaceName}"))));
+                        $"{x.GlobalName}.{InterfaceMemberGenerator.InterfaceName}"))));
         }
         else
         {
@@ -172,7 +165,7 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
         var ctxFactory = new IdentifierStubContextFactory(wellKnownMarshallerTypes);
 
 
-        var implementingTypes = new List<ImplementingType>();
+        var implementingTypes = new List<(INamedTypeSymbol type, string castTypeName, string[] castPath)>();
         AddImplementingTypes(implementingTypes, attribute, [], [], targetNode);
 
         // filter methods: partial, non-static, non-generic
@@ -197,7 +190,7 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
                     return null;
                 }
 
-                return new ApiMethodStubGenerationContext(
+                return CreateMethodModel(
                     method.methodDeclaration!,
                     method.methodSymbol, 
                     parameters, 
@@ -206,20 +199,64 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
                     nativeTypeName);
             })
             .Where(x => x != null)
-            .ToArray();
+            .Select(x => x!)
+            .ToEquatableArray();
 
         var rewriter = new FullyQualifiedTypeRewriter(ctx.SemanticModel);
 
-        var publicMembers = targetNode.Members.Where(x => x.HasModifier(SyntaxKind.PublicKeyword))
-            .Select(MemberDeclarationSyntax (member) => (MemberDeclarationSyntax)rewriter.Visit(member))
-            .ToList();
+        var interfaceMembers = targetNode.Members
+            .OfType<MethodDeclarationSyntax>()
+            .Where(x => x.HasModifier(SyntaxKind.PublicKeyword) && !x.HasModifier(SyntaxKind.StaticKeyword))
+            .Select(x => InterfaceMemberGenerator.CreateMemberModel((MethodDeclarationSyntax)rewriter.Visit(x)))
+            .ToEquatableArray();
 
-
-        return new StructStubGenerationContext(symbol, targetNode, methods!, implementingTypes.ToArray(), isPartial, library, publicMembers);
+        return new StructStubGenerationContext(
+            TypeDeclarationModel.Create(symbol, targetNode),
+            ToGlobalTypeString((ITypeSymbol)symbol),
+            methods,
+            implementingTypes.Select(x => CreateImplementingTypeModel(x.type, x.castTypeName, x.castPath)).ToEquatableArray(),
+            isPartial,
+            library,
+            interfaceMembers);
     }
 
-    private static void AddImplementingTypes(List<ImplementingType> implementingTypes, AttributeData attribute, DefiniteType[] castPath, List<ITypeSymbol> trace,
-        StructDeclarationSyntax structDecl)
+    private static ApiMethodStubGenerationContext CreateMethodModel(MethodDeclarationSyntax declaration, IMethodSymbol symbol,
+        IdentifierStubContext[] parameters, IdentifierStubContext returnValue, string library, string nativeTypeName)
+    {
+        var functionName = symbol.GetAttribute(Constants.FunctionAttributeFQN)?.ConstructorArguments[0].Value as string
+                           ?? StringUtil.FirstCharToLower(symbol.Name);
+        var overload = symbol.GetAttribute(Constants.OverloadAttributeFQN)?.ConstructorArguments[0].Value as string;
+
+        return new ApiMethodStubGenerationContext(
+            symbol.Name,
+            symbol.ReturnsVoid,
+            symbol.ReturnsByRef || symbol.ReturnsByRefReadonly,
+            symbol.ReturnType is { IsReferenceType: true, NullableAnnotation: NullableAnnotation.NotAnnotated },
+            parameters.ToEquatableArray(),
+            returnValue,
+            declaration.Identifier.Text,
+            TokenModel.FromTokens(declaration.Modifiers),
+            TypeTextGlobal(symbol.ReturnType),
+            symbol.ReturnsByRefReadonly,
+            ParameterModel.FromSymbols(symbol.Parameters),
+            symbol.ContainingType.Name,
+            library,
+            $"{nativeTypeName}_{functionName}{overload}");
+    }
+
+    private static ImplementingType CreateImplementingTypeModel(INamedTypeSymbol type, string castTypeName, string[] castPath)
+    {
+        return new ImplementingType(
+            type.Name,
+            ToGlobalTypeString((ITypeSymbol)type),
+            castTypeName,
+            type.IsSame(Constants.IComponentFQN),
+            castPath.ToEquatableArray(),
+            ForwardingMembersGenerator.CreateMethodModels(type));
+    }
+
+    private static void AddImplementingTypes(List<(INamedTypeSymbol type, string castTypeName, string[] castPath)> implementingTypes,
+        AttributeData attribute, string[] castPath, List<ITypeSymbol> trace, StructDeclarationSyntax structDecl)
     {
         var typesImplementedHere = attribute.ConstructorArguments[0].Values
             .Select(x => (INamedTypeSymbol)x.Value!)
@@ -227,29 +264,16 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
     
         foreach (var type in typesImplementedHere)
         {
-            TypeSyntax syntax;
-            if (type.IsGenericType && structDecl.TypeParameterList != null)
-            {
-                syntax = GenericName(
-                        Identifier(type.Name))
-                    .WithTypeArgumentList(
-                        TypeArgumentList(
-                            SeparatedList<TypeSyntax>(
-                                structDecl.TypeParameterList.Parameters.Select(x => IdentifierName(x.Identifier)))));
-            }
-            else
-            {
-                syntax = TypeNameGlobal(type);
-            }
-
-            var def = new DefiniteType(type, syntax);
-
-            if (implementingTypes.Any(x => x.Type.Symbol.IsSame(type)))
+            if (implementingTypes.Any(x => x.type.IsSame(type)))
             {
                 continue;
             }
 
-            implementingTypes.Add(new ImplementingType(def, [..castPath, def]));
+            var castTypeName = type.IsGenericType && structDecl.TypeParameterList != null
+                ? $"{type.Name}<{string.Join(", ", structDecl.TypeParameterList.Parameters.Select(x => x.Identifier.Text))}>"
+                : TypeTextGlobal(type);
+
+            implementingTypes.Add((type, castTypeName, [..castPath, castTypeName]));
         }
 
         foreach (var type in typesImplementedHere)
@@ -267,12 +291,8 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
             }
             
             trace.Add(type);
-            
-            var syntax = TypeNameGlobal(type);
-            var def = new DefiniteType(type, syntax);
 
-            AddImplementingTypes(implementingTypes, nestedAttribute!, [..castPath, def], trace, structDecl);
-
+            AddImplementingTypes(implementingTypes, nestedAttribute!, [..castPath, TypeTextGlobal(type)], trace, structDecl);
         }
     }
 }

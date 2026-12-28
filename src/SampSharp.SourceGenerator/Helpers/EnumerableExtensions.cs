@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace SampSharp.SourceGenerator.Helpers;
 
@@ -13,5 +15,10 @@ public static class EnumerableExtensions
                 yield return item;
             }
         }
+    }
+
+    public static EquatableArray<T> ToEquatableArray<T>(this IEnumerable<T> source) where T : IEquatable<T>
+    {
+        return new EquatableArray<T>(source.ToArray());
     }
 }

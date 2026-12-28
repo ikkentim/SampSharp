@@ -11,10 +11,12 @@ public record IdentifierStubContext(
     ManagedType? NativeType,
     NullableAnnotation ManagedTypeNullableAnnotation,
     MarshallerShape Shape,
-    IMarshalShapeGenerator Generator,
+    bool? IsStateful,
     RefKind RefKind,
     string ManagedIdentifier)
 {
+    public IMarshalShapeGenerator Generator => CustomMarshalGeneratorFactory.Create(Shape, IsStateful);
+
     public string GetManagedId()
     {
         return ManagedIdentifier;

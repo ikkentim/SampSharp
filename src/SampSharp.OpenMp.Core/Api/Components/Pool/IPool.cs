@@ -36,6 +36,7 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <param name="index">The index of the element to release.</param>
     public void Release(int index)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IPool.Release");
         IPoolInterop.IPool_release(_handle, index);
     }
 
@@ -45,6 +46,7 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <param name="index">The index of the element to lock.</param>
     public void Lock(int index)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IPool.Lock");
         IPoolInterop.IPool_lock(_handle, index);
     }
 
@@ -55,6 +57,7 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <returns><see langword="true" /> if the element was successfully unlocked; otherwise, <see langword="false" />.</returns>
     public bool Unlock(int index)
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IPool.Unlock");
         return IPoolInterop.IPool_unlock(_handle, index);
     }
 
@@ -64,6 +67,7 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <returns>The number of elements in the pool.</returns>
     public Size Count()
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IPool.Count");
         return IPoolInterop.IPool_count(_handle);
     }
 
@@ -73,12 +77,14 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <returns>An <see cref="IEventDispatcher{T}" /> for handling pool events.</returns>
     public IEventDispatcher<IPoolEventHandler<T>> GetPoolEventDispatcher()
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IPool.GetPoolEventDispatcher");
         var data = IPoolInterop.IPool_getPoolEventDispatcher(_handle);
         return new IEventDispatcher<IPoolEventHandler<T>>(data);
     }
 
     private FlatPtrHashSet<T> Entries()
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IPool.Entries");
         return new FlatPtrHashSet<T>(IPoolInterop.IPool_entries(_handle));
     }
 

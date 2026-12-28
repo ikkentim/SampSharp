@@ -1,48 +1,53 @@
-﻿using System.Net;
+using System.Net;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
 
 /// <summary>
-/// Represents a network peer address, supporting both IPv4 and IPv6.
+/// Represents the IPv4 or IPv6 address of a peer.
 /// </summary>
-[StructLayout(LayoutKind.Sequential)]
+[StructLayout(LayoutKind.Explicit, Size = 20)]
 public readonly struct PeerAddress
 {
-    /// <summary>
-    /// Indicates whether the address is an IPv6 address.
-    /// </summary>
-    public readonly bool Ipv6;
+    // A C++ bool is a single byte, followed by padding which must not be read.
+    [FieldOffset(0)]
+    private readonly byte _ipv6;
+
+    // The IPv4 and IPv6 address share their storage, as in the native union.
+    [FieldOffset(4)]
+    private readonly uint _v4;
+
+    [FieldOffset(4)]
+    private readonly AddressBytes _bytes;
 
     /// <summary>
-    /// The IPv4 address represented as a 32-bit unsigned integer.
-    /// This field is only used if <see cref="Ipv6" /> is <c>false</c>.
+    /// Gets a value indicating whether this is an IPv6 address.
     /// </summary>
-    public readonly uint V4;
+    public bool Ipv6 => _ipv6 != 0;
 
     /// <summary>
-    /// The raw bytes of the address.
-    /// For IPv6, this contains the full 16-byte address.
-    /// For IPv4, this may be unused.
+    /// Gets the IPv4 address. Only meaningful if <see cref="Ipv6" /> is <see langword="false" />.
     /// </summary>
-    [MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)]
-    public readonly byte[] Bytes;
+    public uint V4 => _v4;
 
     /// <summary>
-    /// Converts the peer address to an <see cref="IPAddress" /> instance.
+    /// Gets the bytes of the IPv6 address. Only meaningful if <see cref="Ipv6" /> is <see langword="true" />.
     /// </summary>
-    /// <returns>An <see cref="IPAddress" /> representing the peer address.</returns>
+    public byte[] Bytes => ((ReadOnlySpan<byte>)_bytes).ToArray();
+
+    /// <summary>
+    /// Converts this value to an <see cref="IPAddress" />.
+    /// </summary>
+    /// <returns>The IP address.</returns>
     public IPAddress ToAddress()
     {
-        if (Ipv6)
-        {
-            Span<byte> buf = stackalloc byte[46]; // INET6_ADDRSTRLEN
-            Bytes.CopyTo(buf);
-            return new IPAddress(buf);
-        }
-        else
-        {
-            return new IPAddress(V4);
-        }
+        return Ipv6 ? new IPAddress((ReadOnlySpan<byte>)_bytes) : new IPAddress(V4);
+    }
+
+    [InlineArray(16)]
+    private struct AddressBytes
+    {
+        private byte _element;
     }
 }

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ABI tests against the built open.mp component, without a server. Not part of SampSharp.slnx because it requires a
+    component built with -DSAMPSHARP_ABI_TESTS=ON. See README.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ComponentDir Condition="'$(ComponentDir)' == ''">$(MSBuildThisFileDirectory)..\..\build\cmake\component-abi\artifacts</ComponentDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SampSharp.OpenMp.Core\SampSharp.OpenMp.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <NativeComponent Include="$(ComponentDir)\SampSharp.dll;$(ComponentDir)\SampSharp.so" />
+    <None Include="@(NativeComponent->Exists())" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>
