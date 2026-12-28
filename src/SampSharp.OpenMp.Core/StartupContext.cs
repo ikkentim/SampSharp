@@ -100,6 +100,8 @@ public sealed class StartupContext : IStartupContext
     {
         _configurator = configurator;
 
+        StartupHooks.Run();
+
         configurator.Initialize(this);
         Initialized?.Invoke(this, EventArgs.Empty);
     }
