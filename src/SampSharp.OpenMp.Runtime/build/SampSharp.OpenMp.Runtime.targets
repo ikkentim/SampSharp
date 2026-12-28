@@ -46,6 +46,9 @@
               SkipUnchangedFiles="true" />
         <Copy SourceFiles="@(OpenMpComponent)" DestinationFolder="$(OpenMpRunDir)components" SkipUnchangedFiles="true" />
 
+        <!-- A NuGet package does not keep file permissions -->
+        <Exec Condition="$([MSBuild]::IsOSPlatform('Linux'))" Command="chmod +x &quot;$(OpenMpRunDir)$(_OpenMpExecutable)&quot;" />
+
         <!-- A development server: not on the public server list, and the Development environment for the gamemode -->
         <WriteLinesToFile Condition="!Exists('$(OpenMpOverlayDir)config.json')"
                           File="$(OpenMpRunDir)config.json"
