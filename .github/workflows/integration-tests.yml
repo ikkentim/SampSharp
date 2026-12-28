@@ -35,6 +35,10 @@ jobs:
             server: open.mp-win-x64-v1.5.8.3079.zip
             cmake-args: -T ClangCL
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
 
     defaults:
       run:
@@ -59,7 +63,7 @@ jobs:
           cmake --build build/cmake/component-abi --config RelWithDebInfo --parallel 4
 
       - name: Run ABI tests
-        run: dotnet test test/SampSharp.OpenMp.Core.AbiTests
+        run: dotnet test test/SampSharp.OpenMp.Core.AbiTests --results-directory build/test-results/ci --logger "trx;LogFileName=abi.trx"
 
       - name: Build component (Linux)
         if: runner.os == 'Linux'
@@ -83,3 +87,19 @@ jobs:
 
       - name: Run integration tests
         run: bash test/run-integration-tests.sh "openmp${{ runner.os == 'Windows' && '/Server' || '' }}"
+
+      - name: Publish test results (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: build/test-results/ci/*.trx
+          check_name: ABI and integration test results (Linux)
+          comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}
+
+      - name: Publish test results (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        uses: EnricoMi/publish-unit-test-result-action/windows@v2
+        with:
+          files: build/test-results/ci/*.trx
+          check_name: ABI and integration test results (Windows)
+          comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}

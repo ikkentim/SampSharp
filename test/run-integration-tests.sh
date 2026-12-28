@@ -5,11 +5,13 @@
 #
 # <server-dir> contains omp-server(.exe) and the components directory of an x64 open.mp server. It is copied and not
 # modified. The SampSharp component must have been built with `build.sh component publish` (build.cmd on Windows).
+# The results are written to build/test-results/ci/integration.trx.
 set -euo pipefail
 
 server_source="${1:?usage: $0 <server-dir>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$root/build/integration-tests"
+results="$root/build/test-results/ci/integration.trx"
 
 case "$(uname -s)" in
     MINGW* | MSYS*)
@@ -24,7 +26,8 @@ case "$(uname -s)" in
         ;;
 esac
 
-rm -rf "$work"
+rm -rf "$work" "$results"
+mkdir -p "$(dirname "$results")"
 mkdir -p "$work/server"
 cp -r "$server_source/." "$work/server/"
 cp "$root/build/artifacts/sampsharp-component/$component" "$work/server/components/"
@@ -43,6 +46,9 @@ JSON
 
 # The tests stop the server when they are done. It keeps running if the game mode or the NPC fails to load, hence the
 # timeout. The server reads console commands from stdin.
+export SAMPSHARP_TEST_RESULTS
+SAMPSHARP_TEST_RESULTS="$(native "$results")"
+
 status=0
 (cd "$work/server" && timeout 180 "./$server" < /dev/null 2>&1) | tee "$work/server.log" || status=$?
 

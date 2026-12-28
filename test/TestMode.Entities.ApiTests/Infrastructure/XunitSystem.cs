@@ -45,7 +45,15 @@ public class XunitSystem : ISystem
 
     public async Task RunXUnit()
     {
-        var runner = new ConsoleRunner(["-parallel", "none"], Assembly.GetExecutingAssembly());
+        List<string> args = ["-parallel", "none"];
+
+        var results = Environment.GetEnvironmentVariable("SAMPSHARP_TEST_RESULTS");
+        if (!string.IsNullOrEmpty(results))
+        {
+            args.AddRange(["-trx", results]);
+        }
+
+        var runner = new ConsoleRunner(args.ToArray(), Assembly.GetExecutingAssembly());
         var exitCode = await runner.EntryPoint();
 
         Environment.Exit(exitCode);
