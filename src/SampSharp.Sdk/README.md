@@ -18,6 +18,7 @@ dotnet run
 The package brings the open.mp server with the SampSharp component along (`SampSharp.OpenMp.Runtime`). In a project with `<OutputType>Exe</OutputType>`, a build copies the server to `bin/openmp`, and `dotnet run` and F5 in Visual Studio and Rider start it with your gamemode. You do not write a `Main` method: the server loads your gamemode.
 
 - Files in an `openmp` folder of your project (`config.json`, `components`, `scriptfiles`) are copied over the server.
+- The server only listens on `127.0.0.1`. Set `OpenMpBind` to `0.0.0.0` to let others join.
 - Set `OpenMpServerDir` to use your own server instead.
 
 See [The Development Server](https://sampsharp.net/docs/getting-started/development-server.html) for all options.
