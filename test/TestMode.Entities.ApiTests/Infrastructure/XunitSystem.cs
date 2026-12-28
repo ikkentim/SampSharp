@@ -19,12 +19,13 @@ public class XunitSystem : ISystem
     public static IServiceProvider ServiceProvider { get; private set; } = null!;
 
     [Event]
-    public void OnGameModeInit(IServerService serverService)
+    public void OnGameModeInit(IServerService serverService, IWorldService worldService)
     {
         serverService.AddPlayerClass(1, new Vector3(0, 0, 10), 0);
 
         
-        serverService.ConnectNpc("tester", "npcidle");
+        // An NPC of the NPC component. IServerService.ConnectNpc needs the samp-npc executable, which x64 servers lack.
+        worldService.CreateNpc("tester");
     }
 
     [Event]

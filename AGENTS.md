@@ -114,7 +114,8 @@ dotnet test SampSharp.slnx
 
 - Unit tests (xUnit v3, Shouldly; Moq where needed): `Analyzer`, `CodeFixes`, `SourceGenerator`, `OpenMp.Core`, `OpenMp.Entities`, `OpenMp.Entities.Commands`, each as `test/SampSharp.<name>.Tests`.
 - Source generator tests use Verify snapshots (`test/SampSharp.SourceGenerator.Tests/Snapshots/`).
-- `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it.
+- `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it. Run them with `test/run-integration-tests.sh <server-dir>` after `build.sh component publish`.
+- `test/SampSharp.OpenMp.Core.AbiTests` verifies the boundary between C# and the component without a server; it needs a special component build, see its README.
 - `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing.
 - Name new unit tests `<subject>_should_<scenario>`.
 
@@ -130,6 +131,7 @@ dotnet test SampSharp.slnx
 |---|---|---|
 | `dotnet-libraries.yml` | `main`, `release/1.*` | build, test, pack |
 | `component-linux.yml`, `component-win64.yml` | `main`, `release/1.*` | build the component |
+| `integration-tests.yml` | `main`, `release/1.*`, all pull requests | ABI and integration tests on Linux and Windows |
 | `release.yml` | tags `1.*` | draft GitHub release, push to NuGet |
 | `dotnet-legacy.yml` | `main`, `release/0.*` | legacy libraries |
 | `plugin-legacy-*.yml` | `master`, `release/0.*`, tags `0.*` | legacy plugin |
