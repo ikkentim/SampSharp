@@ -1574,8 +1574,11 @@ public class Npc : IdProvider
     {
         unsafe
         {
-            Destroying?.Invoke(this);
-            _npcs.Destroy(Resource);
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                Destroying?.Invoke(this);
+                _npcs.Destroy(Resource);
+            }
         }
     }
 
