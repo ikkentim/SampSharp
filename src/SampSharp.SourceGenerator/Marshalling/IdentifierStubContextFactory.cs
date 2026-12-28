@@ -30,12 +30,10 @@ public class IdentifierStubContextFactory
     {
         var customMarshaller = _customMarshallerTypeDetector.GetCustomMarshaller(parameter, type, marshalDirection);
         var (shape, nativeType) = customMarshaller == null 
-            ? (MarshallerShape.None, new ManagedType(type))
+            ? (MarshallerShape.None, type)
             : ShapeDetector.GetShapeOfMarshaller(customMarshaller);
 
-        var generator = CustomMarshalGeneratorFactory.Create(shape, customMarshaller?.IsStateful);
-
-        return new IdentifierStubContext(marshalDirection, new ManagedType(type), customMarshaller?.MarshallerType, nativeType, parameter.NullableAnnotation, shape, generator, parameter.RefKind, parameter.Name);
+        return new IdentifierStubContext(marshalDirection, new ManagedType(type), ToMarshallerType(customMarshaller), new ManagedType(nativeType), parameter.NullableAnnotation, shape, customMarshaller?.IsStateful, parameter.RefKind, parameter.Name);
     }
 
     public IdentifierStubContext Create(IMethodSymbol method, MarshalDirection marshalDirection)
@@ -47,16 +45,19 @@ public class IdentifierStubContextFactory
     {
         var customMarshaller = _customMarshallerTypeDetector.GetCustomMarshaller(method, type, marshalDirection);
         var (shape, nativeType) = customMarshaller == null 
-            ? (MarshallerShape.None, new ManagedType(type)) 
+            ? (MarshallerShape.None, type) 
             : ShapeDetector.GetShapeOfMarshaller(customMarshaller);
-
-        var generator = CustomMarshalGeneratorFactory.Create(shape, customMarshaller?.IsStateful);
 
         // will have been annotated by the MarshallingGeneratorBase
         var annotation = method.ReturnType.IsReferenceType 
             ? NullableAnnotation.Annotated
             : NullableAnnotation.NotAnnotated;
 
-        return new IdentifierStubContext(marshalDirection, new ManagedType(type), customMarshaller?.MarshallerType, nativeType, annotation, shape, generator, RefKind.Out, MarshallerConstants.LocalReturnValue);
+        return new IdentifierStubContext(marshalDirection, new ManagedType(type), ToMarshallerType(customMarshaller), new ManagedType(nativeType), annotation, shape, customMarshaller?.IsStateful, RefKind.Out, MarshallerConstants.LocalReturnValue);
+    }
+
+    private static ManagedType? ToMarshallerType(CustomMarshallerInfo? customMarshaller)
+    {
+        return customMarshaller == null ? null : new ManagedType(customMarshaller.MarshallerType);
     }
 }

@@ -36,7 +36,7 @@ public class StatefulUnmanagedToManaged(IMarshalShapeGenerator innerGenerator) :
             context.GetMarshallerId(),
             ImplicitObjectCreationExpression());
 
-        if (context.MarshallerType.Symbol.IsRefLikeType)
+        if (context.MarshallerType.IsRefLikeType)
         {
             local = local.WithModifiers(
                 TokenList(

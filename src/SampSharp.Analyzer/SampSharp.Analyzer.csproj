@@ -15,6 +15,7 @@
     <Compile Include="..\SampSharp.SourceGenerator\Constants.cs" Link="SourceGenerator\Constants.cs" />
     <Compile Include="..\SampSharp.SourceGenerator\Helpers\**\*.cs" LinkBase="SourceGenerator\Helpers" />
     <Compile Include="..\SampSharp.SourceGenerator\Marshalling\**\*.cs" LinkBase="SourceGenerator\Marshalling" />
+    <Compile Include="..\SampSharp.SourceGenerator\Models\ParameterModel.cs" Link="SourceGenerator\Models\ParameterModel.cs" />
     <Compile Include="..\SampSharp.SourceGenerator\SyntaxFactories\**\*.cs" LinkBase="SourceGenerator\SyntaxFactories" />
   </ItemGroup>
 

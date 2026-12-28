@@ -21,7 +21,7 @@ public class ApiEventDelegateMarshallingGenerator() : MarshallingGeneratorBase(M
             expr = MemberAccessExpression(
                 SyntaxKind.SimpleMemberAccessExpression,
                 IdentifierName(LocalHandler),
-                IdentifierName(ctx.Symbol.Name));
+                IdentifierName(ctx.Name));
         }
         else
         {
@@ -37,7 +37,7 @@ public class ApiEventDelegateMarshallingGenerator() : MarshallingGeneratorBase(M
         }
 
         return CastExpression(
-            IdentifierName($"{ctx.Symbol.Name}_"),
+            IdentifierName($"{ctx.Name}_"),
             expr);
     }
 
@@ -47,7 +47,7 @@ public class ApiEventDelegateMarshallingGenerator() : MarshallingGeneratorBase(M
                     MemberAccessExpression(
                         SyntaxKind.SimpleMemberAccessExpression,
                         IdentifierName(LocalHandler),
-                        IdentifierName(ctx.Symbol.Name)))
+                        IdentifierName(ctx.Name)))
                 .WithArgumentList(
                     ArgumentList(
                         SeparatedList(

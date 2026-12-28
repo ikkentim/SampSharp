@@ -1,6 +1,5 @@
 ﻿using System.Linq;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Helpers;
 using SampSharp.SourceGenerator.Marshalling;
 using SampSharp.SourceGenerator.Models;
 using SampSharp.SourceGenerator.SyntaxFactories;
@@ -15,15 +14,17 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
 
     public MemberDeclarationSyntax GenerateNativeMethod(ApiMethodStubGenerationContext ctx)
     {
-        return MethodDeclaration(TypeSyntaxFactory.TypeNameGlobal(ctx.Symbol), ctx.Declaration.Identifier)
-            .WithModifiers(ctx.Declaration.Modifiers)
-            .WithParameterList(HelperSyntaxFactory.ToParameterListSyntax(ctx.Symbol.Parameters))
+        var returnType = TypeSyntaxFactory.ReturnTypeName(ctx.ReturnTypeName, ctx.ReturnsByRef, ctx.ReturnsByRefReadonly);
+
+        return MethodDeclaration(returnType, ParseToken(ctx.Identifier))
+            .WithModifiers(TokenModel.ToTokenList(ctx.Modifiers))
+            .WithParameterList(HelperSyntaxFactory.ToParameterListSyntax(ctx.DeclaredParameters))
             .WithBody(AddHandleGuard(ctx, GetMarshallingBlock(ctx)));
     }
 
     private static BlockSyntax AddHandleGuard(ApiMethodStubGenerationContext ctx, BlockSyntax block)
     {
-        var guard = HandleGuardFactory.ThrowIfEmpty(ctx.Symbol.ContainingType.Name, ctx.Symbol.Name);
+        var guard = HandleGuardFactory.ThrowIfEmpty(ctx.ContainingTypeName, ctx.Name);
 
         return block.WithStatements(block.Statements.Insert(0, guard));
     }
@@ -69,7 +70,7 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
 
         return HelperSyntaxFactory.GenerateExternFunction(
             library: ctx.Library, 
-            externName: NativeExport.GetName(ctx.Symbol, ctx.NativeTypeName),
+            externName: ctx.ExternName,
             externReturnType: externReturnType, 
             parameters: ctx.Parameters.Select(x => HelperSyntaxFactory.ToForwardInfo(x, true)), 
             parametersPrefix: handleParam);
