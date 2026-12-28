@@ -59,7 +59,7 @@ git submodule update --init --recursive
 
 `SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side; raise both when the proxy exports change.
 
-The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update the server version in `.devcontainer/on-create.sh`, `.github/workflows/integration-tests.yml` and `docker/Dockerfile`.
+The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update `openmp-server.env`, which the devcontainer, the integration tests and the Docker image read.
 
 ### Core (interop)
 

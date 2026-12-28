@@ -5,15 +5,15 @@
 #
 # The component is not compiled here: the build context is a directory which contains a Linux x64 SampSharp.so, so the
 # image ships the same binary as the release. From the repository root, after `./build.sh component publish`:
-#   docker build -f docker/Dockerfile -t sampsharp build/artifacts/sampsharp-component
+#   docker build -f docker/Dockerfile $(sed -n "s/^OPENMP_/--build-arg OPENMP_/p" openmp-server.env) -t sampsharp build/artifacts/sampsharp-component
 
 # Its glibc and libstdc++ must not be older than those of the system the component is built on (ubuntu-latest in CI).
 ARG DEBIAN_VERSION=trixie
 
 FROM debian:${DEBIAN_VERSION}-slim AS openmp
-# Update both values together. Builds: https://github.com/SampSharp/openmultiplayer-x64-builds/releases
-ARG OPENMP_VERSION=v1.6.7.3218
-ARG OPENMP_SHA256=812b56138229dc1ee8a4617606554be1937de6a08e0c17dac197304a78266372
+# Version and checksum come from openmp-server.env in the repository root.
+ARG OPENMP_VERSION
+ARG OPENMP_SHA256
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
     && rm -rf /var/lib/apt/lists/*
