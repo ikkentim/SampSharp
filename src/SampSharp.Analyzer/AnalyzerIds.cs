@@ -75,4 +75,14 @@ public static class AnalyzerIds
         DiagnosticSeverity.Error, 
         true, 
         "open.mp event handler function '{0}' returns a value by ref while also using a marshaller which is not supported.");
+
+    public static readonly DiagnosticDescriptor Sash0009ConflictingNativeSignatures = new(
+        "SASH0009",
+        "Conflicting signatures for open.mp native export",
+        "open.mp api function '{0}' resolves to native export '{1}' which is also declared with a different native signature",
+        DiagnosticCategories.Correctness,
+        DiagnosticSeverity.Error,
+        true,
+        "Methods which resolve to the same native export must have the same native signature. Use 'OpenMpApiOverload' or 'OpenMpApiFunction' to select the export each method calls.",
+        customTags: WellKnownDiagnosticTags.CompilationEnd);
 }

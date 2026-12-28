@@ -9,6 +9,8 @@
     </PropertyGroup>
 
 
+  <Import Project="..\SampSharp.CodeGeneration.Shared\Shared.props" />
+
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers">
       <PrivateAssets>all</PrivateAssets>

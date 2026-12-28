@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using SampSharp.CodeGeneration.Shared.Models;
+using SampSharp.CodeGeneration.Shared;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -6,12 +8,12 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SampSharp.SourceGenerator.Generators.ApiStructs;
-using SampSharp.SourceGenerator.Helpers;
-using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.CodeGeneration.Shared.Helpers;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 using SampSharp.SourceGenerator.Models;
-using SampSharp.SourceGenerator.SyntaxFactories;
+using SampSharp.CodeGeneration.Shared.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.TypeSyntaxFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.TypeSyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators;
 
@@ -155,11 +157,9 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
 
         var isPartial = symbol.GetAttribute(Constants.ApiPartialAttributeFQN) != null;
         
-        var library = attribute.NamedArguments.FirstOrDefault(x => x.Key == "Library")
-            .Value.Value as string ?? "SampSharp";
+        var library = NativeExport.GetLibrary(attribute);
 
-        var nativeTypeName = attribute.NamedArguments.FirstOrDefault(x => x.Key == "NativeTypeName")
-            .Value.Value as string ?? symbol.Name;
+        var nativeTypeName = NativeExport.GetNativeTypeName(attribute, symbol);
 
         var wellKnownMarshallerTypes = WellKnownMarshallerTypes.Create(ctx.SemanticModel.Compilation);
         var ctxFactory = new IdentifierStubContextFactory(wellKnownMarshallerTypes);
@@ -223,10 +223,6 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
     private static ApiMethodStubGenerationContext CreateMethodModel(MethodDeclarationSyntax declaration, IMethodSymbol symbol,
         IdentifierStubContext[] parameters, IdentifierStubContext returnValue, string library, string nativeTypeName)
     {
-        var functionName = symbol.GetAttribute(Constants.FunctionAttributeFQN)?.ConstructorArguments[0].Value as string
-                           ?? StringUtil.FirstCharToLower(symbol.Name);
-        var overload = symbol.GetAttribute(Constants.OverloadAttributeFQN)?.ConstructorArguments[0].Value as string;
-
         return new ApiMethodStubGenerationContext(
             symbol.Name,
             symbol.ReturnsVoid,
@@ -241,7 +237,7 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
             ParameterModel.FromSymbols(symbol.Parameters),
             symbol.ContainingType.Name,
             library,
-            $"{nativeTypeName}_{functionName}{overload}");
+            NativeExport.GetName(symbol, nativeTypeName));
     }
 
     private static ImplementingType CreateImplementingTypeModel(INamedTypeSymbol type, string castTypeName, string[] castPath)

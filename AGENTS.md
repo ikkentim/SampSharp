@@ -25,6 +25,7 @@ SampSharp is a C# framework for writing game modes for open.mp and SA-MP servers
 | `SampSharp.OpenMp.Entities/` | Entity component system, events, services, dialogs, timers |
 | `SampSharp.OpenMp.Entities.Commands/` | Player and console command processor |
 | `SampSharp.SourceGenerator/` | Generates the entry point and the interop marshalling |
+| `SampSharp.CodeGeneration.Shared/` | Source compiled into both the generator and the analyzer (marshalling logic, shared constants); imported through `Shared.props`, not a project |
 | `SampSharp.Analyzer/` | Roslyn diagnostics for API struct and event handler declarations |
 | `SampSharp.CodeFixes/` | Code fixes for some of those diagnostics |
 | `SampSharp.Sdk/` | Meta package that users reference; pulls in all of the above .NET projects |
@@ -76,7 +77,7 @@ git submodule update --init --recursive
 
 ### Analyzer
 
-Diagnostics `SASH0001`-`SASH0008` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`.
+Diagnostics `SASH0001`-`SASH0009` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`. `SASH0009` uses the marshalling logic in `SampSharp.CodeGeneration.Shared` to determine native signatures.
 
 ## Building
 
