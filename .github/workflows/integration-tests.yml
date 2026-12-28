@@ -75,8 +75,8 @@ jobs:
           mkdir openmp
           curl -fsSL -o "${{ matrix.server }}" "$OPENMP_RELEASE/${{ matrix.server }}"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            # unzip exits with 1 for the warning about backslashes in this archive
-            unzip -q "${{ matrix.server }}" -d openmp || [ $? -eq 1 ]
+            # Git Bash on the runner has no unzip; the tar which is part of Windows reads zip files
+            "$SYSTEMROOT/System32/tar.exe" -xf "${{ matrix.server }}" -C openmp
           else
             tar -xJf "${{ matrix.server }}" --strip-components=1 -C openmp
           fi
