@@ -21,17 +21,61 @@ public class ExtensionTests : TestBase
 
         Core.TryGetExtension<TestExtension>().ShouldBeNull();
         sut.CleanupCount.ShouldBe(1);
+        sut.DisposeCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public void RemoveExtension_should_clean_up_and_dispose_extension()
+    {
+        var sut = new TestExtension();
+        Core.AddExtension(sut);
+
+        Core.RemoveExtension(sut);
+        sut.Dispose();
+
+        Core.TryGetExtension<TestExtension>().ShouldBeNull();
+        sut.CleanupCount.ShouldBe(1);
+        sut.DisposeCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public void RemoveExtension_should_throw_for_another_instance_of_the_same_type()
+    {
+        using var sut = new TestExtension();
+        using var other = new TestExtension();
+        Core.AddExtension(sut);
+
+        Should.Throw<ArgumentException>(() => Core.RemoveExtension(other));
+
+        Core.TryGetExtension<TestExtension>().ShouldBeSameAs(sut);
+        sut.CleanupCount.ShouldBe(0);
     }
 
     [Fact]
     public void Dispose_should_not_clean_up_twice_when_called_from_cleanup()
     {
-        var sut = new TestExtension { DisposeOnCleanup = true };
+        var sut = new TestExtension();
+        sut.OnCleanup = sut.Dispose;
         Core.AddExtension(sut);
 
         Core.RemoveExtension(sut);
 
         Core.TryGetExtension<TestExtension>().ShouldBeNull();
+        sut.CleanupCount.ShouldBe(1);
+        sut.DisposeCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public void RemoveExtension_should_throw_when_called_from_cleanup()
+    {
+        Exception? exception = null;
+        var sut = new TestExtension();
+        sut.OnCleanup = () => exception = Record.Exception(() => Core.RemoveExtension(sut));
+        Core.AddExtension(sut);
+
+        Core.RemoveExtension(sut);
+
+        exception.ShouldBeOfType<InvalidOperationException>();
         sut.CleanupCount.ShouldBe(1);
     }
 
@@ -49,18 +93,21 @@ public class ExtensionTests : TestBase
     [Extension(0x4c1f0b6a9d3e2f71)]
     private sealed class TestExtension : Extension
     {
-        public bool DisposeOnCleanup { get; init; }
+        public Action? OnCleanup { get; set; }
 
         public int CleanupCount { get; private set; }
+
+        public int DisposeCount { get; private set; }
 
         protected override void Cleanup()
         {
             CleanupCount++;
+            OnCleanup?.Invoke();
+        }
 
-            if (DisposeOnCleanup)
-            {
-                Dispose();
-            }
+        protected override void Dispose(bool disposing)
+        {
+            DisposeCount++;
         }
     }
 }
