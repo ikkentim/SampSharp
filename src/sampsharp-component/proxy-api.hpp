@@ -250,7 +250,7 @@ namespace sampsharp
             return ::sampsharp::proxy_default<::sampsharp::proxy_return_t<type_return>>(#proxy_name);                  \
         }                                                                                                              \
         return ::sampsharp::proxy_invoke<type_return>(                                                                 \
-            [&]() -> decltype(auto) { return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__))); });           \
+            [&]() -> decltype(auto) { return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__))); });            \
     }                                                                                                                  \
     ABI_SIGNATURE(proxy_name)
 
