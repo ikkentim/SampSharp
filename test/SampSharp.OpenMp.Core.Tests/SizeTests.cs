@@ -35,8 +35,8 @@ public class SizeTests
     }
 
     [Fact]
-    public void Length_should_be_8_bytes()
+    public void Length_should_be_the_size_of_a_pointer()
     {
-        Size.Length.ShouldBe(8);
+        Size.Length.ShouldBe(IntPtr.Size);
     }
 }

@@ -12,16 +12,16 @@ namespace SampSharp.OpenMp.Core.Api;
 [NumberedTypeGenerator(nameof(Size), 25)]
 [NumberedTypeGenerator(nameof(Size), 32)]
 [NumberedTypeGenerator(nameof(Size), 46)]
-[StructLayout(LayoutKind.Explicit)]
+[StructLayout(LayoutKind.Sequential)]
 [DebuggerDisplay("{DebuggerDisplay(),nq}")]
 public readonly struct HybridString16
 {
     private const int Size = 16;
         
     // First bit is 1 if dynamic and 0 if static; the rest are the length
-    [FieldOffset(0)] private readonly Size _lenDynamic;
+    private readonly Size _lenDynamic;
         
-    [FieldOffset(Std.Size.Length), MarshalAs(UnmanagedType.ByValArray, SizeConst = Size)]
+    [MarshalAs(UnmanagedType.ByValArray, SizeConst = Size)]
     private readonly byte[]? _static;
 
     /// <summary>

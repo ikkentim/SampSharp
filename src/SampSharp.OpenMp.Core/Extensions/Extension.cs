@@ -12,7 +12,7 @@ public abstract partial class Extension : IDisposable
 {
     // Must keep a reference to this delegate to prevent it from being garbage collected
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
-    private readonly Action _free;
+    private readonly NativeCallback _free;
     private IExtensible? _appliedTo;
     private GCHandle? _gcHandle;
 
