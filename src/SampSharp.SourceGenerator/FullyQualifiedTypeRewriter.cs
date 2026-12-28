@@ -49,7 +49,9 @@ public class FullyQualifiedTypeRewriter : CSharpSyntaxRewriter
         if (symbol != null && !node.Name.ToString().StartsWith("global::", StringComparison.Ordinal))
         {
             node = node
-                .WithName(ParseName($"global::{symbol.ContainingNamespace}.{node.Name}"))
+                .WithName(ParseName(symbol.ContainingNamespace.IsGlobalNamespace
+                    ? $"global::{node.Name}"
+                    : $"global::{symbol.ContainingNamespace}.{node.Name}"))
                 .WithArgumentList((AttributeArgumentListSyntax?)Visit(node.ArgumentList));
 
         }

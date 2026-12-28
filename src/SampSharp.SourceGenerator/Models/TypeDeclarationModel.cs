@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SampSharp.CodeGeneration.Shared.Helpers;
+using SampSharp.SourceGenerator.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Models;
@@ -25,7 +26,7 @@ public sealed record TypeDeclarationModel(
             symbol.Name,
             symbol.ToHintName(),
             syntax.Identifier.Text,
-            symbol.ContainingNamespace.ToDisplayString(),
+            NamespaceFactory.GetNamespaceName(symbol),
             TokenModel.FromTokens(syntax.Modifiers),
             syntax.TypeParameterList?.ToString(),
             (syntax.TypeParameterList?.Parameters.Select(x => x.Identifier.Text) ?? []).ToEquatableArray());

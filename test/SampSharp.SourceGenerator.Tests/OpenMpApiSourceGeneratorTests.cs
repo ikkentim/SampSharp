@@ -209,6 +209,39 @@ public class OpenMpApiSourceGeneratorTests : VerifyBase
     }
 
     [Fact]
+    public Task Api_in_global_namespace_should_be_generated_without_namespace()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+            using SampSharp.OpenMp.Core.Api;
+
+            [System.AttributeUsage(System.AttributeTargets.All)]
+            public sealed class MarkerAttribute : System.Attribute;
+
+            [OpenMpApi(typeof(IComponent), Library = "MyProxy")]
+            public readonly partial struct IMyComponent
+            {
+                public static UID ComponentId => new(0x1234567890abcdef);
+
+                [Marker]
+                public int Marked() => 0;
+
+                public partial int GetValue(int x);
+            }
+
+            [OpenMpApi(typeof(IMyComponent))]
+            public readonly partial struct IDerivedComponent
+            {
+                public static UID ComponentId => new(0x234567890abcdef1);
+            }
+            """;
+
+        var driver = CompilationHelper.RunGeneratorAndAssertCompiles(source, new OpenMpApiSourceGenerator());
+
+        return Verify(driver);
+    }
+
+    [Fact]
     public void Forwarded_members_should_only_be_guarded_when_they_call_into_native_code()
     {
         var source = """

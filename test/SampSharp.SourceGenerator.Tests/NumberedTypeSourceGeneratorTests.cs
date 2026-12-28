@@ -58,4 +58,31 @@ public class NumberedTypeSourceGeneratorTests : VerifyBase
 
         return Verify(driver);
     }
+
+    [Fact]
+    public Task Numbered_type_in_global_namespace_should_be_generated_without_namespace()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+
+            [System.AttributeUsage(System.AttributeTargets.All)]
+            public sealed class MarkerAttribute : System.Attribute;
+
+            /// <summary>A numbered string.</summary>
+            [NumberedTypeGenerator(nameof(Size), 24)]
+            public readonly struct MyString16
+            {
+                private const int Size = 16;
+
+                public MyString16(int value) { Value = value; }
+
+                [Marker]
+                public readonly int Value;
+            }
+            """;
+
+        var driver = CompilationHelper.RunGeneratorAndAssertCompiles(source, new NumberedTypeSourceGenerator());
+
+        return Verify(driver);
+    }
 }

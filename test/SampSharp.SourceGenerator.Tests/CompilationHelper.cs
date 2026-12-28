@@ -38,6 +38,20 @@ public static class CompilationHelper
             options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
     }
 
+    /// <summary>
+    /// Runs <paramref name="generator" /> against <paramref name="source" /> and asserts that the source together with
+    /// the generated code compiles without errors.
+    /// </summary>
+    public static GeneratorDriver RunGeneratorAndAssertCompiles(string source, IIncrementalGenerator generator)
+    {
+        var driver = CSharpGeneratorDriver.Create(generator)
+            .RunGeneratorsAndUpdateCompilation(CreateCompilation(source), out var output, out _);
+
+        Assert.Empty(output.GetDiagnostics().Where(x => x.Severity == DiagnosticSeverity.Error));
+
+        return driver;
+    }
+
     private static IReadOnlyList<MetadataReference> BuildDefaultReferences()
     {
         var runtimeDir = System.IO.Path.GetDirectoryName(typeof(object).Assembly.Location)!;

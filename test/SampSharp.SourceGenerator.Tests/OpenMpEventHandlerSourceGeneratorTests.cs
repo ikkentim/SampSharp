@@ -91,4 +91,22 @@ public class OpenMpEventHandlerSourceGeneratorTests : VerifyBase
 
         return Verify(driver);
     }
+
+    [Fact]
+    public Task Event_handler_in_global_namespace_should_be_generated_without_namespace()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+
+            [OpenMpEventHandler]
+            public partial interface IGlobalEventHandler
+            {
+                bool OnSomeEvent(int id);
+            }
+            """;
+
+        var driver = CompilationHelper.RunGeneratorAndAssertCompiles(source, new OpenMpEventHandlerSourceGenerator());
+
+        return Verify(driver);
+    }
 }
