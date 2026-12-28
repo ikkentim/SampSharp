@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using SampSharp.CodeGeneration.Shared;
 using SampSharp.Analyzer.Helpers;
 
 namespace SampSharp.Analyzer.Analyzers;

@@ -8,6 +8,8 @@
         <NoPackageAnalysis>true</NoPackageAnalysis>
     </PropertyGroup>
 
+    <Import Project="..\SampSharp.CodeGeneration.Shared\Shared.props" />
+
     <ItemGroup>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />

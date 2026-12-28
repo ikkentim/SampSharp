@@ -1,6 +1,6 @@
 ﻿using System.Linq;
-using SampSharp.SourceGenerator.Helpers;
-using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.CodeGeneration.Shared.Helpers;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 
 namespace SampSharp.SourceGenerator.Models;
 

@@ -1,12 +1,13 @@
-﻿using System.Collections.Generic;
+﻿using SampSharp.CodeGeneration.Shared;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SampSharp.SourceGenerator.Models;
-using SampSharp.SourceGenerator.SyntaxFactories;
+using SampSharp.CodeGeneration.Shared.SyntaxFactories;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.TypeSyntaxFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.TypeSyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators.ApiStructs;
 

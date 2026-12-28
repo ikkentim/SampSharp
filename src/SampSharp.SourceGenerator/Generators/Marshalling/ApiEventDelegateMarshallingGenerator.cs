@@ -1,10 +1,10 @@
 ﻿using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 using SampSharp.SourceGenerator.Models;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using static SampSharp.SourceGenerator.SyntaxFactories.HelperSyntaxFactory;
+using static SampSharp.CodeGeneration.Shared.SyntaxFactories.HelperSyntaxFactory;
 
 namespace SampSharp.SourceGenerator.Generators.Marshalling;
 

@@ -1,5 +1,5 @@
 ﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
-using SampSharp.SourceGenerator.Helpers;
+using SampSharp.CodeGeneration.Shared.Helpers;
 
 namespace SampSharp.SourceGenerator.Models;
 

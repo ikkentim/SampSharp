@@ -1,4 +1,5 @@
-﻿using SampSharp.SourceGenerator.Helpers;
+﻿using SampSharp.CodeGeneration.Shared.Models;
+using SampSharp.CodeGeneration.Shared.Helpers;
 
 namespace SampSharp.SourceGenerator.Models;
 

@@ -3,7 +3,8 @@ using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
-using SampSharp.SourceGenerator.Marshalling;
+using SampSharp.CodeGeneration.Shared;
+using SampSharp.CodeGeneration.Shared.Marshalling;
 
 namespace SampSharp.Analyzer.Analyzers;
 
