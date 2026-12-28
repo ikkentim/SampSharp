@@ -1,4 +1,6 @@
-﻿using SampSharp.SourceGenerator.Generators;
+﻿using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using SampSharp.SourceGenerator.Generators;
 using VerifyXunit;
 
 namespace SampSharp.SourceGenerator.Tests;
@@ -236,5 +238,76 @@ public class OpenMpApiSourceGeneratorTests : VerifyBase
         var generated = string.Concat(result.GeneratedTrees);
         Assert.Contains("\"IDerived.Native\"", generated);
         Assert.DoesNotContain("\"IDerived.HandWritten\"", generated);
+    }
+
+    [Theory]
+    [InlineData("public partial void Set(int value);", "public partial void Set(float value);")]
+    [InlineData("public partial void Set(int value);", "public partial void Set(int value, int other);")]
+    [InlineData("public partial void Set(int value);", "public partial void Set(ref int value);")]
+    [InlineData("public partial int Get();", "[OpenMpApiFunction(\"get\")] public partial float Other();")]
+    public void Conflicting_native_signatures_should_report_an_error(string first, string second)
+    {
+        var diagnostics = GetDiagnostics(first, second);
+
+        Assert.Equal(2, diagnostics.Length);
+        Assert.All(diagnostics, x =>
+        {
+            Assert.Equal("SASH0009", x.Id);
+            Assert.Equal(DiagnosticSeverity.Error, x.Severity);
+        });
+    }
+
+    [Theory]
+    [InlineData("public partial void Set(int value);", "[OpenMpApiOverload(\"_float\")] public partial void Set(float value);")]
+    [InlineData("public partial void Set(int value);", "[OpenMpApiFunction(\"set\")] public partial void Other(int value);")]
+    [InlineData("public partial void Set(ref int value);", "[OpenMpApiFunction(\"set\")] public partial void Other(out int value);")]
+    public void Compatible_native_signatures_should_not_report_an_error(string first, string second)
+    {
+        Assert.Empty(GetDiagnostics(first, second));
+    }
+
+    [Fact]
+    public void Conflicting_native_signatures_should_be_reported_across_types()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+
+            namespace TestApi;
+
+            [OpenMpApi(NativeTypeName = "IShared")]
+            public readonly partial struct IFirst
+            {
+                public partial void Set(int value);
+            }
+
+            [OpenMpApi(NativeTypeName = "IShared")]
+            public readonly partial struct ISecond
+            {
+                public partial void Set(float value);
+            }
+            """;
+
+        var result = CompilationHelper.RunGenerator(source, new OpenMpApiSourceGenerator()).GetRunResult();
+
+        Assert.Equal(2, result.Diagnostics.Length);
+        Assert.All(result.Diagnostics, x => Assert.Contains("'IShared_set'", x.GetMessage()));
+    }
+
+    private static ImmutableArray<Diagnostic> GetDiagnostics(string first, string second)
+    {
+        var source = $$"""
+            using SampSharp.OpenMp.Core;
+
+            namespace TestApi;
+
+            [OpenMpApi]
+            public readonly partial struct ITestApi
+            {
+                {{first}}
+                {{second}}
+            }
+            """;
+
+        return CompilationHelper.RunGenerator(source, new OpenMpApiSourceGenerator()).GetRunResult().Diagnostics;
     }
 }

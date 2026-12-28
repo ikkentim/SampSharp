@@ -76,7 +76,7 @@ git submodule update --init --recursive
 
 ### Analyzer
 
-Diagnostics `SASH0001`-`SASH0008` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`.
+Diagnostics `SASH0001`-`SASH0008` are defined in `AnalyzerIds.cs`. `SASH0009` (conflicting native export signatures) is reported by the source generator and defined in its `Diagnostics/GeneratorDiagnostics.cs`, which the analyzer project also compiles. Register new rules in `AnalyzerReleases.Unshipped.md`.
 
 ## Building
 

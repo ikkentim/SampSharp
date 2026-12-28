@@ -10,6 +10,10 @@
 
 
   <ItemGroup>
+    <Compile Include="..\SampSharp.SourceGenerator\Diagnostics\GeneratorDiagnostics.cs" Link="GeneratorDiagnostics.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
