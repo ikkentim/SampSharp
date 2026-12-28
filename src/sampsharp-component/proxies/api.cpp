@@ -1139,4 +1139,5 @@ PROXY_NAMED(IPool<void*>, IPool, size_t, count);
 
 #ifdef SAMPSHARP_ABI_TESTS
 #include "../abi-tests/event-handlers.inl"
+#include "../abi-tests/network-data.inl"
 #endif
