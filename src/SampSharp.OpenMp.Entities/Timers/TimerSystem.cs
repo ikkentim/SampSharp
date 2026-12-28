@@ -14,6 +14,9 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
     private readonly ISystemRegistry _systemRegistry;
 
     private readonly List<TimerInfo> _timers = [];
+
+    // The timers of methods with a TimerAttribute, so that a hot reload can update them
+    private readonly Dictionary<(Type, MethodInfo), TimerInfo> _attributeTimers = [];
     private long _lastTick;
 
     public TimerSystem(IServiceProvider serviceProvider, ILogger<TimerSystem> logger, ISystemRegistry systemRegistry)
@@ -142,6 +145,9 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
             .Implements<ISystem>()
             .ScanMethods<TimerAttribute>();
 
+        // After a hot reload, the timers of methods which no longer have the attribute are removed
+        var removed = _attributeTimers.Keys.ToHashSet();
+
         // Create timer invokers and store timer info in registry.
         foreach (var (target, method, attribute) in events)
         {
@@ -156,9 +162,18 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
                 continue;
             }
 
-            // After a hot reload only the new methods need a timer
-            if (_timers.Any(t => t.Reference?.Method == method && t.Reference.Target?.GetType() == target))
+            // The timer exists after a hot reload, of which the interval may have changed
+            if (_attributeTimers.TryGetValue((target, method), out var existing))
             {
+                removed.Remove((target, method));
+
+                var interval = StopwatchTime.ToStopwatchTicks(attribute.IntervalTimeSpan);
+                if (existing.IntervalTicks != interval)
+                {
+                    existing.IntervalTicks = interval;
+                    existing.NextTick = tick + interval;
+                }
+
                 continue;
             }
 
@@ -194,6 +209,13 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
             timer.Reference = new TimerReference(timer, service, method);
 
             _timers.Add(timer);
+            _attributeTimers[(target, method)] = timer;
+        }
+
+        foreach (var key in removed)
+        {
+            Stop(_attributeTimers[key].Reference!);
+            _attributeTimers.Remove(key);
         }
     }
 
