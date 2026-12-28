@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        Experiment: the open.mp server with the SampSharp component, so a gamemode can be run without installing anything.
+        Only packed with -p:OpenMpPackageSource=<folder of an extracted win-x64 server>.
+    -->
+    <PropertyGroup>
+        <Description>open.mp server with the SampSharp component for running gamemodes during development.</Description>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <NoPackageAnalysis>true</NoPackageAnalysis>
+        <IncludeSymbols>false</IncludeSymbols>
+        <IncludeSource>false</IncludeSource>
+        <IsPackable Condition="'$(OpenMpPackageSource)' == ''">false</IsPackable>
+        <SampSharpComponent Condition="'$(SampSharpComponent)' == ''">$(MSBuildThisFileDirectory)..\..\build\artifacts\sampsharp-component\SampSharp.dll</SampSharpComponent>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="build\SampSharp.OpenMp.Runtime.targets" Pack="true" PackagePath="build\" />
+        <None Condition="'$(OpenMpPackageSource)' != ''" Include="$(OpenMpPackageSource)\**\*" Exclude="$(OpenMpPackageSource)\**\*.pdb;$(OpenMpPackageSource)\config.json" Pack="true" PackagePath="server\win-x64\" />
+        <None Include="$(SampSharpComponent)" Pack="true" PackagePath="server\win-x64\components\" />
+    </ItemGroup>
+
+    <Target Name="CheckPackageContent" BeforeTargets="GenerateNuspec" Condition="'$(IsPackable)' != 'false'">
+        <Error Condition="!Exists('$(OpenMpPackageSource)\omp-server.exe')" Text="Set OpenMpPackageSource to the folder of an extracted win-x64 open.mp server." />
+        <Error Condition="!Exists('$(SampSharpComponent)')" Text="SampSharp component not found: $(SampSharpComponent)" />
+    </Target>
+
+</Project>

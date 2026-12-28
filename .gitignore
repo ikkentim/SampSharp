@@ -11,6 +11,7 @@ PublishProfiles/
 # IDE
 .vs/
 .vscode/
+!src/SampSharp.Templates/content/**/.vscode/
 .idea/
 *.user
 *.suo

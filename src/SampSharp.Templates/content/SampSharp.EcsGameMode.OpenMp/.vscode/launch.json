@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "open.mp",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      // To use your own server (OpenMpServerDir), change "program" and "cwd" to point at it.
+      "program": "${workspaceFolder}/bin/openmp/omp-server.exe",
+      "linux": { "program": "${workspaceFolder}/bin/openmp/omp-server" },
+      "cwd": "${workspaceFolder}/bin/openmp",
+      "args": [
+        "-c", "sampsharp.directory=${workspaceFolder}/bin/Debug/net10.0",
+        "-c", "sampsharp.assembly=Company.GameMode"
+      ],
+      "env": { "DOTNET_ENVIRONMENT": "Development" },
+      "console": "integratedTerminal"
+    }
+  ]
+}
