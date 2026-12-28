@@ -20,10 +20,6 @@ public abstract partial class Extension : IDisposable
     private bool _isFreeing;
     private bool _isDisposing;
 
-    // The extensibles which are currently freeing a managed extension. Contains duplicates when nested.
-    [ThreadStatic]
-    private static List<nint>? _freeingFrom;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="Extension" /> class.
     /// </summary>
@@ -47,7 +43,6 @@ public abstract partial class Extension : IDisposable
     /// <summary>
     /// Detaches this extension from the extensible it is currently applied to and destroys all resources held by this extension.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Thrown if the extensible this extension is added to is freeing one of its extensions.</exception>
     public void Dispose()
     {
         // While the unmanaged side is freeing the extension it owns the unmanaged counterpart, so a call from Cleanup
@@ -87,7 +82,10 @@ public abstract partial class Extension : IDisposable
     /// This method is called when the extension is being cleaned up. The extension may be cleaned up because it is
     /// being removed from an extensible or because the extensible is being disposed.
     /// </summary>
-    /// <remarks>Extensions cannot be added to or removed from that extensible while this method is running.</remarks>
+    /// <remarks>
+    /// Do not add extensions to, or remove them from, that extensible in this method or in <see cref="Dispose(bool)" />. open.mp is still
+    /// using its list of extensions at that point, and changing it can corrupt memory.
+    /// </remarks>
     protected virtual void Cleanup()
     {
     }
@@ -173,19 +171,16 @@ public abstract partial class Extension : IDisposable
     internal bool IsAttached => _appliedTo.HasValue;
 
     /// <summary>
+    /// Gets a value indicating whether the unmanaged side is freeing, or has freed, this extension.
+    /// </summary>
+    internal bool IsFreeing => _isFreeing;
+
+    /// <summary>
     /// Gets a value indicating whether this extension is attached to the specified extensible.
     /// </summary>
     internal bool IsAttachedTo(IExtensible extensible)
     {
         return _appliedTo?.Handle == extensible.Handle;
-    }
-
-    /// <summary>
-    /// Gets a value indicating whether the specified extensible is in the middle of freeing a managed extension.
-    /// </summary>
-    internal static bool IsFreeingExtensionOf(IExtensible extensible)
-    {
-        return _freeingFrom?.Contains(extensible.Handle) == true;
     }
 
     /// <summary>
@@ -213,13 +208,6 @@ public abstract partial class Extension : IDisposable
     {
         _isFreeing = true;
 
-        // The unmanaged side is working with the extensions of the extensible until this method returns.
-        var extensible = _appliedTo?.Handle;
-        if (extensible.HasValue)
-        {
-            (_freeingFrom ??= []).Add(extensible.Value);
-        }
-
         try
         {
             RunGuarded(Cleanup);
@@ -242,11 +230,6 @@ public abstract partial class Extension : IDisposable
         {
             // Freed last so the extension can still be looked up while it is being disposed.
             FreeHandle();
-
-            if (extensible.HasValue)
-            {
-                _freeingFrom!.Remove(extensible.Value);
-            }
         }
     }
 

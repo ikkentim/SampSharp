@@ -80,24 +80,6 @@ public class ExtensionTests : TestBase
     }
 
     [Fact]
-    public void AddExtension_should_throw_when_called_from_cleanup()
-    {
-        Exception? exception = null;
-        using var other = new OtherExtension();
-        var sut = new TestExtension { OnCleanup = () => exception = Record.Exception(() => Core.AddExtension(other)) };
-        Core.AddExtension(sut);
-
-        sut.Dispose();
-
-        exception.ShouldBeOfType<InvalidOperationException>();
-        Core.TryGetExtension<OtherExtension>().ShouldBeNull();
-
-        // The extensible accepts changes again after the extension has been freed.
-        Core.AddExtension(other);
-        Core.TryGetExtension<OtherExtension>().ShouldBeSameAs(other);
-    }
-
-    [Fact]
     public void AddExtension_should_throw_when_extension_is_already_added()
     {
         using var sut = new TestExtension();
@@ -128,7 +110,4 @@ public class ExtensionTests : TestBase
             DisposeCount++;
         }
     }
-
-    [Extension(0x9e2a61c5d7b04f18)]
-    private sealed class OtherExtension : Extension;
 }

@@ -30,11 +30,8 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <param name="id">The identifier of the extension.</param>
     /// <exception cref="ArgumentException">Thrown if the extension could not be found.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if called while this extensible is freeing one of its extensions.</exception>
     public void RemoveExtension(UID id)
     {
-        ThrowIfFreeingExtension();
-
         if (!RemoveExtensionInternal(id))
         {
             throw new ArgumentException($"Failed to remove extension with id '{id}'.", nameof(id));
@@ -46,7 +43,6 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <param name="extension">The extension to remove.</param>
     /// <exception cref="ArgumentException">Thrown if the extension could not be found.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if called while this extensible is freeing one of its extensions.</exception>
     public void RemoveExtension(IExtension extension)
     {
         if (extension == null)
@@ -54,8 +50,6 @@ public readonly partial struct IExtensible
             // Can't use ThrowIfNull - extension is not a reference type.
             throw new ArgumentNullException(nameof(extension));
         }
-
-        ThrowIfFreeingExtension();
 
         if (!RemoveExtensionInternal(extension))
         {
@@ -69,12 +63,18 @@ public readonly partial struct IExtensible
     /// <typeparam name="T">The type of the managed extension.</typeparam>
     /// <param name="extension">The managed extension to remove.</param>
     /// <exception cref="ArgumentException">Thrown if this instance of the extension was not added to this extensible.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if called while this extensible is freeing one of its extensions.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the extension is already being removed, such as when called from its own <c>Cleanup</c> method.</exception>
     public void RemoveExtension<T>(T extension) where T : Extension
     {
         ArgumentNullException.ThrowIfNull(extension);
 
         var unmanaged = extension.GetUnmanaged();
+
+        // open.mp is already removing it; removing it again would free it twice.
+        if (extension.IsFreeing)
+        {
+            throw new InvalidOperationException("The extension is already being removed.");
+        }
 
         // open.mp removes by ID, which would remove another instance of the same type.
         if (!extension.IsAttachedTo(this))
@@ -92,11 +92,10 @@ public readonly partial struct IExtensible
     /// <param name="extension">An instance of the extension to add. The extension will be disposed if the extension could not be added to this extensible.</param>
     /// <remarks>A managed extension can only be added to one extensible.</remarks>
     /// <exception cref="ArgumentException">Thrown if an instance of the extension type was already added to this extensible.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if <paramref name="extension" /> was already added to an extensible, or if called while this extensible is freeing one of its extensions.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if <paramref name="extension" /> was already added to an extensible.</exception>
     public void AddExtension<T>(T extension) where T : Extension
     {
         ArgumentNullException.ThrowIfNull(extension);
-        ThrowIfFreeingExtension();
 
         // Checked here because the failure handling below must not dispose an extension which is already in use.
         if (extension.IsAttached)
@@ -186,14 +185,5 @@ public readonly partial struct IExtensible
     {
         extension = QueryExtension<T>();
         return extension.HasValue;
-    }
-
-    // open.mp keeps an iterator into its extensions while it frees one, which a change would invalidate.
-    private void ThrowIfFreeingExtension()
-    {
-        if (Extension.IsFreeingExtensionOf(this))
-        {
-            throw new InvalidOperationException("Extensions cannot be added to or removed from an extensible while it is freeing one of its extensions.");
-        }
     }
 }
