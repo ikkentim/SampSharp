@@ -13,6 +13,9 @@ public readonly partial struct IPoolComponent<T> where T : unmanaged, IIDProvide
     /// <returns>A pool.</returns>
     public IPool<T> AsPool()
     {
-        return new IPool<T>(IPoolComponentInterop.cast_IPoolComponent_to_IPool(_handle));
+        unsafe
+        {
+            return new IPool<T>(IPoolComponentInterop.cast_IPoolComponent_to_IPool(_handle));
+        }
     }
 }

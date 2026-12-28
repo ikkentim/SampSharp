@@ -233,7 +233,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
             .WithLeadingTrivia(
                 TriviaFactory.InheritDoc())
             .WithBody(
-                Block(List<StatementSyntax>([
+                UnsafeBody(Block(List<StatementSyntax>([
                     // Delegate __x_delegate = (Method_)handler.Method, ...;
                     LocalDeclarationStatement(
                         VariableDeclaration(
@@ -301,7 +301,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
 
                     // static extern nint __PInvoke(...);
                     GenerateExternFunctionCreate(ctx)
-                ])));
+                ]))));
     }
 
     private static ExpressionSyntax GenerateDelegateExpression(MarshallingStubGenerationContext method)
@@ -328,7 +328,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
             .WithLeadingTrivia(
                 TriviaFactory.InheritDoc())
             .WithBody(
-                Block(
+                UnsafeBody(Block(
                     ExpressionStatement(
                         InvocationExpression(
                                 IdentifierName(MethodPInvoke))
@@ -338,7 +338,7 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                                         Argument(
                                             IdentifierName(ParamHandle)))))),
                     GenerateExternFunctionDelete(ctx)
-                ));
+                )));
     }
 
     private static IEnumerable<DelegateDeclarationSyntax> GenerateDelegateMembers(EventInterfaceStubGenerationContext ctx)

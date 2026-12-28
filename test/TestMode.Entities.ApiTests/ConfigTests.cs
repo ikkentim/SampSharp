@@ -14,17 +14,23 @@ public class ConfigTests : TestBase
 
     public ConfigTests()
     {
-        _config = Services.GetRequiredService<SampSharpEnvironment>().Core.GetConfig();
+        unsafe
+        {
+            _config = Services.GetRequiredService<SampSharpEnvironment>().Core.GetConfig();
+        }
         _configService = Services.GetRequiredService<IConfigService>();
     }
 
     [Fact]
     public void GetOptions_should_succeed()
     {
-        var options = _config.GetOptions();
+        unsafe
+        {
+            var options = _config.GetOptions();
 
-        options.Count.ShouldBeGreaterThan(10);
-        options["sampsharp.directory"].ShouldBe(ConfigOptionType.String);
+            options.Count.ShouldBeGreaterThan(10);
+            options["sampsharp.directory"].ShouldBe(ConfigOptionType.String);
+        }
     }
 
     [Fact]

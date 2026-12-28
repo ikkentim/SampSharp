@@ -22,7 +22,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <returns>The number of registered event handlers.</returns>
     public int Count()
     {
-        return (int)IndexedEventDispatcherInterop.Count(_handle);
+        unsafe
+        {
+            return (int)IndexedEventDispatcherInterop.Count(_handle);
+        }
     }
 
     /// <summary>
@@ -32,7 +35,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <returns>The number of registered event handlers.</returns>
     public int Count(int index)
     {
-        return (int)IndexedEventDispatcherInterop.Count(_handle, index);
+        unsafe
+        {
+            return (int)IndexedEventDispatcherInterop.Count(_handle, index);
+        }
     }
 
     /// <summary>
@@ -46,7 +52,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     {
         var handlerHandle = T.Marshaller.Marshal(handler).Create();
 
-        return IndexedEventDispatcherInterop.AddEventHandler(_handle, handlerHandle, index, priority);
+        unsafe
+        {
+            return IndexedEventDispatcherInterop.AddEventHandler(_handle, handlerHandle, index, priority);
+        }
     }
 
     /// <summary>
@@ -65,13 +74,16 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
             return false;
         }
 
-        if (IndexedEventDispatcherInterop.RemoveEventHandler(_handle, handlerHandle.Value, index))
+        unsafe
         {
-            reference.Free();
-            return true;
+            if (!IndexedEventDispatcherInterop.RemoveEventHandler(_handle, handlerHandle.Value, index))
+            {
+                return false;
+            }
         }
 
-        return false;
+        reference.Free();
+        return true;
     }
 
     /// <summary>
@@ -90,6 +102,9 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
         var handlerHandle = T.Marshaller.Marshal(handler).Handle;
         priority = default;
 
-        return handlerHandle.HasValue && IndexedEventDispatcherInterop.HasEventHandler(_handle, handlerHandle.Value, index, out priority);
+        unsafe
+        {
+            return handlerHandle.HasValue && IndexedEventDispatcherInterop.HasEventHandler(_handle, handlerHandle.Value, index, out priority);
+        }
     }
 }

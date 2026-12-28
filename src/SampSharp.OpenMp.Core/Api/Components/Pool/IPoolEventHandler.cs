@@ -47,14 +47,20 @@ public interface IPoolEventHandler<T> : IEventHandler<IPoolEventHandler<T>> wher
 
             object[] data = [onPoolEntryCreatedDelegate, onPoolEntryDestroyedDelegate];
 
-            var handle = PoolEventHandlerInterop.PoolEventHandlerImpl_create(onPoolEntryCreatedPtr, onPoolEntryDestroyedPtr);
-            return (handle, data);
+            unsafe
+            {
+                var handle = PoolEventHandlerInterop.PoolEventHandlerImpl_create(onPoolEntryCreatedPtr, onPoolEntryDestroyedPtr);
+                return (handle, data);
+            }
         }
 
         /// <inheritdoc />
         protected override void Free(nint handle)
         {
-            PoolEventHandlerInterop.PoolEventHandlerImpl_delete(handle);
+            unsafe
+            {
+                PoolEventHandlerInterop.PoolEventHandlerImpl_delete(handle);
+            }
         }
     }
 }

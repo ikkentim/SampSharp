@@ -108,16 +108,19 @@ public class GlobalObjectTests : TestBase
     [Fact]
     public void Core_GetMaterialData_should_succeed()
     {
-        _object.SetMaterial(0, 123, "none", "none", Color.White);
+        unsafe
+        {
+            _object.SetMaterial(0, 123, "none", "none", Color.White);
 
-        IObject obj = _object;
+            IObject obj = _object;
 
-        obj.GetMaterialData(0, out var data).ShouldBeTrue();
-        data.ShouldNotBeNull();
-        data.Model.ShouldBe(123);
-        data.Txd.ShouldBe("none");
-        data.Texture.ShouldBe("none");
-        data.MaterialColour.ShouldBe((Colour)Color.White);
+            obj.GetMaterialData(0, out var data).ShouldBeTrue();
+            data.ShouldNotBeNull();
+            data.Model.ShouldBe(123);
+            data.Txd.ShouldBe("none");
+            data.Texture.ShouldBe("none");
+            data.MaterialColour.ShouldBe((Colour)Color.White);
+        }
     }
 
     [Fact]

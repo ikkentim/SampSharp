@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using SampSharp.SourceGenerator.Helpers;
 using SampSharp.SourceGenerator.Models;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 using static SampSharp.SourceGenerator.SyntaxFactories.HelperSyntaxFactory;
@@ -94,6 +95,12 @@ public static class ForwardingMembersGenerator
                                 SeparatedList(
                                     implementingMethod.Parameters.Select(symbol => WithPInvokeParameterRefToken(Argument(IdentifierName(symbol.Name)), symbol.RefKind)))));
                 
+                var requiresUnsafe = implementingMethod.RequiresUnsafe();
+                if (requiresUnsafe)
+                {
+                    method = method.AddModifiers(Token(SyntaxKind.UnsafeKeyword));
+                }
+
                 if (implementingMethod.ReturnsVoid)
                 {
                     method = method.WithBody(
@@ -116,7 +123,12 @@ public static class ForwardingMembersGenerator
                             SingletonList(
                                 ReturnStatement(invocation))));
                 }
-                
+
+                if (requiresUnsafe)
+                {
+                    method = method.WithBody(UnsafeBody(method.Body!));
+                }
+
                 result = result.Add(method);
             }
         }

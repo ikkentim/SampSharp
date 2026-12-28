@@ -41,6 +41,28 @@ public static class SymbolExtensions
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// Returns whether a member which forwards to this method has to be marked <c>unsafe</c>: the signature contains a
+    /// pointer type, or the method itself is declared <c>unsafe</c>.
+    /// </summary>
+    public static bool RequiresUnsafe(this IMethodSymbol symbol)
+    {
+        return ContainsPointer(symbol.ReturnType) ||
+               symbol.Parameters.Any(x => ContainsPointer(x.Type)) ||
+               symbol.DeclaringSyntaxReferences.Any(x =>
+                   x.GetSyntax() is MethodDeclarationSyntax method && method.HasModifier(SyntaxKind.UnsafeKeyword));
+    }
+
+    private static bool ContainsPointer(ITypeSymbol type)
+    {
+        return type switch
+        {
+            IPointerTypeSymbol or IFunctionPointerTypeSymbol => true,
+            IArrayTypeSymbol array => ContainsPointer(array.ElementType),
+            _ => false
+        };
+    }
+
     public static bool IsSame(this ITypeSymbol symbol, string typeFQN)
     {
         return string.Equals(symbol.ToDisplayString(_fullyQualifiedFormatWithoutGlobal), typeFQN, StringComparison.Ordinal);

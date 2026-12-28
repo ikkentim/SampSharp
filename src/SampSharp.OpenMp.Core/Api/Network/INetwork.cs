@@ -14,25 +14,29 @@ public readonly partial struct INetwork
     /// Gets the network type of the network.
     /// </summary>
     /// <returns>The network type of the network.</returns>
-    public partial ENetworkType GetNetworkType();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial ENetworkType GetNetworkType();
 
     /// <summary>
     /// Gets the dispatcher which dispatches network events.
     /// </summary>
     /// <returns>An event dispatcher for network events.</returns>
-    public partial IEventDispatcher<INetworkEventHandler> GetEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IEventDispatcher<INetworkEventHandler> GetEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches incoming network events.
     /// </summary>
     /// <returns>An event dispatcher for incoming network events.</returns>
-    public partial IEventDispatcher<INetworkInEventHandler> GetInEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IEventDispatcher<INetworkInEventHandler> GetInEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches outgoing network events.
     /// </summary>
     /// <returns>An event dispatcher for outgoing network events.</returns>
-    public partial IEventDispatcher<INetworkOutEventHandler> GetOutEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IEventDispatcher<INetworkOutEventHandler> GetOutEventDispatcher();
 
     /// <summary>
     /// Sends a packet to a network peer.
@@ -42,7 +46,8 @@ public readonly partial struct INetwork
     /// <param name="channel">The channel to use for sending the packet.</param>
     /// <param name="dispatchEvents">Whether to dispatch packet-related events.</param>
     /// <returns><c>true</c> if the packet was sent successfully; otherwise, <c>false</c>.</returns>
-    public partial bool SendPacket(IPlayer peer, SpanLite<byte> data, int channel, bool dispatchEvents = true);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool SendPacket(IPlayer peer, SpanLite<byte> data, int channel, bool dispatchEvents = true);
 
     /// <summary>
     /// Broadcasts a packet to all peers on this network.
@@ -52,7 +57,8 @@ public readonly partial struct INetwork
     /// <param name="exceptPeer">The peer to exclude from the broadcast.</param>
     /// <param name="dispatchEvents">Whether to dispatch packet-related events.</param>
     /// <returns><c>true</c> if the packet was broadcast successfully; otherwise, <c>false</c>.</returns>
-    public partial bool BroadcastPacket(SpanLite<byte> data, int channel, IPlayer exceptPeer = default, bool dispatchEvents = true);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool BroadcastPacket(SpanLite<byte> data, int channel, IPlayer exceptPeer = default, bool dispatchEvents = true);
 
     /// <summary>
     /// Sends an RPC to a network peer.
@@ -63,7 +69,8 @@ public readonly partial struct INetwork
     /// <param name="channel">The channel to use for sending the RPC.</param>
     /// <param name="dispatchEvents">Whether to dispatch RPC-related events.</param>
     /// <returns><c>true</c> if the RPC was sent successfully; otherwise, <c>false</c>.</returns>
-    public partial bool SendRPC(IPlayer peer, int id, SpanLite<byte> data, int channel, bool dispatchEvents = true);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool SendRPC(IPlayer peer, int id, SpanLite<byte> data, int channel, bool dispatchEvents = true);
 
     /// <summary>
     /// Broadcasts an RPC to all peers on this network.
@@ -74,67 +81,78 @@ public readonly partial struct INetwork
     /// <param name="exceptPeer">The peer to exclude from the broadcast.</param>
     /// <param name="dispatchEvents">Whether to dispatch RPC-related events.</param>
     /// <returns><c>true</c> if the RPC was broadcast successfully; otherwise, <c>false</c>.</returns>
-    public partial bool BroadcastRPC(int id, SpanLite<byte> data, int channel, IPlayer exceptPeer = default, bool dispatchEvents = true);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool BroadcastRPC(int id, SpanLite<byte> data, int channel, IPlayer exceptPeer = default, bool dispatchEvents = true);
 
     /// <summary>
     /// Gets network statistics for a specific player or the entire network.
     /// </summary>
     /// <param name="player">The player to get statistics for, or <c>default</c> for the entire network.</param>
     /// <returns>The network statistics.</returns>
-    public partial NetworkStats GetStatistics(IPlayer player = default);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial NetworkStats GetStatistics(IPlayer player = default);
 
     /// <summary>
     /// Gets the last ping for a peer on this network.
     /// </summary>
     /// <param name="peer">The network peer to get the ping for.</param>
     /// <returns>The last ping value, or 0 if the peer is not on this network.</returns>
-    public partial uint GetPing(IPlayer peer);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial uint GetPing(IPlayer peer);
 
     /// <summary>
     /// Disconnects a peer from the network.
     /// </summary>
     /// <param name="peer">The network peer to disconnect.</param>
-    public partial void Disconnect(IPlayer peer);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Disconnect(IPlayer peer);
 
     /// <summary>
     /// Bans a peer from the network.
     /// </summary>
     /// <param name="entry">The ban entry containing details about the ban.</param>
     /// <param name="expire">The duration of the ban before it expires.</param>
-    public partial void Ban(BanEntry entry, [MarshalUsing(typeof(MillisecondsMarshaller))] TimeSpan expire);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Ban(BanEntry entry, [MarshalUsing(typeof(MillisecondsMarshaller))] TimeSpan expire);
 
     /// <summary>
     /// Unbans a peer from the network.
     /// </summary>
     /// <param name="entry">The ban entry to remove.</param>
-    public partial void Unban(BanEntry entry);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Unban(BanEntry entry);
 
     /// <summary>
     /// Updates server parameters.
     /// </summary>
-    public partial void Update();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Update();
 
     /// <summary>
     /// Gets the dispatcher which dispatches incoming network events bound to a specific RPC ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for incoming RPC events.</returns>
-    public partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerRPCInEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerRPCInEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches incoming network events bound to a specific packet ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for incoming packet events.</returns>
-    public partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerPacketInEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerPacketInEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches outgoing network events bound to a specific RPC ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for outgoing RPC events.</returns>
-    public partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerRPCOutEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerRPCOutEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches outgoing network events bound to a specific packet ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for outgoing packet events.</returns>
-    public partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerPacketOutEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerPacketOutEventDispatcher();
 }

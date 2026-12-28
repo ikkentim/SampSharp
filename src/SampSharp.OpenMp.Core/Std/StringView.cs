@@ -7,9 +7,9 @@ namespace SampSharp.OpenMp.Core.Std;
 /// standard library.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-public readonly unsafe struct StringView : ISpanFormattable
+public readonly struct StringView : ISpanFormattable
 {
-    internal readonly byte* _reference;
+    internal readonly unsafe byte* _reference;
     private readonly Size _size;
 
     /// <summary>
@@ -17,9 +17,14 @@ public readonly unsafe struct StringView : ISpanFormattable
     /// </summary>
     /// <param name="data">A pointer to the underlying sequence.</param>
     /// <param name="size">The number of characters.</param>
-    public StringView(byte* data, Size size)
+    /// <safety>The pointers passed in must be valid for as long as they are used.</safety>
+    public unsafe StringView(byte* data, Size size)
     {
-        _reference = data;
+        unsafe
+        {
+            _reference = data;
+        }
+
         _size = size;
     }
 
@@ -29,7 +34,10 @@ public readonly unsafe struct StringView : ISpanFormattable
     /// <returns>The readonly span of bytes.</returns>
     public ReadOnlySpan<byte> AsSpan()
     {
-        return new ReadOnlySpan<byte>(_reference, _size.Value.ToInt32());
+        unsafe
+        {
+            return new ReadOnlySpan<byte>(_reference, _size.Value.ToInt32());
+        }
     }
 
     /// <summary>
@@ -39,7 +47,10 @@ public readonly unsafe struct StringView : ISpanFormattable
     /// <returns>The converted string.</returns>
     public override string? ToString()
     {
-        return _reference == null ? null : StringViewMarshaller.Encoding.GetString(AsSpan());
+        unsafe
+        {
+            return _reference == null ? null : StringViewMarshaller.Encoding.GetString(AsSpan());
+        }
     }
 
     /// <summary>

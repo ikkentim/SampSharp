@@ -35,10 +35,13 @@ internal struct MarkedPoolIterator<T> : IDisposable, IEquatable<MarkedPoolIterat
     private void Lock()
     {
         Debug.Assert(_lockedId == -1);
-        if (_iter != _entries.End())
+        unsafe
         {
-            _lockedId = _iter.Get<T>().GetID();
-            _pool.Lock(_lockedId);
+            if (_iter != _entries.End())
+            {
+                _lockedId = _iter.Get<T>().GetID();
+                _pool.Lock(_lockedId);
+            }
         }
     }
 

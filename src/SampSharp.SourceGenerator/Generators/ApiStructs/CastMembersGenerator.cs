@@ -38,7 +38,7 @@ public static class CastMembersGenerator
                                     ctx.Type))))
                 .WithLeadingTrivia(
                     TriviaFactory.DocsOpCast(ctx.Type, impl.Type.Syntax))
-                .WithBody(block);
+                .WithBody(HelperSyntaxFactory.UnsafeBody(block));
 
             // Generate reverse cast (impl.Type -> ctx.Type)
             var reverseBlock = CreateReverseCastBlock(ctx, isFirst, impl);
@@ -47,8 +47,9 @@ public static class CastMembersGenerator
                     ctx.Type)
                 .WithModifiers(
                     TokenList(
-                        Token(SyntaxKind.PublicKeyword), 
-                        Token(SyntaxKind.StaticKeyword)))
+                        Token(SyntaxKind.PublicKeyword),
+                        Token(SyntaxKind.StaticKeyword),
+                        Token(SyntaxKind.UnsafeKeyword)))
                 .WithParameterList(
                     ParameterList(
                         SingletonSeparatedList(
@@ -58,7 +59,7 @@ public static class CastMembersGenerator
                                     impl.Type.Syntax))))
                 .WithLeadingTrivia(
                     TriviaFactory.DocsOpCast(impl.Type.Syntax, ctx.Type))
-                .WithBody(reverseBlock);
+                .WithBody(HelperSyntaxFactory.UnsafeBody(reverseBlock));
 
             isFirst = false;
 
@@ -206,7 +207,8 @@ public static class CastMembersGenerator
             .WithModifiers(
                 TokenList(
                     Token(SyntaxKind.PublicKeyword),
-                    Token(SyntaxKind.StaticKeyword)))
+                    Token(SyntaxKind.StaticKeyword),
+                    Token(SyntaxKind.UnsafeKeyword)))
             .WithParameterList(
                 ParameterList(
                     SingletonSeparatedList(
@@ -217,7 +219,7 @@ public static class CastMembersGenerator
             .WithLeadingTrivia(
                 TriviaFactory.InheritDoc())
             .WithBody(
-                Block(
+                HelperSyntaxFactory.UnsafeBody(Block(
                     SingletonList<StatementSyntax>(
                         ReturnStatement(
                             MemberAccessExpression(
@@ -232,7 +234,7 @@ public static class CastMembersGenerator
                                                     SingletonSeparatedList(
                                                         Argument(
                                                             ParseName("handle"))))))), 
-                                IdentifierName("Handle"))))));
+                                IdentifierName("Handle")))))));
     }
 
 

@@ -14,10 +14,12 @@ public readonly partial struct IPlayerRecordingData
     /// </summary>
     /// <param name="type">The type of recording to start (e.g., driver, on foot).</param>
     /// <param name="file">The file path where the recording will be saved.</param>
-    public partial void Start(PlayerRecordingType type, string file);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Start(PlayerRecordingType type, string file);
 
     /// <summary>
     /// Stops the current player recording.
     /// </summary>
-    public partial void Stop();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Stop();
 }

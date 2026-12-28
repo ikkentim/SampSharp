@@ -17,17 +17,65 @@ public readonly struct FlatHashSetStringView : IReadOnlyCollection<string?>
     /// <summary>
     /// Gets the number of elements in this set.
     /// </summary>
-    public int Count => RobinHoodInterop.FlatHashSetStringView_size(_data).Value.ToInt32();
+    public int Count
+    {
+        get
+        {
+            if (_data == 0)
+            {
+                return 0;
+            }
+
+            unsafe
+            {
+                return RobinHoodInterop.FlatHashSetStringView_size(_data).Value.ToInt32();
+            }
+        }
+    }
 
     /// <inheritdoc />
     public IEnumerator<string?> GetEnumerator()
     {
-        var iter = RobinHoodInterop.FlatHashSetStringView_begin(_data);
+        var iter = Begin();
 
-        while (iter != RobinHoodInterop.FlatHashSetStringView_end(_data))
+        while (iter != End())
         {
             yield return iter.Get<StringView>().ToString();
-            iter = RobinHoodInterop.FlatHashSetStringView_inc(iter);
+            iter = Next(iter);
+        }
+    }
+
+    private FlatPtrHashSetIterator Begin()
+    {
+        if (_data == 0)
+        {
+            return default;
+        }
+
+        unsafe
+        {
+            return RobinHoodInterop.FlatHashSetStringView_begin(_data);
+        }
+    }
+
+    private FlatPtrHashSetIterator End()
+    {
+        if (_data == 0)
+        {
+            return default;
+        }
+
+        unsafe
+        {
+            return RobinHoodInterop.FlatHashSetStringView_end(_data);
+        }
+    }
+
+    private static FlatPtrHashSetIterator Next(FlatPtrHashSetIterator iterator)
+    {
+        unsafe
+        {
+            return RobinHoodInterop.FlatHashSetStringView_inc(iterator);
         }
     }
 
@@ -39,15 +87,22 @@ public readonly struct FlatHashSetStringView : IReadOnlyCollection<string?>
     {
         ArgumentNullException.ThrowIfNull(value);
 
+        if (_data == 0)
+        {
+            throw new InvalidOperationException("The set has no native counterpart.");
+        }
+
         scoped StringViewMarshaller.ManagedToNative valueMarshaller = new();
 
         try
         {
             Span<byte> buffer = stackalloc byte[StringViewMarshaller.ManagedToNative.BufferSize];
             valueMarshaller.FromManaged(value, buffer);
-            var valueMarshalled = valueMarshaller.ToUnmanaged();
-
-            RobinHoodInterop.FlatHashSetStringView_emplace(_data, valueMarshalled);
+            unsafe
+            {
+                var valueMarshalled = valueMarshaller.ToUnmanaged();
+                RobinHoodInterop.FlatHashSetStringView_emplace(_data, valueMarshalled);
+            }
         }
         finally
         {

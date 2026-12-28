@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using SampSharp.OpenMp.Core.Api;
+using SampSharp.OpenMp.Core.RobinHood;
 
 namespace SampSharp.Entities.SAMP;
 
@@ -35,36 +36,75 @@ public class Vehicle : WorldEntity
     /// </summary>
     public virtual float Angle
     {
-        get => Resource.GetZAngle();
-        set => Resource.SetZAngle(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetZAngle();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetZAngle(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets the model ID of this vehicle.
     /// </summary>
-    public virtual VehicleModelType Model => (VehicleModelType)Resource
+    public virtual VehicleModelType Model
+    {
+        get
+        {
+            unsafe
+            {
+                return (VehicleModelType)Resource
         .GetModel();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this vehicle has a trailer attached.
     /// </summary>
-    public virtual bool HasTrailer => Resource.GetTrailer() != null;
+    public virtual bool HasTrailer
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetTrailer() != null;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the <see cref="Vehicle" /> trailer attached to this vehicle.
     /// </summary>
     public virtual Vehicle? Trailer
     {
-        get => Resource.GetTrailer().TryGetExtension<ComponentExtension>()?.Component as Vehicle;
+        get
+        {
+            unsafe
+            {
+                return Resource.GetTrailer().TryGetExtension<ComponentExtension>()?.Component as Vehicle;
+            }
+        }
         set
         {
-            if (value)
+            unsafe
             {
-                Resource.AttachTrailer(value!);
-            }
-            else
-            {
-                Resource.DetachTrailer();
+                if (value)
+                {
+                    Resource.AttachTrailer(value!);
+                }
+                else
+                {
+                    Resource.DetachTrailer();
+                }
             }
         }
     }
@@ -74,8 +114,20 @@ public class Vehicle : WorldEntity
     /// </summary>
     public virtual Vector3 Velocity
     {
-        get => Resource.GetVelocity();
-        set => Resource.SetVelocity(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVelocity();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVelocity(value);
+            }
+        }
     }
 
     /// <summary>
@@ -85,13 +137,19 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return VehicleParameters.FromParams(ref parameters);
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return VehicleParameters.FromParams(ref parameters);
+            }
         }
         set
         {
             var p = value.ToParams();
-            Resource.SetParams(ref p);
+            unsafe
+            {
+                Resource.SetParams(ref p);
+            }
         }
     }
 
@@ -102,8 +160,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.engine == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.engine == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -119,8 +180,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.lights == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.lights == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -136,8 +200,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.alarm == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.alarm == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -153,8 +220,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.doors == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.doors == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -170,8 +240,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.bonnet == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.bonnet == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -187,8 +260,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.boot == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.boot == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -204,8 +280,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.objective == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.objective == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -221,8 +300,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.doorDriver == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.doorDriver == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -238,8 +320,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.doorPassenger == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.doorPassenger == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -255,8 +340,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.doorBackLeft == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.doorBackLeft == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -272,8 +360,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.doorBackRight == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.doorBackRight == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -289,8 +380,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.windowDriver == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.windowDriver == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -306,8 +400,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.windowPassenger == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.windowPassenger == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -323,8 +420,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.windowBackLeft == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.windowBackLeft == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -340,8 +440,11 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var parameters = Resource.GetParams();
-            return (VehicleParameterValue)parameters.windowBackRight == VehicleParameterValue.On;
+            unsafe
+            {
+                var parameters = Resource.GetParams();
+                return (VehicleParameterValue)parameters.windowBackRight == VehicleParameterValue.On;
+            }
         }
         set =>
             Parameters = Parameters with
@@ -353,15 +456,36 @@ public class Vehicle : WorldEntity
     /// <summary>
     /// Gets a value indicating whether the siren of this vehicle is on.
     /// </summary>
-    public virtual bool IsSirenOn => Resource.GetSirenState() == 1;
+    public virtual bool IsSirenOn
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetSirenState() == 1;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the health of this vehicle.
     /// </summary>
     public virtual float Health
     {
-        get => Resource.GetHealth();
-        set => Resource.SetHealth(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetHealth();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetHealth(value);
+            }
+        }
     }
 
     /// <summary>
@@ -386,8 +510,20 @@ public class Vehicle : WorldEntity
     /// <remarks>Use 3 to remove the paintjob.</remarks>
     public virtual int Paintjob
     {
-        get => Resource.GetPaintJob();
-        set => Resource.SetPaintJob(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPaintJob();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetPaintJob(value);
+            }
+        }
     }
 
     /// <summary>
@@ -395,8 +531,20 @@ public class Vehicle : WorldEntity
     /// </summary>
     public virtual int Interior
     {
-        get => Resource.GetInterior();
-        set => Resource.SetInterior(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetInterior();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetInterior(value);
+            }
+        }
     }
 
     /// <summary>
@@ -406,16 +554,19 @@ public class Vehicle : WorldEntity
     {
         get
         {
-            var raw = Resource.GetSpawnData();
-            return new VehicleSpawnInfo(
-                ModelId: raw.modelID,
-                Position: raw.position,
-                ZRotation: raw.zRotation,
-                PrimaryColor: raw.colour1,
-                SecondaryColor: raw.colour2,
-                HasSiren: raw.siren,
-                Interior: raw.interior,
-                RespawnDelay: raw.respawnDelay);
+            unsafe
+            {
+                var raw = Resource.GetSpawnData();
+                return new VehicleSpawnInfo(
+                    ModelId: raw.modelID,
+                    Position: raw.position,
+                    ZRotation: raw.zRotation,
+                    PrimaryColor: raw.colour1,
+                    SecondaryColor: raw.colour2,
+                    HasSiren: raw.siren,
+                    Interior: raw.interior,
+                    RespawnDelay: raw.respawnDelay);
+            }
         }
         set
         {
@@ -428,7 +579,10 @@ public class Vehicle : WorldEntity
                 colour2: value.SecondaryColor,
                 siren: value.HasSiren,
                 interior: value.Interior);
-            Resource.SetSpawnData(ref raw);
+            unsafe
+            {
+                Resource.SetSpawnData(ref raw);
+            }
         }
     }
 
@@ -438,88 +592,238 @@ public class Vehicle : WorldEntity
     /// </summary>
     public virtual (int Primary, int Secondary) Colors
     {
-        get => Resource.GetColour();
-        set => Resource.SetColour(value.Primary, value.Secondary);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetColour();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetColour(value.Primary, value.Secondary);
+            }
+        }
     }
 
     /// <summary>
     /// Gets the current numberplate text of this vehicle.
     /// </summary>
-    public virtual string NumberPlate => Resource.GetPlate();
+    public virtual string NumberPlate
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPlate();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this vehicle is dead (destroyed).
     /// </summary>
-    public virtual bool IsDead => Resource.IsDead();
+    public virtual bool IsDead
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsDead();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this vehicle is currently in the process of respawning.
     /// </summary>
-    public virtual bool IsRespawning => Resource.IsRespawning();
+    public virtual bool IsRespawning
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsRespawning();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the respawn delay for this vehicle.
     /// </summary>
     public virtual TimeSpan RespawnDelay
     {
-        get => Resource.GetRespawnDelay();
-        set => Resource.SetRespawnDelay(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetRespawnDelay();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetRespawnDelay(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets a value indicating whether this vehicle has ever been occupied.
     /// </summary>
-    public virtual bool HasBeenOccupied => Resource.HasBeenOccupied();
+    public virtual bool HasBeenOccupied
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.HasBeenOccupied();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this vehicle is currently occupied.
     /// </summary>
-    public virtual bool IsOccupied => Resource.IsOccupied();
+    public virtual bool IsOccupied
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsOccupied();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the timestamp at which this vehicle was last occupied.
     /// </summary>
-    public virtual DateTimeOffset LastOccupiedTime => Resource.GetLastOccupiedTime();
+    public virtual DateTimeOffset LastOccupiedTime
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetLastOccupiedTime();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the timestamp at which this vehicle was last spawned.
     /// </summary>
-    public virtual DateTimeOffset LastSpawnTime => Resource.GetLastSpawnTime();
+    public virtual DateTimeOffset LastSpawnTime
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetLastSpawnTime();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the player pool ID of the last driver of this vehicle.
     /// </summary>
-    public virtual int LastDriverPoolID => Resource.GetLastDriverPoolID();
+    public virtual int LastDriverPoolID
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetLastDriverPoolID();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this vehicle is a trailer (i.e. is being towed by another vehicle).
     /// </summary>
-    public virtual bool IsTrailer => Resource.IsTrailer();
+    public virtual bool IsTrailer
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsTrailer();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the cab (towing vehicle) currently towing this vehicle, or <see langword="null" /> if there is none.
     /// </summary>
-    public virtual Vehicle? Cab => _entityProvider.GetComponent(Resource.GetCab());
+    public virtual Vehicle? Cab
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(Resource.GetCab());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the current driver of this vehicle, or <see langword="null" /> if there is none.
     /// </summary>
-    public virtual Player? Driver => _entityProvider.GetComponent(Resource.GetDriver());
+    public virtual Player? Driver
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(Resource.GetDriver());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the current Hydra (jet) thrust angle of this vehicle.
     /// </summary>
-    public virtual uint HydraThrustAngle => Resource.GetHydraThrustAngle();
+    public virtual uint HydraThrustAngle
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetHydraThrustAngle();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the current train speed of this vehicle.
     /// </summary>
-    public virtual float TrainSpeed => Resource.GetTrainSpeed();
+    public virtual float TrainSpeed
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetTrainSpeed();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the current state of this vehicle's landing gear.
     /// </summary>
-    public virtual byte LandingGearState => Resource.GetLandingGearState();
+    public virtual byte LandingGearState
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetLandingGearState();
+            }
+        }
+    }
 
     /// <summary>
     /// Calculates the distance between this vehicle and the specified <paramref name="point" />.
@@ -540,7 +844,10 @@ public class Vehicle : WorldEntity
     public virtual bool IsStreamedIn(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.IsStreamedInForPlayer(player);
+        unsafe
+        {
+            return Resource.IsStreamedInForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -552,7 +859,10 @@ public class Vehicle : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(player);
         var p = parameters.ToParams();
-        Resource.SetParamsForPlayer(player, ref p);
+        unsafe
+        {
+            Resource.SetParamsForPlayer(player, ref p);
+        }
     }
 
     /// <summary>
@@ -560,7 +870,10 @@ public class Vehicle : WorldEntity
     /// </summary>
     public virtual void Respawn()
     {
-        Resource.Respawn();
+        unsafe
+        {
+            Resource.Respawn();
+        }
     }
 
     /// <summary>
@@ -570,7 +883,10 @@ public class Vehicle : WorldEntity
     [Obsolete("Use the Interior property instead.")]
     public virtual void LinkToInterior(int interiorId)
     {
-        Resource.SetInterior(interiorId);
+        unsafe
+        {
+            Resource.SetInterior(interiorId);
+        }
     }
 
     /// <summary>
@@ -579,7 +895,10 @@ public class Vehicle : WorldEntity
     /// <param name="componentId">The ID of the component to add.</param>
     public virtual void AddComponent(int componentId)
     {
-        Resource.AddComponent(componentId);
+        unsafe
+        {
+            Resource.AddComponent(componentId);
+        }
     }
 
     /// <summary>
@@ -588,7 +907,10 @@ public class Vehicle : WorldEntity
     /// <param name="componentId">The ID of the component to remove.</param>
     public virtual void RemoveComponent(int componentId)
     {
-        Resource.RemoveComponent(componentId);
+        unsafe
+        {
+            Resource.RemoveComponent(componentId);
+        }
     }
 
     /// <summary>
@@ -618,7 +940,10 @@ public class Vehicle : WorldEntity
     /// <param name="numberplate">The license plate text to display. Color embedding is supported.</param>
     public virtual void SetNumberPlate(string numberplate)
     {
-        Resource.SetPlate(numberplate);
+        unsafe
+        {
+            Resource.SetPlate(numberplate);
+        }
     }
 
     /// <summary>
@@ -628,7 +953,10 @@ public class Vehicle : WorldEntity
     /// <returns>The ID of the component installed in the specified <paramref name="slot" />.</returns>
     public virtual int GetComponentInSlot(CarModType slot)
     {
-        return Resource.GetComponentInSlot((int)slot);
+        unsafe
+        {
+            return Resource.GetComponentInSlot((int)slot);
+        }
     }
 
     /// <summary>
@@ -636,7 +964,10 @@ public class Vehicle : WorldEntity
     /// </summary>
     public virtual void Repair()
     {
-        Resource.Repair();
+        unsafe
+        {
+            Resource.Repair();
+        }
     }
 
     /// <summary>
@@ -645,7 +976,10 @@ public class Vehicle : WorldEntity
     /// <param name="velocity">The angular velocity to set.</param>
     public virtual void SetAngularVelocity(Vector3 velocity)
     {
-        Resource.SetAngularVelocity(velocity);
+        unsafe
+        {
+            Resource.SetAngularVelocity(velocity);
+        }
     }
 
     /// <summary>
@@ -657,7 +991,10 @@ public class Vehicle : WorldEntity
     /// <param name="tires">The tire damage status.</param>
     public virtual void GetDamageStatus(out int panels, out int doors, out int lights, out int tires)
     {
-        Resource.GetDamageStatus(out panels, out doors, out lights, out tires);
+        unsafe
+        {
+            Resource.GetDamageStatus(out panels, out doors, out lights, out tires);
+        }
     }
 
     /// <summary>
@@ -670,7 +1007,10 @@ public class Vehicle : WorldEntity
     /// <param name="updater">The player updating the vehicle damage, or <see langword="null" /> to update for all players.</param>
     public virtual void UpdateDamageStatus(int panels, int doors, int lights, int tires, Player? updater = null)
     {
-        Resource.SetDamageStatus(panels, doors, (byte)lights, (byte)tires, updater ?? default(IPlayer));
+        unsafe
+        {
+            Resource.SetDamageStatus(panels, doors, (byte)lights, (byte)tires, updater ?? default(IPlayer));
+        }
     }
 
     /// <summary>
@@ -679,9 +1019,20 @@ public class Vehicle : WorldEntity
     /// <returns>A lazy sequence of <see cref="Player" /> components.</returns>
     public virtual IEnumerable<Player> GetPassengers()
     {
-        foreach (var raw in Resource.GetPassengers())
+        FlatPtrHashSet<IPlayer> players;
+        unsafe
         {
-            var component = _entityProvider.GetComponent(raw);
+            players = Resource.GetPassengers();
+        }
+
+        foreach (var raw in players)
+        {
+            Player? component;
+            unsafe
+            {
+                component = _entityProvider.GetComponent(raw);
+            }
+
             if (component != null)
             {
                 yield return component;
@@ -695,9 +1046,20 @@ public class Vehicle : WorldEntity
     /// <returns>A lazy sequence of <see cref="Player" /> components.</returns>
     public virtual IEnumerable<Player> StreamedForPlayers()
     {
-        foreach (var raw in Resource.StreamedForPlayers())
+        FlatPtrHashSet<IPlayer> players;
+        unsafe
         {
-            var component = _entityProvider.GetComponent(raw);
+            players = Resource.StreamedForPlayers();
+        }
+
+        foreach (var raw in players)
+        {
+            Player? component;
+            unsafe
+            {
+                component = _entityProvider.GetComponent(raw);
+            }
+
             if (component != null)
             {
                 yield return component;
@@ -711,7 +1073,10 @@ public class Vehicle : WorldEntity
     /// <param name="enable"><see langword="true" /> to turn the siren on; <see langword="false" /> to turn it off.</param>
     public virtual void SetSiren(bool enable)
     {
-        Resource.SetSiren(enable);
+        unsafe
+        {
+            Resource.SetSiren(enable);
+        }
     }
 
     /// <summary>
@@ -722,7 +1087,10 @@ public class Vehicle : WorldEntity
     public virtual void AddCarriage(Vehicle carriage, int pos)
     {
         ArgumentNullException.ThrowIfNull(carriage);
-        Resource.AddCarriage(carriage, pos);
+        unsafe
+        {
+            Resource.AddCarriage(carriage, pos);
+        }
     }
 
     /// <summary>
@@ -732,7 +1100,10 @@ public class Vehicle : WorldEntity
     /// <param name="velocity">The new carriage velocity.</param>
     public virtual void UpdateCarriage(Vector3 position, Vector3 velocity)
     {
-        Resource.UpdateCarriage(position, velocity);
+        unsafe
+        {
+            Resource.UpdateCarriage(position, velocity);
+        }
     }
 
     /// <summary>
@@ -741,10 +1112,20 @@ public class Vehicle : WorldEntity
     /// <returns>A sequence of <see cref="Vehicle" /> components representing the carriages.</returns>
     public virtual IEnumerable<Vehicle> GetCarriages()
     {
-        var array = Resource.GetCarriages();
-        foreach (var raw in array.Values.ToArray())
+        IVehicle[] carriages;
+        unsafe
         {
-            var component = _entityProvider.GetComponent(raw);
+            carriages = Resource.GetCarriages().Values.ToArray();
+        }
+
+        foreach (var raw in carriages)
+        {
+            Vehicle? component;
+            unsafe
+            {
+                component = _entityProvider.GetComponent(raw);
+            }
+
             if (component != null)
             {
                 yield return component;
@@ -755,9 +1136,12 @@ public class Vehicle : WorldEntity
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            _vehicles.AsPool().Release(Id);
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                _vehicles.AsPool().Release(Id);
+            }
         }
     }
 

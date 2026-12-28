@@ -12,18 +12,21 @@ public static class StartupContextThreadingExtensions
     /// <returns>The startup context.</returns>
     public static IStartupContext UseSynchronizationContext(this IStartupContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var ext = context.Core.TryGetExtension<SynchronizationContextExtension>();
-
-        if (ext == null)
+        unsafe
         {
-            ext = new SynchronizationContextExtension(context.Core);
+            ArgumentNullException.ThrowIfNull(context);
 
-            context.Core.AddExtension(ext);
-            context.Cleanup += (_, _) => ext.Dispose();
+            var ext = context.Core.TryGetExtension<SynchronizationContextExtension>();
+
+            if (ext == null)
+            {
+                ext = new SynchronizationContextExtension(context.Core);
+
+                context.Core.AddExtension(ext);
+                context.Cleanup += (_, _) => ext.Dispose();
+            }
+
+            return context;
         }
-
-        return context;
     }
 }

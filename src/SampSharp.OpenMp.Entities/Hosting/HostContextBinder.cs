@@ -28,7 +28,10 @@ internal sealed class HostContextBinder(IStartupContext context, EcsHostBuilder 
     private void OnContextInitialized(object? sender, EventArgs e)
     {
         _host = hostBuilder.Build(context);
-        context.Core.AddExtension(_host);
+        unsafe
+        {
+            context.Core.AddExtension(_host);
+        }
     }
 
     private void OnContextReady(object? sender, EventArgs e)

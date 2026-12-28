@@ -13,18 +13,21 @@ public readonly partial struct IPlayerCustomModelsData
     /// Gets the custom skin model ID for the player.
     /// </summary>
     /// <returns>The custom skin model ID, or 0 if no custom skin is set.</returns>
-    public partial uint GetCustomSkin();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial uint GetCustomSkin();
 
     /// <summary>
     /// Sets the custom skin model for the player.
     /// </summary>
     /// <param name="skinModel">The custom skin model ID to set.</param>
-    public partial void SetCustomSkin(uint skinModel);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetCustomSkin(uint skinModel);
 
     /// <summary>
     /// Sends a download URL to the player for custom models.
     /// </summary>
     /// <param name="url">The URL to send to the player.</param>
     /// <returns><c>true</c> if the URL was sent successfully; otherwise, <c>false</c>.</returns>
-    public partial bool SendDownloadUrl(string url);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool SendDownloadUrl(string url);
 }

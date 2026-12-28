@@ -12,60 +12,70 @@ public readonly partial struct IBaseObject
     /// Sets the draw distance for the object.
     /// </summary>
     /// <param name="drawDistance">The draw distance in units.</param>
-    public partial void SetDrawDistance(float drawDistance);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetDrawDistance(float drawDistance);
 
     /// <summary>
     /// Gets the draw distance of the object.
     /// </summary>
     /// <returns>The draw distance in units.</returns>
-    public partial float GetDrawDistance();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial float GetDrawDistance();
 
     /// <summary>
     /// Sets the model ID of the object.
     /// </summary>
     /// <param name="model">The model ID of the object.</param>
-    public partial void SetModel(int model);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetModel(int model);
 
     /// <summary>
     /// Gets the model ID of the object.
     /// </summary>
     /// <returns>The model ID of the object.</returns>
-    public partial int GetModel();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial int GetModel();
 
     /// <summary>
     /// Sets whether the object has camera collision enabled.
     /// </summary>
     /// <param name="collision"><c>true</c> to enable camera collision; otherwise, <c>false</c>.</param>
-    public partial void SetCameraCollision(bool collision);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetCameraCollision(bool collision);
 
     /// <summary>
     /// Gets whether the object has camera collision enabled.
     /// </summary>
     /// <returns><c>true</c> if the object has camera collision enabled; otherwise, <c>false</c>.</returns>
-    public partial bool GetCameraCollision();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool GetCameraCollision();
 
     /// <summary>
     /// Moves the object to a new position and rotation over a specified time.
     /// </summary>
     /// <param name="data">The movement data containing the target position, rotation, and time.</param>
-    public partial void Move(ref ObjectMoveData data);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Move(ref ObjectMoveData data);
 
     /// <summary>
     /// Checks if the object is currently moving.
     /// </summary>
     /// <returns><c>true</c> if the object is moving; otherwise, <c>false</c>.</returns>
-    public partial bool IsMoving();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool IsMoving();
 
     /// <summary>
     /// Stops the object's current movement.
     /// </summary>
-    public partial void Stop();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Stop();
 
     /// <summary>
     /// Gets the current movement data of the object.
     /// </summary>
     /// <returns>A reference to the <see cref="ObjectMoveData" /> structure containing the movement information.</returns>
-    public partial ref ObjectMoveData GetMovingData();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial ref ObjectMoveData GetMovingData();
 
     /// <summary>
     /// Attaches the object to a vehicle at the specified offset and rotation.
@@ -73,18 +83,21 @@ public readonly partial struct IBaseObject
     /// <param name="vehicle">The vehicle to attach the object to.</param>
     /// <param name="offset">The offset from the vehicle's center.</param>
     /// <param name="rotation">The rotation of the object relative to the vehicle.</param>
-    public partial void AttachToVehicle(IVehicle vehicle, Vector3 offset, Vector3 rotation);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void AttachToVehicle(IVehicle vehicle, Vector3 offset, Vector3 rotation);
 
     /// <summary>
     /// Resets the object's attachment, removing it from any vehicle or object it was attached to.
     /// </summary>
-    public partial void ResetAttachment();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void ResetAttachment();
 
     /// <summary>
     /// Gets the attachment data of the object.
     /// </summary>
     /// <returns>A reference to the <see cref="ObjectAttachmentData" /> structure containing the attachment information.</returns>
-    public partial ref ObjectAttachmentData GetAttachmentData();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial ref ObjectAttachmentData GetAttachmentData();
 
     /// <summary>
     /// Gets the material data for a specific material index on the object.
@@ -92,7 +105,8 @@ public readonly partial struct IBaseObject
     /// <param name="materialIndex">The index of the material to retrieve.</param>
     /// <param name="output">When the method returns, contains the material data if successful; otherwise, <c>null</c>.</param>
     /// <returns><c>true</c> if the material data was retrieved successfully; otherwise, <c>false</c>.</returns>
-    public partial bool GetMaterialData(uint materialIndex, out ObjectMaterialData? output);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool GetMaterialData(uint materialIndex, out ObjectMaterialData? output);
 
     /// <summary>
     /// Sets the material for a specific material index on the object.
@@ -102,7 +116,8 @@ public readonly partial struct IBaseObject
     /// <param name="textureLibrary">The texture library (TXD) name.</param>
     /// <param name="textureName">The texture name from the library.</param>
     /// <param name="colour">The colour to apply to the material.</param>
-    public partial void SetMaterial(uint materialIndex, int model, string textureLibrary, string textureName, Colour colour);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetMaterial(uint materialIndex, int model, string textureLibrary, string textureName, Colour colour);
 
     /// <summary>
     /// Sets text material on a specific material index of the object.
@@ -116,6 +131,7 @@ public readonly partial struct IBaseObject
     /// <param name="fontColour">The colour of the text.</param>
     /// <param name="backgroundColour">The background colour of the material.</param>
     /// <param name="align">The text alignment on the material.</param>
-    public partial void SetMaterialText(uint materialIndex, string text, ObjectMaterialSize materialSize, string fontFace, int fontSize, bool bold, Colour fontColour,
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetMaterialText(uint materialIndex, string text, ObjectMaterialSize materialSize, string fontFace, int fontSize, bool bold, Colour fontColour,
         Colour backgroundColour, ObjectMaterialTextAlign align);
 }

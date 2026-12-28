@@ -1,27 +1,22 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using SampSharp.OpenMp.Core.Std;
 
 namespace SampSharp.OpenMp.Core.Api;
 
-internal static partial class EventDispatcherInterop
+internal static class EventDispatcherInterop
 {
-    [LibraryImport("SampSharp", EntryPoint = "IEventDispatcher_addEventHandler")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IEventDispatcher_addEventHandler", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool AddEventHandler(nint dispatcherHandle, nint handlerHandle, EventPriority priority);
+    public static unsafe extern bool AddEventHandler(nint dispatcherHandle, nint handlerHandle, EventPriority priority);
 
-    [LibraryImport("SampSharp", EntryPoint = "IEventDispatcher_removeEventHandler")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IEventDispatcher_removeEventHandler", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool RemoveEventHandler(nint dispatcherHandle, nint handlerHandle);
+    public static unsafe extern bool RemoveEventHandler(nint dispatcherHandle, nint handlerHandle);
 
-    [LibraryImport("SampSharp", EntryPoint = "IEventDispatcher_hasEventHandler")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IEventDispatcher_hasEventHandler", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool HasEventHandler(nint dispatcherHandle, nint handlerHandle, out EventPriority priority);
+    public static unsafe extern bool HasEventHandler(nint dispatcherHandle, nint handlerHandle, out EventPriority priority);
 
-    [LibraryImport("SampSharp", EntryPoint = "IEventDispatcher_count")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial Size Count(nint dispatcherHandle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IEventDispatcher_count", ExactSpelling = true)]
+    public static unsafe extern Size Count(nint dispatcherHandle);
 }

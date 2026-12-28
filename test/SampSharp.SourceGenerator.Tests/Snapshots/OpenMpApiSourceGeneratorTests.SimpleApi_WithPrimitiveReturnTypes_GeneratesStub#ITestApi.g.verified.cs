@@ -5,12 +5,13 @@ namespace TestApi
 {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
     [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-    public readonly unsafe partial struct ITestApi : global::System.IEquatable<ITestApi>, global::TestApi.ITestApi.IManagedInterface
+    public readonly partial struct ITestApi : global::System.IEquatable<ITestApi>, global::TestApi.ITestApi.IManagedInterface
     {
         private readonly nint _handle;
         /// <summary>Initializes a new instance of the <see cref = "ITestApi"/> struct.</summary>
         /// <param name="handle">A pointer to the unmanaged interface.</param>
-        public ITestApi(nint handle)
+        /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+        public unsafe ITestApi(nint handle)
         {
             _handle = handle;
         }
@@ -67,53 +68,62 @@ namespace TestApi
         public static bool operator !=(ITestApi lhs, object? rhs) => !(lhs == rhs);
         public partial int GetId()
         {
-            return __PInvoke(_handle);
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "ITestApi_getId", ExactSpelling = true)]
-            static unsafe extern int __PInvoke(nint handle_);
+            unsafe
+            {
+                return __PInvoke(_handle);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "ITestApi_getId", ExactSpelling = true)]
+                static unsafe extern int __PInvoke(nint handle_);
+            }
         }
 
         public partial void SetName(string name)
         {
-            global::SampSharp.OpenMp.Core.Std.StringView __name_native = default;
-            // Setup - Perform required setup.
-            scoped global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.ManagedToNative __name_native__marshaller = new();
-            try
+            unsafe
             {
-                // Marshal - Convert managed data to native data.
-                global::System.Span<byte> __name_native__buffer = stackalloc byte[global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.ManagedToNative.BufferSize];
-                __name_native__marshaller.FromManaged(name, __name_native__buffer);
+                global::SampSharp.OpenMp.Core.Std.StringView __name_native = default;
+                // Setup - Perform required setup.
+                scoped global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.ManagedToNative __name_native__marshaller = new();
+                try
                 {
-                    // PinnedMarshal - Convert managed data to native data that requires the managed data to be pinned.
-                    __name_native = __name_native__marshaller.ToUnmanaged();
-                    __PInvoke(_handle, __name_native);
+                    // Marshal - Convert managed data to native data.
+                    global::System.Span<byte> __name_native__buffer = stackalloc byte[global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.ManagedToNative.BufferSize];
+                    __name_native__marshaller.FromManaged(name, __name_native__buffer);
+                    {
+                        // PinnedMarshal - Convert managed data to native data that requires the managed data to be pinned.
+                        __name_native = __name_native__marshaller.ToUnmanaged();
+                        __PInvoke(_handle, __name_native);
+                    }
                 }
-            }
-            finally
-            {
-                // CleanupCallerAllocated - Perform cleanup of caller allocated resources.
-                __name_native__marshaller.Free();
-            }
+                finally
+                {
+                    // CleanupCallerAllocated - Perform cleanup of caller allocated resources.
+                    __name_native__marshaller.Free();
+                }
 
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "ITestApi_setName", ExactSpelling = true)]
-            static unsafe extern void __PInvoke(nint handle_, global::SampSharp.OpenMp.Core.Std.StringView name);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "ITestApi_setName", ExactSpelling = true)]
+                static unsafe extern void __PInvoke(nint handle_, global::SampSharp.OpenMp.Core.Std.StringView name);
+            }
         }
 
         public partial bool IsActive()
         {
-            bool __retVal = default;
-            global::SampSharp.OpenMp.Core.BlittableBoolean __retVal_native = default;
+            unsafe
             {
-                __retVal_native = __PInvoke(_handle);
-            }
+                bool __retVal = default;
+                global::SampSharp.OpenMp.Core.BlittableBoolean __retVal_native = default;
+                {
+                    __retVal_native = __PInvoke(_handle);
+                }
 
-            // Unmarshal - Convert native data to managed data.
-            __retVal = global::SampSharp.OpenMp.Core.Std.BooleanMarshaller.NativeToManaged.ConvertToManaged(__retVal_native)!;
-            return __retVal;
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "ITestApi_isActive", ExactSpelling = true)]
-            static unsafe extern global::SampSharp.OpenMp.Core.BlittableBoolean __PInvoke(nint handle_);
+                // Unmarshal - Convert native data to managed data.
+                __retVal = global::SampSharp.OpenMp.Core.Std.BooleanMarshaller.NativeToManaged.ConvertToManaged(__retVal_native)!;
+                return __retVal;
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "ITestApi_isActive", ExactSpelling = true)]
+                static unsafe extern global::SampSharp.OpenMp.Core.BlittableBoolean __PInvoke(nint handle_);
+            }
         }
 
         /// <summary>Represents the managed interface implemented by its unmanaged counterpart.</summary>

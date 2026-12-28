@@ -62,10 +62,11 @@ public static class CreationMembersGenerator
                 SingletonSeparatedList(
                     Parameter(Identifier("handle")).WithType(ParseTypeName("nint"))
                 )))
-            .WithModifiers(TokenList(Token(SyntaxKind.PublicKeyword)))
+            .WithModifiers(TokenList(Token(SyntaxKind.PublicKeyword), Token(SyntaxKind.UnsafeKeyword)))
             .WithLeadingTrivia(
                 DocsStructConstructor(
-                    ctx.Type, 
+                    ctx.Type,
+                    "The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.",
                     new ParameterDoc(
                         "handle",
                         "A pointer to the unmanaged interface.")))

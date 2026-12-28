@@ -11,9 +11,12 @@ public class TestActorSystem : ISystem
     [Event]
     public void OnGameModeInit(IWorldService world, IEntityManager entityManager)
     {
-        var actor = world.CreateActor(1, new Vector3(15, 0, 5), 0);
+        unsafe
+        {
+            var actor = world.CreateActor(1, new Vector3(15, 0, 5), 0);
 
-        var spawn = ((IActor)actor).GetSpawnData();
+            var spawn = ((IActor)actor).GetSpawnData();
+        }
     }
 
 }

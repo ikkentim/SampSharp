@@ -22,6 +22,9 @@ internal sealed class TickingSystem : DisposableSystem, ICoreEventHandler
         _tickers = new ITickingSystem[tickers.Length];
         Array.Copy(tickers, _tickers, tickers.Length);
         
-        AddDisposable(environment.AddEventHandler(x => x.GetEventDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.AddEventHandler(x => x.GetEventDispatcher(), this));
+        }
     }
 }

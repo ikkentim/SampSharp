@@ -15,19 +15,22 @@ public readonly partial struct INetworkQueryExtension
     /// <param name="rule">The name of the rule.</param>
     /// <param name="value">The value of the rule.</param>
     /// <returns><c>true</c> if the rule was added successfully; otherwise, <c>false</c>.</returns>
-    public partial bool AddRule(string rule, string value);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool AddRule(string rule, string value);
 
     /// <summary>
     /// Removes a query rule from the server's query response.
     /// </summary>
     /// <param name="rule">The name of the rule to remove.</param>
     /// <returns><c>true</c> if the rule was removed successfully; otherwise, <c>false</c>.</returns>
-    public partial bool RemoveRule(string rule);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool RemoveRule(string rule);
 
     /// <summary>
     /// Checks if a query rule is valid.
     /// </summary>
     /// <param name="rule">The name of the rule to check.</param>
     /// <returns><c>true</c> if the rule is valid; otherwise, <c>false</c>.</returns>
-    public partial bool IsValidRule(string rule);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool IsValidRule(string rule);
 }

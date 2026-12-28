@@ -3,6 +3,7 @@ using System.Net;
 using System.Numerics;
 using JetBrains.Annotations;
 using SampSharp.OpenMp.Core.Api;
+using SampSharp.OpenMp.Core.RobinHood;
 
 namespace SampSharp.Entities.SAMP;
 
@@ -36,12 +37,15 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerCheckpointData>();
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing checkpoint data");
+                var data = Resource.QueryExtension<IPlayerCheckpointData>();
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing checkpoint data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -50,12 +54,15 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerVehicleData>();
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing vehicle data");
+                var data = Resource.QueryExtension<IPlayerVehicleData>();
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing vehicle data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -63,13 +70,16 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerObjectData>();
-
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing object data");
+                var data = Resource.QueryExtension<IPlayerObjectData>();
+
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing object data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -77,13 +87,16 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerMenuData>();
-
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing menu data");
+                var data = Resource.QueryExtension<IPlayerMenuData>();
+
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing menu data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -91,13 +104,16 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerConsoleData>();
-
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing console data");
+                var data = Resource.QueryExtension<IPlayerConsoleData>();
+
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing console data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -105,12 +121,15 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerTextDrawData>();
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing text draw data");
+                var data = Resource.QueryExtension<IPlayerTextDrawData>();
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing text draw data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -118,12 +137,15 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerClassData>();
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing class data");
+                var data = Resource.QueryExtension<IPlayerClassData>();
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing class data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -131,12 +153,15 @@ public class Player : WorldEntity
     {
         get
         {
-            var data = Resource.QueryExtension<IPlayerRecordingData>();
-            if (data == null)
+            unsafe
             {
-                throw new InvalidOperationException("Missing recording data");
+                var data = Resource.QueryExtension<IPlayerRecordingData>();
+                if (data == null)
+                {
+                    throw new InvalidOperationException("Missing recording data");
+                }
+                return data;
             }
-            return data;
         }
     }
 
@@ -145,7 +170,13 @@ public class Player : WorldEntity
     /// </summary>
     public virtual string Name
     {
-        get => Resource.GetName();
+        get
+        {
+            unsafe
+            {
+                return Resource.GetName();
+            }
+        }
         [Obsolete("Use SetName(string) instead")]
         set => SetName(value);
     }
@@ -164,8 +195,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual int Interior
     {
-        get => (int)Resource.GetInterior();
-        set => Resource.SetInterior((uint)value);
+        get
+        {
+            unsafe
+            {
+                return (int)Resource.GetInterior();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetInterior((uint)value);
+            }
+        }
     }
 
     /// <summary>
@@ -173,8 +216,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual float Health
     {
-        get => Resource.GetHealth();
-        set => Resource.SetHealth(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetHealth();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetHealth(value);
+            }
+        }
     }
 
     /// <summary>
@@ -182,24 +237,63 @@ public class Player : WorldEntity
     /// </summary>
     public virtual float Armour
     {
-        get => Resource.GetArmour();
-        set => Resource.SetArmour(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetArmour();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetArmour(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets the ammunition of the <see cref="Weapon" /> this player is currently holding.
     /// </summary>
-    public virtual int WeaponAmmo => Resource.GetArmedWeaponAmmo();
+    public virtual int WeaponAmmo
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetArmedWeaponAmmo();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="WeaponState" /> of the <see cref="Weapon" /> this player is currently holding.
     /// </summary>
-    public virtual WeaponState WeaponState => (WeaponState)Resource.GetAimData().weaponState;
+    public virtual WeaponState WeaponState
+    {
+        get
+        {
+            unsafe
+            {
+                return (WeaponState)Resource.GetAimData().weaponState;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Weapon" /> this player is currently holding.
     /// </summary>
-    public virtual Weapon Weapon => (Weapon)Resource.GetArmedWeapon();
+    public virtual Weapon Weapon
+    {
+        get
+        {
+            unsafe
+            {
+                return (Weapon)Resource.GetArmedWeapon();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Player" /> this player is aiming at.
@@ -208,12 +302,15 @@ public class Player : WorldEntity
     {
         get
         {
-            var player = Resource.GetTargetPlayer();
-            if (!player.HasValue)
+            unsafe
             {
-                return null;
+                var player = Resource.GetTargetPlayer();
+                if (!player.HasValue)
+                {
+                    return null;
+                }
+                return _entityProvider.GetComponent(player);
             }
-            return _entityProvider.GetComponent(player);
         }
     }
 
@@ -222,8 +319,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual int Team
     {
-        get => Resource.GetTeam();
-        set => Resource.SetTeam(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetTeam();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetTeam(value);
+            }
+        }
     }
 
     /// <summary>
@@ -231,8 +340,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual int Score
     {
-        get => Resource.GetScore();
-        set => Resource.SetScore(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetScore();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetScore(value);
+            }
+        }
     }
 
     /// <summary>
@@ -240,8 +361,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual int DrunkLevel
     {
-        get => Resource.GetDrunkLevel();
-        set => Resource.SetDrunkLevel(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetDrunkLevel();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetDrunkLevel(value);
+            }
+        }
     }
 
     /// <summary>
@@ -249,8 +382,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual Color Color
     {
-        get => Resource.GetColour();
-        set => Resource.SetColour(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetColour();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetColour(value);
+            }
+        }
     }
 
     /// <summary>
@@ -258,8 +403,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual int Skin
     {
-        get => Resource.GetSkin();
-        set => Resource.SetSkin(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetSkin();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetSkin(value);
+            }
+        }
     }
 
     /// <summary>
@@ -267,14 +424,35 @@ public class Player : WorldEntity
     /// </summary>
     public virtual int Money
     {
-        get => Resource.GetMoney();
-        set => Resource.SetMoney(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetMoney();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetMoney(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets the <see cref="PlayerState" /> of this player.
     /// </summary>
-    public virtual PlayerState State => (PlayerState)Resource.GetState();
+    public virtual PlayerState State
+    {
+        get
+        {
+            unsafe
+            {
+                return (PlayerState)Resource.GetState();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the IP of this player as a string.
@@ -284,25 +462,64 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets the <see cref="IPAddress" /> of this player.
     /// </summary>
-    public virtual IPAddress IpAddress => Resource.GetNetworkData().Value.PeerNetworkID.Address.ToAddress();
+    public virtual IPAddress IpAddress
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetNetworkData().Value.PeerNetworkID.Address.ToAddress();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the end point (<see cref="IPAddress" /> and port) of this player.
     /// </summary>
-    public virtual IPEndPoint EndPoint => Resource.GetNetworkData().Value.PeerNetworkID.ToEndpoint();
+    public virtual IPEndPoint EndPoint
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetNetworkData().Value.PeerNetworkID.ToEndpoint();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the ping of this player.
     /// </summary>
-    public virtual int Ping => (int)Resource.GetPing();
+    public virtual int Ping
+    {
+        get
+        {
+            unsafe
+            {
+                return (int)Resource.GetPing();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the wanted level of this player.
     /// </summary>
     public virtual int WantedLevel
     {
-        get => (int)Resource.GetWantedLevel();
-        set => Resource.SetWantedLevel((uint)value);
+        get
+        {
+            unsafe
+            {
+                return (int)Resource.GetWantedLevel();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetWantedLevel((uint)value);
+            }
+        }
     }
 
     /// <summary>
@@ -310,8 +527,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual FightStyle FightStyle
     {
-        get => (FightStyle)Resource.GetFightingStyle();
-        set => Resource.SetFightingStyle((PlayerFightingStyle)value);
+        get
+        {
+            unsafe
+            {
+                return (FightStyle)Resource.GetFightingStyle();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetFightingStyle((PlayerFightingStyle)value);
+            }
+        }
     }
 
     /// <summary>
@@ -319,8 +548,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual Vector3 Velocity
     {
-        get => Resource.GetVelocity();
-        set => Resource.SetVelocity(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVelocity();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVelocity(value);
+            }
+        }
     }
 
     /// <summary>
@@ -338,22 +579,46 @@ public class Player : WorldEntity
                 return -1;
             }
 
-            return data.GetSeat();
+            unsafe
+            {
+                return data.GetSeat();
+            }
         }
     }
 
     /// <summary>
     /// Gets the animation index of the animation this player is currently playing.
     /// </summary>
-    public virtual int AnimationIndex => Resource.GetAnimationData().ID;
+    public virtual int AnimationIndex
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetAnimationData().ID;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the <see cref="SpecialAction" /> of this player.
     /// </summary>
     public virtual SpecialAction SpecialAction
     {
-        get => (SpecialAction)Resource.GetAction();
-        set => Resource.SetAction((PlayerSpecialAction)value);
+        get
+        {
+            unsafe
+            {
+                return (SpecialAction)Resource.GetAction();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetAction((PlayerSpecialAction)value);
+            }
+        }
     }
 
     /// <summary>
@@ -372,31 +637,76 @@ public class Player : WorldEntity
     {
         get
         {
-            var camPos = Resource.GetAimData().camPos;
-            return camPos != Vector3.Zero ? camPos : Resource.GetCameraPosition();
+            unsafe
+            {
+                var camPos = Resource.GetAimData().camPos;
+                return camPos != Vector3.Zero ? camPos : Resource.GetCameraPosition();
+            }
         }
-        set => Resource.SetCameraPosition(value);
+        set
+        {
+            unsafe
+            {
+                Resource.SetCameraPosition(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets the front <see cref="Vector3" /> of this player's camera.
     /// </summary>
-    public virtual Vector3 CameraFrontVector => Resource.GetAimData().camFrontVector;
+    public virtual Vector3 CameraFrontVector
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetAimData().camFrontVector;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="CameraMode" /> of this player's camera.
     /// </summary>
-    public virtual CameraMode CameraMode => (CameraMode)Resource.GetAimData().camMode;
+    public virtual CameraMode CameraMode
+    {
+        get
+        {
+            unsafe
+            {
+                return (CameraMode)Resource.GetAimData().camMode;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Actor" /> this player is aiming at.
     /// </summary>
-    public virtual Actor? TargetActor => _entityProvider.GetComponent(Resource.GetTargetActor());
+    public virtual Actor? TargetActor
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(Resource.GetTargetActor());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="GlobalObject" /> the camera of this player is pointing at.
     /// </summary>
-    public virtual GlobalObject? CameraTargetGlobalObject => _entityProvider.GetComponent(Resource.GetCameraTargetObject());
+    public virtual GlobalObject? CameraTargetGlobalObject
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(Resource.GetCameraTargetObject());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="PlayerObject" /> the camera of this player is pointing at.
@@ -406,17 +716,44 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets the <see cref="Vehicle" /> the camera of this player is pointing at.
     /// </summary>
-    public virtual Vehicle? CameraTargetVehicle => _entityProvider.GetComponent(Resource.GetCameraTargetVehicle());
+    public virtual Vehicle? CameraTargetVehicle
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(Resource.GetCameraTargetVehicle());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Player" /> the camera of this player is pointing at.
     /// </summary>
-    public virtual Player? CameraTargetPlayer => _entityProvider.GetComponent(Resource.GetCameraTargetPlayer());
+    public virtual Player? CameraTargetPlayer
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(Resource.GetCameraTargetPlayer());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Actor" /> the camera of this player is pointing at.
     /// </summary>
-    public virtual Actor? CameraTargetActor => _entityProvider.GetComponent(Resource.GetCameraTargetActor());
+    public virtual Actor? CameraTargetActor
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(Resource.GetCameraTargetActor());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the entity (<see cref="Player" />, <see cref="PlayerObject" />, object, <see cref="Vehicle" /> or <see cref="Actor" />) the camera of this player is pointing at.
@@ -435,12 +772,30 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets a value indicating whether this player is in a checkpoint.
     /// </summary>
-    public virtual bool InCheckpoint => CheckpointData.GetCheckpoint().IsPlayerInside();
+    public virtual bool InCheckpoint
+    {
+        get
+        {
+            unsafe
+            {
+                return CheckpointData.GetCheckpoint().IsPlayerInside();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this player is in a race checkpoint.
     /// </summary>
-    public virtual bool InRaceCheckpoint => CheckpointData.GetRaceCheckpoint().IsPlayerInside();
+    public virtual bool InRaceCheckpoint
+    {
+        get
+        {
+            unsafe
+            {
+                return CheckpointData.GetRaceCheckpoint().IsPlayerInside();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Component" /> (object or vehicle) that this player is surfing.
@@ -449,14 +804,17 @@ public class Player : WorldEntity
     {
         get
         {
-            var surf = Resource.GetSurfingData();
-            return surf.Type switch
+            unsafe
             {
-                PlayerSurfingData.SurfType.Vehicle => _entityProvider.GetVehicle(surf.ID),
-                PlayerSurfingData.SurfType.Object => _entityProvider.GetObject(surf.ID),
-                PlayerSurfingData.SurfType.PlayerObject => _entityProvider.GetPlayerObject(this, surf.ID),
-                _ => null
-            };
+                var surf = Resource.GetSurfingData();
+                return surf.Type switch
+                {
+                    PlayerSurfingData.SurfType.Vehicle => _entityProvider.GetVehicle(surf.ID),
+                    PlayerSurfingData.SurfType.Object => _entityProvider.GetObject(surf.ID),
+                    PlayerSurfingData.SurfType.PlayerObject => _entityProvider.GetPlayerObject(this, surf.ID),
+                    _ => null
+                };
+            }
         }
     }
 
@@ -464,7 +822,16 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets the <see cref="Vehicle" /> this player is currently in.
     /// </summary>
-    public virtual Vehicle? Vehicle => _entityProvider.GetComponent(VehicleData.GetVehicle());
+    public virtual Vehicle? Vehicle
+    {
+        get
+        {
+            unsafe
+            {
+                return _entityProvider.GetComponent(VehicleData.GetVehicle());
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Menu" /> this player is currently in.
@@ -473,20 +840,41 @@ public class Player : WorldEntity
     {
         get
         {
-            var menuId = MenuData.GetMenuID();
-            return menuId == OpenMpConstants.INVALID_MENU_ID ? null : _entityProvider.GetMenu(menuId);
+            unsafe
+            {
+                var menuId = MenuData.GetMenuID();
+                return menuId == OpenMpConstants.INVALID_MENU_ID ? null : _entityProvider.GetMenu(menuId);
+            }
         }
     }
 
     /// <summary>
     /// Gets a value indicating whether this player is a bot (NPC).
     /// </summary>
-    public virtual bool IsNpc => Resource.IsBot();
+    public virtual bool IsNpc
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsBot();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this player is logged into RCON.
     /// </summary>
-    public virtual bool IsAdmin => ConsoleData.HasConsoleAccess();
+    public virtual bool IsAdmin
+    {
+        get
+        {
+            unsafe
+            {
+                return ConsoleData.HasConsoleAccess();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this player is alive.
@@ -496,12 +884,30 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets this player's global computer identifier string.
     /// </summary>
-    public virtual string Gpci => Resource.GetSerial();
+    public virtual string Gpci
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetSerial();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this player is selecting a text draw.
     /// </summary>
-    public virtual bool IsSelectingTextDraw => TextDrawData.IsSelecting();
+    public virtual bool IsSelectingTextDraw
+    {
+        get
+        {
+            unsafe
+            {
+                return TextDrawData.IsSelecting();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="TimeSpan" /> this player has been connected to the server.
@@ -510,8 +916,11 @@ public class Player : WorldEntity
     {
         get
         {
-            var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
-            return TimeSpan.FromMilliseconds(stats.ConnectionElapsedTime);
+            unsafe
+            {
+                var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
+                return TimeSpan.FromMilliseconds(stats.ConnectionElapsedTime);
+            }
         }
     }
 
@@ -522,8 +931,11 @@ public class Player : WorldEntity
     {
         get
         {
-            var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
-            return (int)stats.MessagesReceived;
+            unsafe
+            {
+                var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
+                return (int)stats.MessagesReceived;
+            }
         }
     }
 
@@ -534,8 +946,11 @@ public class Player : WorldEntity
     {
         get
         {
-            var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
-            return (int)stats.MessagesReceivedPerSecond;
+            unsafe
+            {
+                var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
+                return (int)stats.MessagesReceivedPerSecond;
+            }
         }
     }
 
@@ -546,8 +961,11 @@ public class Player : WorldEntity
     {
         get
         {
-            var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
-            return (int)stats.MessagesSent;
+            unsafe
+            {
+                var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
+                return (int)stats.MessagesSent;
+            }
         }
     }
 
@@ -558,8 +976,11 @@ public class Player : WorldEntity
     {
         get
         {
-            var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
-            return (int)stats.BytesReceived;
+            unsafe
+            {
+                var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
+                return (int)stats.BytesReceived;
+            }
         }
     }
 
@@ -570,8 +991,11 @@ public class Player : WorldEntity
     {
         get
         {
-            var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
-            return (int)stats.TotalBytesSent;
+            unsafe
+            {
+                var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
+                return (int)stats.TotalBytesSent;
+            }
         }
     }
 
@@ -582,34 +1006,76 @@ public class Player : WorldEntity
     {
         get
         {
-            var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
-            return (ConnectionStatus)stats.ConnectMode;
+            unsafe
+            {
+                var stats = Resource.GetNetworkData().Value.Network.GetStatistics(Resource);
+                return (ConnectionStatus)stats.ConnectMode;
+            }
         }
     }
 
     /// <summary>
     /// Gets the aspect ratio of this player's camera.
     /// </summary>
-    public virtual float AspectCameraRatio => Resource.GetAimData().aspectRatio;
+    public virtual float AspectCameraRatio
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetAimData().aspectRatio;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the game camera zoom level for this player.
     /// </summary>
-    public virtual float CameraZoom => Resource.GetAimData().camZoom;
+    public virtual float CameraZoom
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetAimData().camZoom;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets this player's gravity.
     /// </summary>
     public virtual float Gravity
     {
-        get => Resource.GetGravity();
-        set => Resource.SetGravity(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetGravity();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetGravity(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets a value indicating whether this player is using the official Rockstar/SA-MP client (as opposed to open.mp, mobile/PSP, or an unofficial fork).
     /// </summary>
-    public virtual bool IsUsingOfficialClient => Resource.IsUsingOfficialClient();
+    public virtual bool IsUsingOfficialClient
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsUsingOfficialClient();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this player is using the open.mp client.
@@ -619,12 +1085,30 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets this player's <see cref="SampSharp.OpenMp.Core.Api.ClientVersion" />.
     /// </summary>
-    public virtual ClientVersion ClientVersion => Resource.GetClientVersion();
+    public virtual ClientVersion ClientVersion
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetClientVersion();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets this player's client version name.
     /// </summary>
-    public virtual string ClientVersionName => Resource.GetClientVersionName();
+    public virtual string ClientVersionName
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetClientVersionName();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets a value indicating whether ghost mode is enabled for this player.
@@ -632,8 +1116,20 @@ public class Player : WorldEntity
     /// <remarks>When enabled, other players will pass through this player as if they were not there.</remarks>
     public virtual bool IsGhostModeEnabled
     {
-        get => Resource.IsGhostModeEnabled();
-        set => Resource.ToggleGhostMode(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.IsGhostModeEnabled();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.ToggleGhostMode(value);
+            }
+        }
     }
 
     /// <summary>
@@ -641,8 +1137,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual bool AreWeaponsAllowed
     {
-        get => Resource.AreWeaponsAllowed();
-        set => Resource.AllowWeapons(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.AreWeaponsAllowed();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.AllowWeapons(value);
+            }
+        }
     }
 
     /// <summary>
@@ -650,8 +1158,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual bool IsTeleportAllowed
     {
-        get => Resource.IsTeleportAllowed();
-        set => Resource.AllowTeleport(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.IsTeleportAllowed();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.AllowTeleport(value);
+            }
+        }
     }
 
     /// <summary>
@@ -659,8 +1179,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual Vector4 WorldBounds
     {
-        get => Resource.GetWorldBounds();
-        set => Resource.SetWorldBounds(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetWorldBounds();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetWorldBounds(value);
+            }
+        }
     }
 
     /// <summary>
@@ -668,8 +1200,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual bool HasWidescreen
     {
-        get => Resource.HasWidescreen();
-        set => Resource.UseWidescreen(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.HasWidescreen();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.UseWidescreen(value);
+            }
+        }
     }
 
     /// <summary>
@@ -677,8 +1221,20 @@ public class Player : WorldEntity
     /// </summary>
     public virtual int Weather
     {
-        get => Resource.GetWeather();
-        set => Resource.SetWeather(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetWeather();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetWeather(value);
+            }
+        }
     }
 
     /// <summary>
@@ -688,9 +1244,20 @@ public class Player : WorldEntity
     {
         get
         {
-            foreach (var raw in Resource.StreamedForPlayers())
+            FlatPtrHashSet<IPlayer> players;
+            unsafe
             {
-                var component = _entityProvider.GetComponent(raw);
+                players = Resource.StreamedForPlayers();
+            }
+
+            foreach (var raw in players)
+            {
+                Player? component;
+                unsafe
+                {
+                    component = _entityProvider.GetComponent(raw);
+                }
+
                 if (component != null)
                 {
                     yield return component;
@@ -702,15 +1269,41 @@ public class Player : WorldEntity
     /// <summary>
     /// Gets the number of default world objects that have been removed for this player.
     /// </summary>
-    public virtual int DefaultObjectsRemoved => Resource.GetDefaultObjectsRemoved();
+    public virtual int DefaultObjectsRemoved
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetDefaultObjectsRemoved();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this player is in the process of being kicked.
     /// </summary>
-    public virtual bool IsBeingKicked => Resource.GetKickStatus();
+    public virtual bool IsBeingKicked
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetKickStatus();
+            }
+        }
+    }
 
-    private IPlayerCustomModelsData? CustomModelsData =>
-        Resource.TryQueryExtension<IPlayerCustomModelsData>(out var data) ? data : null;
+    private IPlayerCustomModelsData? CustomModelsData
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.TryQueryExtension<IPlayerCustomModelsData>(out var data) ? data : null;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the active custom skin model ID for this player, or <see langword="null" /> if no custom skin is set.
@@ -719,15 +1312,21 @@ public class Player : WorldEntity
     {
         get
         {
-            var skin = CustomModelsData?.GetCustomSkin() ?? 0;
-            return skin == 0 ? null : skin;
+            unsafe
+            {
+                var skin = CustomModelsData?.GetCustomSkin() ?? 0;
+                return skin == 0 ? null : skin;
+            }
         }
         set
         {
-            if (value.HasValue)
+            unsafe
             {
-                var data = CustomModelsData ?? throw new InvalidOperationException("Custom models component is not loaded");
-                data.SetCustomSkin(value.Value);
+                if (value.HasValue)
+                {
+                    var data = CustomModelsData ?? throw new InvalidOperationException("Custom models component is not loaded");
+                    data.SetCustomSkin(value.Value);
+                }
             }
         }
     }
@@ -739,15 +1338,18 @@ public class Player : WorldEntity
     /// <exception cref="InvalidPlayerNameException">Thrown if the <paramref name="name" /> is invalid or already in use.</exception>
     public virtual void SetName(string name)
     {
-        ArgumentNullException.ThrowIfNull(name);
-
-        var result = Resource.SetName(name);
-        switch (result)
+        unsafe
         {
-            case EPlayerNameStatus.Invalid:
-                throw new InvalidPlayerNameException("Player name is invalid");
-            case EPlayerNameStatus.Taken:
-                throw new InvalidPlayerNameException("Player name is already in use");
+            ArgumentNullException.ThrowIfNull(name);
+
+            var result = Resource.SetName(name);
+            switch (result)
+            {
+                case EPlayerNameStatus.Invalid:
+                    throw new InvalidPlayerNameException("Player name is invalid");
+                case EPlayerNameStatus.Taken:
+                    throw new InvalidPlayerNameException("Player name is already in use");
+            }
         }
     }
 
@@ -774,7 +1376,10 @@ public class Player : WorldEntity
 
         var info = new PlayerClass(team, skin, position, rotation, new WeaponSlots(weapons));
 
-        ClassData.SetSpawnInfo(ref info);
+        unsafe
+        {
+            ClassData.SetSpawnInfo(ref info);
+        }
     }
 
     /// <summary>
@@ -786,7 +1391,10 @@ public class Player : WorldEntity
         ArgumentNullException.ThrowIfNull(spawnData);
 
         var data = spawnData.ToOmpData();
-        ClassData.SetSpawnInfo(ref data);
+        unsafe
+        {
+            ClassData.SetSpawnInfo(ref data);
+        }
     }
 
     /// <summary>
@@ -795,8 +1403,11 @@ public class Player : WorldEntity
     /// <returns>A <see cref="PlayerSpawnData"/> instance containing the player's spawn position, orientation, and related data.</returns>
     public virtual PlayerSpawnData GetSpawnInfo()
     {
-        var data = ClassData.GetClass().Value;
-        return PlayerSpawnData.FromOmpData(ref data);
+        unsafe
+        {
+            var data = ClassData.GetClass().Value;
+            return PlayerSpawnData.FromOmpData(ref data);
+        }
     }
 
     /// <summary>
@@ -805,13 +1416,19 @@ public class Player : WorldEntity
     /// <returns>A <see cref="NetworkStats" /> object containing the player's network statistics.</returns>
     public NetworkStats GetNetworkStats()
     {
-        return new NetworkStats(Resource.GetNetworkData().Value.Network.GetStatistics(Resource));
+        unsafe
+        {
+            return new NetworkStats(Resource.GetNetworkData().Value.Network.GetStatistics(Resource));
+        }
     }
 
     /// <summary>(Re)Spawns a player.</summary>
     public virtual void Spawn()
     {
-        Resource.Spawn();
+        unsafe
+        {
+            Resource.Spawn();
+        }
     }
 
     /// <summary>
@@ -819,7 +1436,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void PutCameraBehindPlayer()
     {
-        Resource.SetCameraBehind();
+        unsafe
+        {
+            Resource.SetCameraBehind();
+        }
     }
 
     /// <summary>
@@ -828,7 +1448,10 @@ public class Player : WorldEntity
     /// <param name="position">The position to move this player to as a <see cref="Vector3" />.</param>
     public virtual void SetPositionFindZ(Vector3 position)
     {
-        Resource.SetPositionFindZ(position);
+        unsafe
+        {
+            Resource.SetPositionFindZ(position);
+        }
     }
 
     /// <summary>
@@ -862,7 +1485,10 @@ public class Player : WorldEntity
     public virtual bool IsPlayerStreamedIn(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.IsStreamedInForPlayer(player);
+        unsafe
+        {
+            return Resource.IsStreamedInForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -872,7 +1498,10 @@ public class Player : WorldEntity
     /// <param name="ammo">The amount of ammunition to set.</param>
     public virtual void SetAmmo(Weapon weapon, int ammo)
     {
-        Resource.SetWeaponAmmo(new WeaponSlotData((byte)weapon, ammo));
+        unsafe
+        {
+            Resource.SetWeaponAmmo(new WeaponSlotData((byte)weapon, ammo));
+        }
     }
 
     /// <summary>
@@ -882,7 +1511,10 @@ public class Player : WorldEntity
     /// <param name="ammo">The amount of ammunition to give with the weapon.</param>
     public virtual void GiveWeapon(Weapon weapon, int ammo)
     {
-        Resource.GiveWeapon(new WeaponSlotData((byte)weapon, ammo));
+        unsafe
+        {
+            Resource.GiveWeapon(new WeaponSlotData((byte)weapon, ammo));
+        }
     }
 
 
@@ -891,7 +1523,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void ResetWeapons()
     {
-        Resource.ResetWeapons();
+        unsafe
+        {
+            Resource.ResetWeapons();
+        }
     }
 
     /// <summary>
@@ -900,7 +1535,10 @@ public class Player : WorldEntity
     /// <param name="weapon">The weapon to remove.</param>
     public virtual void RemoveWeapon(Weapon weapon)
     {
-        Resource.RemoveWeapon((byte)weapon);
+        unsafe
+        {
+            Resource.RemoveWeapon((byte)weapon);
+        }
     }
 
     /// <summary>
@@ -909,7 +1547,10 @@ public class Player : WorldEntity
     /// <param name="weapon">The weapon that the player should be armed with.</param>
     public virtual void SetArmedWeapon(Weapon weapon)
     {
-        Resource.SetArmedWeapon((int)weapon);
+        unsafe
+        {
+            Resource.SetArmedWeapon((int)weapon);
+        }
     }
 
     /// <summary>
@@ -920,12 +1561,15 @@ public class Player : WorldEntity
     /// <param name="ammo">The ammunition in the slot, passed by reference.</param>
     public virtual void GetWeaponData(int slot, out Weapon weapon, out int ammo)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(slot, nameof(slot));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(slot, 12, nameof(slot));
+        unsafe
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(slot, nameof(slot));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(slot, 12, nameof(slot));
 
-        var data = Resource.GetWeaponSlot(slot);
-        weapon = (Weapon)data.Id;
-        ammo = data.Ammo;
+            var data = Resource.GetWeaponSlot(slot);
+            weapon = (Weapon)data.Id;
+            ammo = data.Ammo;
+        }
     }
 
     /// <summary>
@@ -934,7 +1578,10 @@ public class Player : WorldEntity
     /// <param name="money">The amount of money to give. Use a negative value to take money.</param>
     public virtual void GiveMoney(int money)
     {
-        Resource.GiveMoney(money);
+        unsafe
+        {
+            Resource.GiveMoney(money);
+        }
     }
 
     /// <summary>
@@ -942,7 +1589,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void ResetMoney()
     {
-        Resource.ResetMoney();
+        unsafe
+        {
+            Resource.ResetMoney();
+        }
     }
 
     /// <summary>
@@ -956,10 +1606,13 @@ public class Player : WorldEntity
     /// <param name="leftRight">The left/right direction value, passed by reference.</param>
     public virtual void GetKeys(out Keys keys, out int upDown, out int leftRight)
     {
-        var data = Resource.GetKeyData();
-        keys = (Keys)data.keys;
-        upDown = data.upDown;
-        leftRight = data.leftRight;
+        unsafe
+        {
+            var data = Resource.GetKeyData();
+            keys = (Keys)data.keys;
+            upDown = data.upDown;
+            leftRight = data.leftRight;
+        }
     }
 
     /// <summary>
@@ -974,7 +1627,10 @@ public class Player : WorldEntity
         ArgumentOutOfRangeException.ThrowIfNegative(minutes, nameof(minutes));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(minutes, 59, nameof(minutes));
 
-        Resource.SetTime(TimeSpan.FromHours(hour), TimeSpan.FromMinutes(minutes));
+        unsafe
+        {
+            Resource.SetTime(TimeSpan.FromHours(hour), TimeSpan.FromMinutes(minutes));
+        }
     }
 
     /// <summary>
@@ -985,7 +1641,10 @@ public class Player : WorldEntity
     /// <param name="minutes">The current <paramref name="minutes" />, passed by reference.</param>
     public virtual void GetTime(out int hour, out int minutes)
     {
-        (hour, minutes) = Resource.GetTime();
+        unsafe
+        {
+            (hour, minutes) = Resource.GetTime();
+        }
     }
 
     /// <summary>
@@ -995,7 +1654,10 @@ public class Player : WorldEntity
     /// <param name="toggle"><see langword="true" /> to show the clock; <see langword="false" /> to hide it.</param>
     public virtual void ToggleClock(bool toggle)
     {
-        Resource.UseClock(toggle);
+        unsafe
+        {
+            Resource.UseClock(toggle);
+        }
     }
 
     /// <summary>
@@ -1014,7 +1676,10 @@ public class Player : WorldEntity
     /// <remarks>The player will not return to class selection until they re-spawn. This can be achieved with <see cref="ToggleSpectating" /></remarks>
     public virtual void ForceClassSelection()
     {
-        Resource.ForceClassSelection();
+        unsafe
+        {
+            Resource.ForceClassSelection();
+        }
     }
 
     /// <summary>
@@ -1023,7 +1688,10 @@ public class Player : WorldEntity
     /// <param name="hoverColor">The <see cref="Color" /> to display when hovering over a text draw.</param>
     public virtual void SelectTextDraw(Color hoverColor)
     {
-        TextDrawData.BeginSelection(hoverColor);
+        unsafe
+        {
+            TextDrawData.BeginSelection(hoverColor);
+        }
     }
 
     /// <summary>
@@ -1031,7 +1699,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void CancelSelectTextDraw()
     {
-        TextDrawData.EndSelection();
+        unsafe
+        {
+            TextDrawData.EndSelection();
+        }
     }
 
     /// <summary>
@@ -1043,7 +1714,10 @@ public class Player : WorldEntity
     public virtual bool PlayCrimeReport(Player suspect, int crime)
     {
         ArgumentNullException.ThrowIfNull(suspect);
-        return Resource.PlayerCrimeReport(suspect, crime);
+        unsafe
+        {
+            return Resource.PlayerCrimeReport(suspect, crime);
+        }
     }
 
     /// <summary>
@@ -1055,7 +1729,10 @@ public class Player : WorldEntity
     public virtual void PlayAudioStream(string url, Vector3 position, float distance)
     {
         ArgumentNullException.ThrowIfNull(url);
-        Resource.PlayAudio(url, true, position, distance);
+        unsafe
+        {
+            Resource.PlayAudio(url, true, position, distance);
+        }
     }
 
     /// <summary>
@@ -1065,7 +1742,10 @@ public class Player : WorldEntity
     public virtual void PlayAudioStream(string url)
     {
         ArgumentNullException.ThrowIfNull(url);
-        Resource.PlayAudio(url);
+        unsafe
+        {
+            Resource.PlayAudio(url);
+        }
     }
 
     /// <summary>
@@ -1074,7 +1754,10 @@ public class Player : WorldEntity
     /// <param name="disable">If <see langword="true" />, <see cref="Vehicle" /> collisions are disabled; if <see langword="false" />, they are enabled.</param>
     public virtual void DisableRemoteVehicleCollisions(bool disable)
     {
-        Resource.SetRemoteVehicleCollisions(!disable);
+        unsafe
+        {
+            Resource.SetRemoteVehicleCollisions(!disable);
+        }
     }
 
     /// <summary>
@@ -1083,7 +1766,10 @@ public class Player : WorldEntity
     /// <param name="enable">If <see langword="true" />, the functionality is enabled; if <see langword="false" />, it is disabled.</param>
     public virtual void EnablePlayerCameraTarget(bool enable)
     {
-        Resource.UseCameraTargeting(enable);
+        unsafe
+        {
+            Resource.UseCameraTargeting(enable);
+        }
     }
 
     /// <summary>
@@ -1091,7 +1777,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void StopAudioStream()
     {
-        Resource.StopAudio();
+        unsafe
+        {
+            Resource.StopAudio();
+        }
     }
 
     /// <summary>
@@ -1101,7 +1790,10 @@ public class Player : WorldEntity
     public virtual void SetShopName(string shopName)
     {
         ArgumentNullException.ThrowIfNull(shopName);
-        Resource.SetShopName(shopName);
+        unsafe
+        {
+            Resource.SetShopName(shopName);
+        }
     }
 
     /// <summary>
@@ -1112,7 +1804,10 @@ public class Player : WorldEntity
     /// <param name="level">The skill level (0-999). Values outside this range will be clamped.</param>
     public virtual void SetSkillLevel(WeaponSkill skill, int level)
     {
-        Resource.SetSkillLevel((PlayerWeaponSkill)skill, level);
+        unsafe
+        {
+            Resource.SetSkillLevel((PlayerWeaponSkill)skill, level);
+        }
     }
 
     /// <summary>
@@ -1137,7 +1832,10 @@ public class Player : WorldEntity
 
         var obj = new ObjectAttachmentSlotData(modelId, (int)bone, offset, rotation, scale, materialColor1, materialColor2);
 
-        ObjectData.SetAttachedObject(index, ref obj);
+        unsafe
+        {
+            ObjectData.SetAttachedObject(index, ref obj);
+        }
 
         return true;
     }
@@ -1154,7 +1852,10 @@ public class Player : WorldEntity
             return false;
         }
 
-        ObjectData.RemoveAttachedObject(index);
+        unsafe
+        {
+            ObjectData.RemoveAttachedObject(index);
+        }
         return true;
     }
 
@@ -1170,7 +1871,10 @@ public class Player : WorldEntity
             return false;
         }
 
-        return ObjectData.HasAttachedObject(index);
+        unsafe
+        {
+            return ObjectData.HasAttachedObject(index);
+        }
     }
 
     /// <summary>
@@ -1185,7 +1889,10 @@ public class Player : WorldEntity
             return false;
         }
 
-        ObjectData.EditAttachedObject(index);
+        unsafe
+        {
+            ObjectData.EditAttachedObject(index);
+        }
 
         return true;
     }
@@ -1215,7 +1922,10 @@ public class Player : WorldEntity
         ArgumentNullException.ThrowIfNull(text);
 
         Colour clr = color;
-        Resource.SetChatBubble(text, ref clr, drawDistance, expireTime);
+        unsafe
+        {
+            Resource.SetChatBubble(text, ref clr, drawDistance, expireTime);
+        }
     }
 
     /// <summary>
@@ -1227,7 +1937,10 @@ public class Player : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(vehicle);
 
-        ((IVehicle)vehicle).PutPlayer(Resource, seatId);
+        unsafe
+        {
+            ((IVehicle)vehicle).PutPlayer(Resource, seatId);
+        }
     }
 
     /// <summary>
@@ -1251,7 +1964,10 @@ public class Player : WorldEntity
     /// </remarks>
     public virtual void RemoveFromVehicle(bool force = false)
     {
-        Resource.RemoveFromVehicle(force);
+        unsafe
+        {
+            Resource.RemoveFromVehicle(force);
+        }
     }
 
     /// <summary>
@@ -1260,7 +1976,10 @@ public class Player : WorldEntity
     /// <param name="toggle"><see langword="true" /> to unfreeze the player; <see langword="false" /> to freeze them.</param>
     public virtual void ToggleControllable(bool toggle)
     {
-        Resource.SetControllable(toggle);
+        unsafe
+        {
+            Resource.SetControllable(toggle);
+        }
     }
 
     /// <summary>
@@ -1270,7 +1989,10 @@ public class Player : WorldEntity
     /// <param name="point">Point for the sound to play at as a <see cref="Vector3" />.</param>
     public virtual void PlaySound(int soundId, Vector3 point)
     {
-        Resource.PlaySound(soundId, point);
+        unsafe
+        {
+            Resource.PlaySound(soundId, point);
+        }
     }
 
     /// <summary>
@@ -1279,7 +2001,10 @@ public class Player : WorldEntity
     /// <param name="soundId">The sound to play.</param>
     public virtual void PlaySound(int soundId)
     {
-        Resource.PlaySound(soundId, new Vector3());
+        unsafe
+        {
+            Resource.PlaySound(soundId, new Vector3());
+        }
     }
 
     /// <summary>
@@ -1307,7 +2032,10 @@ public class Player : WorldEntity
 
         var anim = new AnimationData(fDelta, loop, lockX, lockY, freeze, (uint)time.TotalMilliseconds, animationLibrary, animationName);
 
-        Resource.ApplyAnimation(anim, (OpenMp.Core.Api.PlayerAnimationSyncType)syncType);
+        unsafe
+        {
+            Resource.ApplyAnimation(anim, (OpenMp.Core.Api.PlayerAnimationSyncType)syncType);
+        }
     }
 
     /// <inheritdoc cref="ApplyAnimation(string, string, float, bool, bool, bool, bool, TimeSpan, PlayerAnimationSyncType)" />
@@ -1347,7 +2075,10 @@ public class Player : WorldEntity
     /// </param>
     public virtual void ClearAnimations(PlayerAnimationSyncType syncType = PlayerAnimationSyncType.NoSync)
     {
-        Resource.ClearAnimations((OpenMp.Core.Api.PlayerAnimationSyncType)syncType);
+        unsafe
+        {
+            Resource.ClearAnimations((OpenMp.Core.Api.PlayerAnimationSyncType)syncType);
+        }
     }
 
     /// <summary>
@@ -1358,10 +2089,13 @@ public class Player : WorldEntity
     /// <returns><see langword="true" /> on success; otherwise, <see langword="false" />.</returns>
     public virtual bool GetAnimationName(out string? animationLibrary, out string? animationName)
     {
-        var anim = Resource.GetAnimationData();
-        var id = anim.ID;
-        (animationLibrary, animationName) = Animation.GetAnimation(id);
-        return true;
+        unsafe
+        {
+            var anim = Resource.GetAnimationData();
+            var id = anim.ID;
+            (animationLibrary, animationName) = Animation.GetAnimation(id);
+            return true;
+        }
     }
 
     /// <summary>
@@ -1374,10 +2108,13 @@ public class Player : WorldEntity
     /// <param name="size">The checkpoint radius.</param>
     public virtual void SetCheckpoint(Vector3 point, float size)
     {
-        var cp = CheckpointData.GetCheckpoint();
-        cp.SetPosition(ref point);
-        cp.SetRadius(size);
-        cp.Enable();
+        unsafe
+        {
+            var cp = CheckpointData.GetCheckpoint();
+            cp.SetPosition(ref point);
+            cp.SetRadius(size);
+            cp.Enable();
+        }
     }
 
     /// <summary>
@@ -1385,7 +2122,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void DisableCheckpoint()
     {
-        CheckpointData.GetCheckpoint().Disable();
+        unsafe
+        {
+            CheckpointData.GetCheckpoint().Disable();
+        }
     }
 
     /// <summary>
@@ -1397,12 +2137,15 @@ public class Player : WorldEntity
     /// <param name="size">The checkpoint radius (diameter).</param>
     public virtual void SetRaceCheckpoint(CheckpointType type, Vector3 point, Vector3 nextPosition, float size)
     {
-        var cp = CheckpointData.GetRaceCheckpoint();
-        cp.SetPosition(ref point);
-        cp.SetType((RaceCheckpointType)type);
-        cp.SetRadius(size);
-        cp.SetNextPosition(ref nextPosition);
-        cp.Enable();
+        unsafe
+        {
+            var cp = CheckpointData.GetRaceCheckpoint();
+            cp.SetPosition(ref point);
+            cp.SetType((RaceCheckpointType)type);
+            cp.SetRadius(size);
+            cp.SetNextPosition(ref nextPosition);
+            cp.Enable();
+        }
     }
 
     /// <summary>
@@ -1410,7 +2153,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void DisableRaceCheckpoint()
     {
-        CheckpointData.GetRaceCheckpoint().Disable();
+        unsafe
+        {
+            CheckpointData.GetRaceCheckpoint().Disable();
+        }
     }
 
     /// <summary>
@@ -1437,7 +2183,10 @@ public class Player : WorldEntity
     public virtual void SetPlayerMarker(Player player, Color color)
     {
         ArgumentNullException.ThrowIfNull(player);
-        Resource.SetOtherColour(player, color);
+        unsafe
+        {
+            Resource.SetOtherColour(player, color);
+        }
     }
 
     /// <summary>
@@ -1451,7 +2200,10 @@ public class Player : WorldEntity
     public virtual void ShowNameTagForPlayer(Player player, bool show)
     {
         ArgumentNullException.ThrowIfNull(player);
-        Resource.ToggleOtherNameTag(player, show);
+        unsafe
+        {
+            Resource.ToggleOtherNameTag(player, show);
+        }
     }
 
     /// <summary>
@@ -1461,7 +2213,10 @@ public class Player : WorldEntity
     /// <param name="cut">The <see cref="CameraCut" /> transition style.</param>
     public virtual void SetCameraLookAt(Vector3 point, CameraCut cut)
     {
-        Resource.SetCameraLookAt(point, (int)cut);
+        unsafe
+        {
+            Resource.SetCameraLookAt(point, (int)cut);
+        }
     }
 
     /// <summary>
@@ -1482,7 +2237,10 @@ public class Player : WorldEntity
     /// <param name="cut">The <see cref="CameraCut" /> transition style. Set to <see cref="CameraCut.Move" /> for smooth movement.</param>
     public virtual void InterpolateCameraPosition(Vector3 from, Vector3 to, TimeSpan time, CameraCut cut)
     {
-        Resource.InterpolateCameraPosition(from, to, (int)time.TotalMilliseconds, (PlayerCameraCutType)cut);
+        unsafe
+        {
+            Resource.InterpolateCameraPosition(from, to, (int)time.TotalMilliseconds, (PlayerCameraCutType)cut);
+        }
     }
 
     /// <inheritdoc cref="InterpolateCameraPosition(Vector3, Vector3, TimeSpan, CameraCut)" />
@@ -1499,7 +2257,10 @@ public class Player : WorldEntity
     /// <param name="cut">The <see cref="CameraCut" /> transition style. Set to <see cref="CameraCut.Move" /> for smooth interpolation.</param>
     public virtual void InterpolateCameraLookAt(Vector3 from, Vector3 to, TimeSpan time, CameraCut cut)
     {
-        Resource.InterpolateCameraLookAt(from, to, (int)time.TotalMilliseconds, (PlayerCameraCutType)cut);
+        unsafe
+        {
+            Resource.InterpolateCameraLookAt(from, to, (int)time.TotalMilliseconds, (PlayerCameraCutType)cut);
+        }
     }
 
     /// <inheritdoc cref="InterpolateCameraLookAt(Vector3, Vector3, TimeSpan, CameraCut)" />
@@ -1523,7 +2284,10 @@ public class Player : WorldEntity
     /// <param name="enable"><see langword="true" /> to enable stunt bonuses; <see langword="false" /> to disable them.</param>
     public virtual void EnableStuntBonus(bool enable)
     {
-        Resource.UseStuntBonuses(enable);
+        unsafe
+        {
+            Resource.UseStuntBonuses(enable);
+        }
     }
 
     /// <summary>
@@ -1533,7 +2297,10 @@ public class Player : WorldEntity
     /// <param name="toggle"><see langword="true" /> to enable spectating; <see langword="false" /> to disable.</param>
     public virtual void ToggleSpectating(bool toggle)
     {
-        Resource.SetSpectating(toggle);
+        unsafe
+        {
+            Resource.SetSpectating(toggle);
+        }
     }
 
     /// <summary>
@@ -1545,7 +2312,10 @@ public class Player : WorldEntity
     public virtual void SpectatePlayer(Player targetPlayer, SpectateMode mode)
     {
         ArgumentNullException.ThrowIfNull(targetPlayer);
-        Resource.SpectatePlayer(targetPlayer, (PlayerSpectateMode)mode);
+        unsafe
+        {
+            Resource.SpectatePlayer(targetPlayer, (PlayerSpectateMode)mode);
+        }
     }
 
     /// <summary>
@@ -1568,7 +2338,10 @@ public class Player : WorldEntity
     public virtual void SpectateVehicle(Vehicle targetVehicle, SpectateMode mode)
     {
         ArgumentNullException.ThrowIfNull(targetVehicle);
-        Resource.SpectateVehicle(targetVehicle, (PlayerSpectateMode)mode);
+        unsafe
+        {
+            Resource.SpectateVehicle(targetVehicle, (PlayerSpectateMode)mode);
+        }
     }
 
     /// <summary>
@@ -1592,7 +2365,10 @@ public class Player : WorldEntity
     public virtual void StartRecordingPlayerData(PlayerRecordingType recordingType, string recordingName)
     {
         ArgumentNullException.ThrowIfNull(recordingName);
-        RecordingData.Start((OpenMp.Core.Api.PlayerRecordingType)recordingType, recordingName);
+        unsafe
+        {
+            RecordingData.Start((OpenMp.Core.Api.PlayerRecordingType)recordingType, recordingName);
+        }
     }
 
     /// <summary>
@@ -1600,7 +2376,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void StopRecordingPlayerData()
     {
-        RecordingData.Stop();
+        unsafe
+        {
+            RecordingData.Stop();
+        }
     }
 
     /// <summary>
@@ -1610,10 +2389,13 @@ public class Player : WorldEntity
     /// <param name="hitPosition">The bullet hit position as a <see cref="Vector3" />, passed by reference.</param>
     public virtual void GetLastShot(out Vector3 origin, out Vector3 hitPosition)
     {
-        var data = Resource.GetBulletData();
+        unsafe
+        {
+            var data = Resource.GetBulletData();
 
-        origin = data.origin;
-        hitPosition = data.hitPos;
+            origin = data.origin;
+            hitPosition = data.hitPos;
+        }
     }
 
     /// <summary>
@@ -1629,14 +2411,17 @@ public class Player : WorldEntity
         ArgumentNullException.ThrowIfNull(message);
 
         Colour clr = color;
-        if (message.Length > 144)
+        unsafe
         {
-            Resource.SendClientMessage(ref clr, message[..144]);
-            SendClientMessage(color, message[144..]);
-        }
-        else
-        {
-            Resource.SendClientMessage(ref clr, message);
+            if (message.Length > 144)
+            {
+                Resource.SendClientMessage(ref clr, message[..144]);
+                SendClientMessage(color, message[144..]);
+            }
+            else
+            {
+                Resource.SendClientMessage(ref clr, message);
+            }
         }
     }
 
@@ -1686,7 +2471,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void Kick()
     {
-        Resource.Kick();
+        unsafe
+        {
+            Resource.Kick();
+        }
     }
 
     /// <summary>
@@ -1704,7 +2492,10 @@ public class Player : WorldEntity
     public virtual void Ban(string reason)
     {
         ArgumentNullException.ThrowIfNull(reason);
-        Resource.Ban(reason);
+        unsafe
+        {
+            Resource.Ban(reason);
+        }
     }
 
     /// <summary>
@@ -1719,7 +2510,10 @@ public class Player : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(sender);
         ArgumentNullException.ThrowIfNull(message);
-        Resource.SendChatMessage(sender, message);
+        unsafe
+        {
+            Resource.SendChatMessage(sender, message);
+        }
     }
 
     /// <summary>
@@ -1743,7 +2537,10 @@ public class Player : WorldEntity
     public virtual void GameText(string text, TimeSpan time, GameTextStyle style)
     {
         ArgumentNullException.ThrowIfNull(text);
-        Resource.SendGameText(text, time, (int)style);
+        unsafe
+        {
+            Resource.SendGameText(text, time, (int)style);
+        }
     }
 
     /// <summary>
@@ -1757,7 +2554,10 @@ public class Player : WorldEntity
     /// <param name="radius">The explosion radius.</param>
     public virtual void CreateExplosion(Vector3 position, ExplosionType type, float radius)
     {
-        Resource.CreateExplosion(position, (int)type, radius);
+        unsafe
+        {
+            Resource.CreateExplosion(position, (int)type, radius);
+        }
     }
 
     /// <summary>
@@ -1770,7 +2570,10 @@ public class Player : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(killer);
         ArgumentNullException.ThrowIfNull(player);
-        Resource.SendDeathMessage(player, killer, (int)weapon);
+        unsafe
+        {
+            Resource.SendDeathMessage(player, killer, (int)weapon);
+        }
     }
 
     /// <summary>
@@ -1780,7 +2583,10 @@ public class Player : WorldEntity
     public virtual void AttachCameraToObject(GlobalObject @object)
     {
         ArgumentNullException.ThrowIfNull(@object);
-        Resource.AttachCameraToObject(@object);
+        unsafe
+        {
+            Resource.AttachCameraToObject(@object);
+        }
     }
 
     /// <summary>
@@ -1790,7 +2596,10 @@ public class Player : WorldEntity
     public virtual void AttachCameraToObject(PlayerObject @object)
     {
         ArgumentNullException.ThrowIfNull(@object);
-        Resource.AttachCameraToObject(@object);
+        unsafe
+        {
+            Resource.AttachCameraToObject(@object);
+        }
     }
 
     /// <summary>
@@ -1800,7 +2609,10 @@ public class Player : WorldEntity
     public virtual void Edit(GlobalObject @object)
     {
         ArgumentNullException.ThrowIfNull(@object);
-        ObjectData.BeginEditing(@object);
+        unsafe
+        {
+            ObjectData.BeginEditing(@object);
+        }
     }
 
     /// <summary>
@@ -1810,7 +2622,10 @@ public class Player : WorldEntity
     public virtual void Edit(PlayerObject @object)
     {
         ArgumentNullException.ThrowIfNull(@object);
-        ObjectData.BeginEditing(@object);
+        unsafe
+        {
+            ObjectData.BeginEditing(@object);
+        }
     }
 
     /// <summary>
@@ -1818,7 +2633,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void CancelEdit()
     {
-        ObjectData.EndEditing();
+        unsafe
+        {
+            ObjectData.EndEditing();
+        }
     }
 
     /// <summary>
@@ -1826,7 +2644,10 @@ public class Player : WorldEntity
     /// </summary>
     public virtual void Select()
     {
-        ObjectData.BeginSelecting();
+        unsafe
+        {
+            ObjectData.BeginSelecting();
+        }
     }
 
     /// <summary>
@@ -1838,7 +2659,10 @@ public class Player : WorldEntity
     [Obsolete("Deprecated. Use 'RemoveDefaultObjects' instead.")]
     public virtual void RemoveBuilding(int modelId, Vector3 position, float radius)
     {
-        Resource.RemoveDefaultObjects((uint)modelId, position, radius);
+        unsafe
+        {
+            Resource.RemoveDefaultObjects((uint)modelId, position, radius);
+        }
     }
 
     /// <summary>
@@ -1849,7 +2673,10 @@ public class Player : WorldEntity
     /// <param name="radius">The removal radius.</param>
     public virtual void RemoveDefaultObjects(int modelId, Vector3 position, float radius)
     {
-        Resource.RemoveDefaultObjects((uint)modelId, position, radius);
+        unsafe
+        {
+            Resource.RemoveDefaultObjects((uint)modelId, position, radius);
+        }
     }
 
     /// <summary>
@@ -1868,7 +2695,10 @@ public class Player : WorldEntity
         ArgumentOutOfRangeException.ThrowIfNegative(iconId, nameof(iconId));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(iconId, 99, nameof(iconId));
 
-        Resource.SetMapIcon(iconId, position, (int)type, color, (MapIconStyle)style);
+        unsafe
+        {
+            Resource.SetMapIcon(iconId, position, (int)type, color, (MapIconStyle)style);
+        }
     }
 
     /// <summary>
@@ -1877,7 +2707,10 @@ public class Player : WorldEntity
     /// <param name="iconId">The icon ID to remove.</param>
     public virtual void RemoveMapIcon(int iconId)
     {
-        Resource.UnsetMapIcon(iconId);
+        unsafe
+        {
+            Resource.UnsetMapIcon(iconId);
+        }
     }
 
     /// <summary>
@@ -1886,7 +2719,10 @@ public class Player : WorldEntity
     /// <param name="style">The style/slot of the game text to hide.</param>
     public virtual void HideGameText(int style)
     {
-        Resource.HideGameText(style);
+        unsafe
+        {
+            Resource.HideGameText(style);
+        }
     }
 
     /// <summary>
@@ -1896,7 +2732,10 @@ public class Player : WorldEntity
     /// <returns><see langword="true" /> if game text is displayed; otherwise <see langword="false" />.</returns>
     public virtual bool HasGameText(int style)
     {
-        return Resource.HasGameText(style);
+        unsafe
+        {
+            return Resource.HasGameText(style);
+        }
     }
 
     /// <summary>
@@ -1909,7 +2748,10 @@ public class Player : WorldEntity
     /// <returns><see langword="true" /> if game text is currently shown; otherwise <see langword="false" />.</returns>
     public virtual bool GetGameText(int style, out string? message, out TimeSpan time, out TimeSpan remaining)
     {
-        return Resource.GetGameText(style, out message, out time, out remaining);
+        unsafe
+        {
+            return Resource.GetGameText(style, out message, out time, out remaining);
+        }
     }
 
     /// <summary>
@@ -1924,7 +2766,10 @@ public class Player : WorldEntity
     /// </param>
     public virtual void ClearTasks(PlayerAnimationSyncType syncType)
     {
-        Resource.ClearTasks((OpenMp.Core.Api.PlayerAnimationSyncType)syncType);
+        unsafe
+        {
+            Resource.ClearTasks((OpenMp.Core.Api.PlayerAnimationSyncType)syncType);
+        }
     }
 
     /// <summary>
@@ -1933,7 +2778,10 @@ public class Player : WorldEntity
     /// <param name="time">The world time to set; only the whole-hour portion is applied.</param>
     public virtual void SetWorldTime(TimeSpan time)
     {
-        Resource.SetWorldTime(time);
+        unsafe
+        {
+            Resource.SetWorldTime(time);
+        }
     }
 
     /// <summary>
@@ -1943,7 +2791,10 @@ public class Player : WorldEntity
     public virtual void SendCommand(string message)
     {
         ArgumentNullException.ThrowIfNull(message);
-        Resource.SendCommand(message);
+        unsafe
+        {
+            Resource.SendCommand(message);
+        }
     }
 
     /// <summary>
@@ -1953,7 +2804,10 @@ public class Player : WorldEntity
     public virtual void StreamInForPlayer(Player target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        Resource.StreamInForPlayer(target);
+        unsafe
+        {
+            Resource.StreamInForPlayer(target);
+        }
     }
 
     /// <summary>
@@ -1963,7 +2817,10 @@ public class Player : WorldEntity
     public virtual void StreamOutForPlayer(Player target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        Resource.StreamOutForPlayer(target);
+        unsafe
+        {
+            Resource.StreamOutForPlayer(target);
+        }
     }
 
     /// <summary>
@@ -1972,7 +2829,10 @@ public class Player : WorldEntity
     /// <param name="enable"><see langword="true" /> to grant access; <see langword="false" /> to revoke.</param>
     public virtual void SetConsoleAccessibility(bool enable)
     {
-        ConsoleData.SetConsoleAccessibility(enable);
+        unsafe
+        {
+            ConsoleData.SetConsoleAccessibility(enable);
+        }
     }
 
     /// <summary>
@@ -1983,15 +2843,21 @@ public class Player : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(url);
         var data = CustomModelsData ?? throw new InvalidOperationException("Custom models component is not loaded");
-        data.SendDownloadUrl(url);
+        unsafe
+        {
+            data.SendDownloadUrl(url);
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            Kick();
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                Kick();
+            }
         }
     }
 

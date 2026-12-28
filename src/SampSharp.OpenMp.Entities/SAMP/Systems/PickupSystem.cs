@@ -11,16 +11,22 @@ internal sealed class PickupSystem : DisposableSystem, IPickupEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        AddDisposable(environment.AddEventHandler<IPickupsComponent, IPickupEventHandler>(x => x.GetEventDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.AddEventHandler<IPickupsComponent, IPickupEventHandler>(x => x.GetEventDispatcher(), this));
+        }
     }
 
     public void OnPlayerPickUpPickup(IPlayer player, IPickup pickup)
     {
-        var name = pickup.GetLegacyPlayer().HasValue
-            ? "OnPlayerPickUpPlayerPickup"
-            : "OnPlayerPickUpPickup";
-        _eventDispatcher.Invoke(name,
-            _entityProvider.GetEntity(player),
-            _entityProvider.GetEntity(pickup));
+        unsafe
+        {
+            var name = pickup.GetLegacyPlayer().HasValue
+                ? "OnPlayerPickUpPlayerPickup"
+                : "OnPlayerPickUpPickup";
+            _eventDispatcher.Invoke(name,
+                _entityProvider.GetEntity(player),
+                _entityProvider.GetEntity(pickup));
+        }
     }
 }

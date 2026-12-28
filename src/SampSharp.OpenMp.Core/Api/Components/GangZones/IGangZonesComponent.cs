@@ -15,58 +15,67 @@ public readonly partial struct IGangZonesComponent
     /// Gets the event dispatcher for gang zone events.
     /// </summary>
     /// <returns>An event dispatcher for <see cref="IGangZoneEventHandler" /> events.</returns>
-    public partial IEventDispatcher<IGangZoneEventHandler> GetEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IEventDispatcher<IGangZoneEventHandler> GetEventDispatcher();
 
     /// <summary>
     /// Creates a new gang zone.
     /// </summary>
     /// <param name="pos">The position/boundaries of the gang zone.</param>
     /// <returns>The created gang zone, or <c>null</c> if creation failed.</returns>
-    public partial IGangZone Create(GangZonePos pos);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IGangZone Create(GangZonePos pos);
 
     /// <summary>
     /// Gets the set of gang zones that have enter/leave checking enabled.
     /// </summary>
     /// <returns>A collection of gang zones with checking enabled.</returns>
-    public partial FlatPtrHashSet<IGangZone> GetCheckingGangZones();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial FlatPtrHashSet<IGangZone> GetCheckingGangZones();
 
     /// <summary>
     /// Enables or disables enter/leave checking for a gang zone.
     /// </summary>
     /// <param name="zone">The gang zone to configure.</param>
     /// <param name="enable"><c>true</c> to enable checking; <c>false</c> to disable it.</param>
-    public partial void UseGangZoneCheck(IGangZone zone, bool enable);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void UseGangZoneCheck(IGangZone zone, bool enable);
 
     /// <summary>
     /// Converts a real gang zone ID to its legacy ID equivalent.
     /// </summary>
     /// <param name="real">The real gang zone ID.</param>
     /// <returns>The legacy gang zone ID.</returns>
-    public partial int ToLegacyID(int real);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial int ToLegacyID(int real);
 
     /// <summary>
     /// Converts a legacy gang zone ID to its real ID equivalent.
     /// </summary>
     /// <param name="legacy">The legacy gang zone ID.</param>
     /// <returns>The real gang zone ID.</returns>
-    public partial int FromLegacyID(int legacy);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial int FromLegacyID(int legacy);
 
     /// <summary>
     /// Releases a legacy gang zone ID that was previously reserved.
     /// </summary>
     /// <param name="legacy">The legacy gang zone ID to release.</param>
-    public partial void ReleaseLegacyID(int legacy);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void ReleaseLegacyID(int legacy);
 
     /// <summary>
     /// Reserves an unused legacy gang zone ID.
     /// </summary>
     /// <returns>A reserved legacy gang zone ID.</returns>
-    public partial int ReserveLegacyID();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial int ReserveLegacyID();
 
     /// <summary>
     /// Assigns a real gang zone ID to a previously reserved legacy ID.
     /// </summary>
     /// <param name="legacy">The legacy gang zone ID.</param>
     /// <param name="real">The real gang zone ID to assign.</param>
-    public partial void SetLegacyID(int legacy, int real);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetLegacyID(int legacy, int real);
 }

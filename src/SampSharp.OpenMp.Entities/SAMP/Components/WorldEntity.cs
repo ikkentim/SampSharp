@@ -31,8 +31,20 @@ public abstract class WorldEntity : IdProvider
     /// </summary>
     public virtual Vector3 Position
     {
-        get => Resource.GetPosition();
-        set => Resource.SetPosition(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPosition();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetPosition(value);
+            }
+        }
     }
 
     /// <summary>
@@ -40,8 +52,20 @@ public abstract class WorldEntity : IdProvider
     /// </summary>
     public virtual Quaternion Rotation
     {
-        get => Resource.GetRotation();
-        set => Resource.SetRotation(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetRotation();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetRotation(value);
+            }
+        }
     }
 
     /// <summary>
@@ -59,7 +83,19 @@ public abstract class WorldEntity : IdProvider
     /// </summary>
     public virtual int VirtualWorld
     {
-        get => Resource.GetVirtualWorld();
-        set => Resource.SetVirtualWorld(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVirtualWorld();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVirtualWorld(value);
+            }
+        }
     }
 }

@@ -17,23 +17,29 @@ namespace TestEvents
             /// <inheritdoc/>
             protected override (nint, object) Create(ICustomEventHandler handler)
             {
-                global::System.Delegate __OnEvent_delegate = (OnEvent_)handler.OnEvent;
-                nint __OnEvent_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnEvent_delegate);
-                object[] data = [__OnEvent_delegate];
-                nint handle = __PInvoke(__OnEvent_ptr);
-                return (handle, data);
-                // Local P/Invoke
-                [global::System.Runtime.InteropServices.DllImportAttribute("MyLib", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyEventHandlerImpl_create", ExactSpelling = true)]
-                static unsafe extern nint __PInvoke(nint _OnEvent);
+                unsafe
+                {
+                    global::System.Delegate __OnEvent_delegate = (OnEvent_)handler.OnEvent;
+                    nint __OnEvent_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnEvent_delegate);
+                    object[] data = [__OnEvent_delegate];
+                    nint handle = __PInvoke(__OnEvent_ptr);
+                    return (handle, data);
+                    // Local P/Invoke
+                    [global::System.Runtime.InteropServices.DllImportAttribute("MyLib", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyEventHandlerImpl_create", ExactSpelling = true)]
+                    static unsafe extern nint __PInvoke(nint _OnEvent);
+                }
             }
 
             /// <inheritdoc/>
             protected override void Free(nint handle)
             {
-                __PInvoke(handle);
-                // Local P/Invoke
-                [global::System.Runtime.InteropServices.DllImportAttribute("MyLib", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyEventHandlerImpl_delete", ExactSpelling = true)]
-                static unsafe extern void __PInvoke(nint ptr);
+                unsafe
+                {
+                    __PInvoke(handle);
+                    // Local P/Invoke
+                    [global::System.Runtime.InteropServices.DllImportAttribute("MyLib", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyEventHandlerImpl_delete", ExactSpelling = true)]
+                    static unsafe extern void __PInvoke(nint ptr);
+                }
             }
         }
     }

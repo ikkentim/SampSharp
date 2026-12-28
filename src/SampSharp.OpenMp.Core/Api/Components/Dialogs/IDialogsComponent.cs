@@ -13,5 +13,6 @@ public readonly partial struct IDialogsComponent
     /// Gets the event dispatcher for dialog events.
     /// </summary>
     /// <returns>An event dispatcher for <see cref="IPlayerDialogEventHandler" /> events.</returns>
-    public partial IEventDispatcher<IPlayerDialogEventHandler> GetEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IEventDispatcher<IPlayerDialogEventHandler> GetEventDispatcher();
 }

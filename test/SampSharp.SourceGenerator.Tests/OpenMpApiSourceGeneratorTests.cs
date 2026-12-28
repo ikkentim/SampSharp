@@ -1,4 +1,6 @@
-﻿using SampSharp.SourceGenerator.Generators;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using SampSharp.SourceGenerator.Generators;
 using VerifyXunit;
 
 namespace SampSharp.SourceGenerator.Tests;
@@ -52,6 +54,28 @@ public class OpenMpApiSourceGeneratorTests : VerifyBase
         var driver = CompilationHelper.RunGenerator(source, new OpenMpApiSourceGenerator());
 
         return Verify(driver);
+    }
+
+    [Fact]
+    public void forwarding_members_should_compile_when_the_signature_has_pointers()
+    {
+        // The generated struct is not 'unsafe', so a forwarded pointer signature needs the modifier on the member.
+        var source = """
+            using SampSharp.OpenMp.Core;
+            using SampSharp.OpenMp.Core.Api;
+
+            namespace TestApi;
+
+            [OpenMpApi(typeof(ILogger))]
+            public readonly partial struct IDerived;
+            """;
+
+        var compilation = CompilationHelper.CreateCompilation(source);
+        CSharpGeneratorDriver.Create(new OpenMpApiSourceGenerator())
+            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+
+        Assert.Empty(output.GetDiagnostics(TestContext.Current.CancellationToken)
+            .Where(x => x.Severity == DiagnosticSeverity.Error));
     }
 
     [Fact]

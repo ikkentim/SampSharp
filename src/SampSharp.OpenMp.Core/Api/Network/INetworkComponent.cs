@@ -13,5 +13,6 @@ public readonly partial struct INetworkComponent
     /// Gets the network provided by this component.
     /// </summary>
     /// <returns>The network.</returns>
-    public partial INetwork GetNetwork();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial INetwork GetNetwork();
 }

@@ -15,7 +15,11 @@ public readonly struct BlittableStructRef<T> where T : struct
     /// Initializes a new instance of the <see cref="BlittableStructRef{T}" /> struct.
     /// </summary>
     /// <param name="ptr">The pointer value.</param>
-    public BlittableStructRef(nint ptr)
+    /// <safety>
+    /// <paramref name="ptr" /> must be zero or point to a valid marshalled <typeparamref name="T" /> which stays valid for as long as this instance, or
+    /// a reference obtained from it, is used. Reading the value relies on this promise.
+    /// </safety>
+    public unsafe BlittableStructRef(nint ptr)
     {
         _ptr = ptr;
     }
@@ -37,7 +41,10 @@ public readonly struct BlittableStructRef<T> where T : struct
                 throw new InvalidOperationException("Value is not set");
             }
 
-            return Marshal.PtrToStructure<T>(_ptr);
+            unsafe
+            {
+                return Marshal.PtrToStructure<T>(_ptr);
+            }
         }
     }
     

@@ -17,7 +17,8 @@ public readonly partial struct IVehiclesComponent
     /// Retrieves the array of vehicle models.
     /// </summary>
     /// <returns>A reference to the array of vehicle models.</returns>
-    public partial ref VehicleModelsArray Models();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial ref VehicleModelsArray Models();
 
     /// <summary>
     /// Creates a new vehicle.
@@ -31,11 +32,13 @@ public readonly partial struct IVehiclesComponent
     /// <param name="respawnDelay">The respawn delay of the vehicle. Use <see cref="TimeSpan.Zero" /> or a negative value to disable respawn.</param>
     /// <param name="addSiren"><see langword="true" /> if the vehicle should have a siren; otherwise, <see langword="false" />. Default is <see langword="false" />.</param>
     /// <returns>The created vehicle.</returns>
-    public partial IVehicle Create(bool isStatic, int modelID, Vector3 position, float Z = 0.0f, int colour1 = -1, int colour2 = -1, [MarshalUsing(typeof(SecondsMarshaller))] TimeSpan respawnDelay = default, bool addSiren = false);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IVehicle Create(bool isStatic, int modelID, Vector3 position, float Z = 0.0f, int colour1 = -1, int colour2 = -1, [MarshalUsing(typeof(SecondsMarshaller))] TimeSpan respawnDelay = default, bool addSiren = false);
 
     /// <summary>
     /// Gets the event dispatcher for vehicle events.
     /// </summary>
     /// <returns>The event dispatcher for vehicle events.</returns>
-    public partial IEventDispatcher<IVehicleEventHandler> GetEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IEventDispatcher<IVehicleEventHandler> GetEventDispatcher();
 }

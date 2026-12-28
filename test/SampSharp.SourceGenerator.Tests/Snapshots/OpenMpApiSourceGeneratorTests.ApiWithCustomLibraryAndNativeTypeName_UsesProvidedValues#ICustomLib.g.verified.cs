@@ -5,12 +5,13 @@ namespace TestApi
 {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
     [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-    public readonly unsafe partial struct ICustomLib : global::System.IEquatable<ICustomLib>, global::TestApi.ICustomLib.IManagedInterface
+    public readonly partial struct ICustomLib : global::System.IEquatable<ICustomLib>, global::TestApi.ICustomLib.IManagedInterface
     {
         private readonly nint _handle;
         /// <summary>Initializes a new instance of the <see cref = "ICustomLib"/> struct.</summary>
         /// <param name="handle">A pointer to the unmanaged interface.</param>
-        public ICustomLib(nint handle)
+        /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+        public unsafe ICustomLib(nint handle)
         {
             _handle = handle;
         }
@@ -67,10 +68,13 @@ namespace TestApi
         public static bool operator !=(ICustomLib lhs, object? rhs) => !(lhs == rhs);
         public partial int GetValue()
         {
-            return __PInvoke(_handle);
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("MyLib", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyNativeType_getValue", ExactSpelling = true)]
-            static unsafe extern int __PInvoke(nint handle_);
+            unsafe
+            {
+                return __PInvoke(_handle);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("MyLib", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyNativeType_getValue", ExactSpelling = true)]
+                static unsafe extern int __PInvoke(nint handle_);
+            }
         }
 
         /// <summary>Represents the managed interface implemented by its unmanaged counterpart.</summary>

@@ -13,17 +13,26 @@ internal sealed class CustomModelsSystem : DisposableSystem, IPlayerModelsEventH
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
 
-        AddDisposable(environment.TryAddEventHandler<ICustomModelsComponent, IPlayerModelsEventHandler>(x => x.GetEventDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.TryAddEventHandler<ICustomModelsComponent, IPlayerModelsEventHandler>(x => x.GetEventDispatcher(), this));
+        }
     }
 
     public void OnPlayerFinishedDownloading(IPlayer player)
     {
-        _eventDispatcher.Invoke("OnPlayerFinishedDownloading", _entityProvider.GetEntity(player));
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerFinishedDownloading", _entityProvider.GetEntity(player));
+        }
     }
 
     public bool OnPlayerRequestDownload(IPlayer player, ModelDownloadType type, uint checksum)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerRequestDownload", true,
-            _entityProvider.GetEntity(player), (int)type, (int)checksum);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerRequestDownload", true,
+                _entityProvider.GetEntity(player), (int)type, (int)checksum);
+        }
     }
 }

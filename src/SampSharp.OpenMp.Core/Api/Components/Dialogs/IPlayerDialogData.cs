@@ -13,7 +13,8 @@ public readonly partial struct IPlayerDialogData
     /// Hides any dialog currently shown to the player.
     /// </summary>
     /// <param name="player">The player to hide the dialog for.</param>
-    public partial void Hide(IPlayer player);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Hide(IPlayer player);
 
     /// <summary>
     /// Shows a dialog to the player.
@@ -25,7 +26,8 @@ public readonly partial struct IPlayerDialogData
     /// <param name="body">The body/content text of the dialog.</param>
     /// <param name="button1">The text for the first (right) button.</param>
     /// <param name="button2">The text for the second (left) button.</param>
-    public partial void Show(IPlayer player, int id, DialogStyle style, string title, string body, string button1, string button2);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Show(IPlayer player, int id, DialogStyle style, string title, string body, string button1, string button2);
 
     /// <summary>
     /// Gets the information of the current dialog shown to the player.
@@ -36,11 +38,13 @@ public readonly partial struct IPlayerDialogData
     /// <param name="body">When the method returns, contains the body text of the dialog.</param>
     /// <param name="button1">When the method returns, contains the text of the first button.</param>
     /// <param name="button2">When the method returns, contains the text of the second button.</param>
-    public partial void Get(out int id, out DialogStyle style, out string? title, out string? body, out string? button1, out string? button2);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void Get(out int id, out DialogStyle style, out string? title, out string? body, out string? button1, out string? button2);
 
     /// <summary>
     /// Gets the ID of the currently active dialog for the player.
     /// </summary>
     /// <returns>The ID of the active dialog, or -1 if no dialog is active.</returns>
-    public partial int GetActiveID();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial int GetActiveID();
 }

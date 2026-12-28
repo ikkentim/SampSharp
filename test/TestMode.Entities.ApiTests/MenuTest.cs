@@ -76,7 +76,10 @@ public class MenuTest : TestBase
     {
         _menu.Disable();
 
-        ((IMenu)_menu).IsEnabled().ShouldBeFalse();
+        unsafe
+        {
+            ((IMenu)_menu).IsEnabled().ShouldBeFalse();
+        }
     }
 
     [Fact]
@@ -86,8 +89,11 @@ public class MenuTest : TestBase
         _menu.AddItem("c", "d");
         _menu.DisableRow(0);
 
-        ((IMenu)_menu).IsRowEnabled(0).ShouldBeFalse();
-        ((IMenu)_menu).IsRowEnabled(1).ShouldBeTrue();
+        unsafe
+        {
+            ((IMenu)_menu).IsRowEnabled(0).ShouldBeFalse();
+            ((IMenu)_menu).IsRowEnabled(1).ShouldBeTrue();
+        }
     }
 
     [Fact]

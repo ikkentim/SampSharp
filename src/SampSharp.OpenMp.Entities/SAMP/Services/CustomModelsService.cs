@@ -12,28 +12,43 @@ internal sealed class CustomModelsService(SampSharpEnvironment environment) : IC
     {
         ArgumentNullException.ThrowIfNull(dffName);
         ArgumentNullException.ThrowIfNull(txdName);
-        return CustomModels.AddCustomModel(type, id, baseId, dffName, txdName, virtualWorld, timeOn, timeOff);
+        unsafe
+        {
+            return CustomModels.AddCustomModel(type, id, baseId, dffName, txdName, virtualWorld, timeOn, timeOff);
+        }
     }
 
     public uint? GetBaseModel(uint customModelId)
     {
         uint baseId = 0;
         var custom = customModelId;
-        return CustomModels.GetBaseModel(ref baseId, ref custom) ? baseId : null;
+        unsafe
+        {
+            return CustomModels.GetBaseModel(ref baseId, ref custom) ? baseId : null;
+        }
     }
 
     public string? GetModelNameFromChecksum(uint checksum)
     {
-        return CustomModels.GetModelNameFromChecksum(checksum);
+        unsafe
+        {
+            return CustomModels.GetModelNameFromChecksum(checksum);
+        }
     }
 
     public bool IsValidCustomModel(int modelId)
     {
-        return CustomModels.IsValidCustomModel(modelId);
+        unsafe
+        {
+            return CustomModels.IsValidCustomModel(modelId);
+        }
     }
 
     public bool GetCustomModelPath(int modelId, out string? dffPath, out string? txdPath)
     {
-        return CustomModels.GetCustomModelPath(modelId, out dffPath, out txdPath);
+        unsafe
+        {
+            return CustomModels.GetCustomModelPath(modelId, out dffPath, out txdPath);
+        }
     }
 }

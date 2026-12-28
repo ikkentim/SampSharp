@@ -19,19 +19,22 @@ public readonly partial struct IFixesComponent
     /// <param name="time">How long to display the message.</param>
     /// <param name="style">The display style/slot for the game text.</param>
     /// <returns><c>true</c> if successful; otherwise, <c>false</c>.</returns>
-    public partial bool SendGameTextToAll(string message, [MarshalUsing(typeof(MillisecondsMarshaller))] TimeSpan time, int style);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool SendGameTextToAll(string message, [MarshalUsing(typeof(MillisecondsMarshaller))] TimeSpan time, int style);
 
     /// <summary>
     /// Hides game text for all players.
     /// </summary>
     /// <param name="style">The display style/slot to hide.</param>
     /// <returns><c>true</c> if successful; otherwise, <c>false</c>.</returns>
-    public partial bool HideGameTextForAll(int style);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool HideGameTextForAll(int style);
 
     /// <summary>
     /// Clears the current animation of a player or actor.
     /// </summary>
     /// <param name="player">The player to clear animation for.</param>
     /// <param name="actor">The actor to clear animation for.</param>
-    public partial void ClearAnimation(IPlayer player, IActor actor);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void ClearAnimation(IPlayer player, IActor actor);
 }

@@ -36,7 +36,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <param name="index">The index of the element to release.</param>
     public void Release(int index)
     {
-        IPoolInterop.IPool_release(_handle, index);
+        unsafe
+        {
+            IPoolInterop.IPool_release(_handle, index);
+        }
     }
 
     /// <summary>
@@ -45,7 +48,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <param name="index">The index of the element to lock.</param>
     public void Lock(int index)
     {
-        IPoolInterop.IPool_lock(_handle, index);
+        unsafe
+        {
+            IPoolInterop.IPool_lock(_handle, index);
+        }
     }
 
     /// <summary>
@@ -55,7 +61,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <returns><see langword="true" /> if the element was successfully unlocked; otherwise, <see langword="false" />.</returns>
     public bool Unlock(int index)
     {
-        return IPoolInterop.IPool_unlock(_handle, index);
+        unsafe
+        {
+            return IPoolInterop.IPool_unlock(_handle, index);
+        }
     }
 
     /// <summary>
@@ -64,7 +73,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <returns>The number of elements in the pool.</returns>
     public Size Count()
     {
-        return IPoolInterop.IPool_count(_handle);
+        unsafe
+        {
+            return IPoolInterop.IPool_count(_handle);
+        }
     }
 
     /// <summary>
@@ -73,13 +85,19 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <returns>An <see cref="IEventDispatcher{T}" /> for handling pool events.</returns>
     public IEventDispatcher<IPoolEventHandler<T>> GetPoolEventDispatcher()
     {
-        var data = IPoolInterop.IPool_getPoolEventDispatcher(_handle);
-        return new IEventDispatcher<IPoolEventHandler<T>>(data);
+        unsafe
+        {
+            var data = IPoolInterop.IPool_getPoolEventDispatcher(_handle);
+            return new IEventDispatcher<IPoolEventHandler<T>>(data);
+        }
     }
 
     private FlatPtrHashSet<T> Entries()
     {
-        return new FlatPtrHashSet<T>(IPoolInterop.IPool_entries(_handle));
+        unsafe
+        {
+            return new FlatPtrHashSet<T>(IPoolInterop.IPool_entries(_handle));
+        }
     }
 
     private MarkedPoolIterator<T> Begin()
@@ -119,7 +137,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <param name="value">The pool to convert.</param>
     public static explicit operator IReadOnlyPool<T>(IPool<T> value)
     {
-        return new IReadOnlyPool<T>(value._handle);
+        unsafe
+        {
+            return new IReadOnlyPool<T>(value._handle);
+        }
     }
 
     /// <summary>

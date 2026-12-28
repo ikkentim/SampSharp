@@ -83,7 +83,7 @@ public static class TriviaFactory
         );
     }
 
-    public static SyntaxTriviaList DocsStructConstructor(TypeSyntax structType, params ParameterDoc[] parameters)
+    public static SyntaxTriviaList DocsStructConstructor(TypeSyntax structType, string safety, params ParameterDoc[] parameters)
     {
         var summary = List([
             XmlText("Initializes a new instance of the "),
@@ -91,7 +91,7 @@ public static class TriviaFactory
             XmlText(" struct.")
         ]);
 
-        return Docs(summary, parameters);
+        return Docs(summary, parameters, safety: safety);
     }
 
     public static SyntaxTriviaList DocsOpEqual()
@@ -156,7 +156,7 @@ public static class TriviaFactory
         return Docs(SingletonList<XmlNodeSyntax>(XmlText(summary)), parameters, r);
     }
 
-    public static SyntaxTriviaList Docs(SyntaxList<XmlNodeSyntax> summary, ParameterDoc[] parameters, SyntaxList<XmlNodeSyntax>? returns = null)
+    public static SyntaxTriviaList Docs(SyntaxList<XmlNodeSyntax> summary, ParameterDoc[] parameters, SyntaxList<XmlNodeSyntax>? returns = null, string? safety = null)
     {
         var nodes = new List<XmlNodeSyntax>
         {
@@ -206,6 +206,23 @@ public static class TriviaFactory
                     XmlElementStartTag(XmlName("returns")),
                     returns.Value,
                     XmlElementEndTag(XmlName("returns"))
+                ),
+                XmlText().WithTextTokens(
+                    TokenList(
+                        XmlTextNewLine("\n", false)
+                    )
+                )
+            ]);
+        }
+
+        if (safety != null)
+        {
+            nodes.AddRange([
+                XmlText("/// "),
+                XmlElement(
+                    XmlElementStartTag(XmlName("safety")),
+                    SingletonList<XmlNodeSyntax>(XmlText(safety)),
+                    XmlElementEndTag(XmlName("safety"))
                 ),
                 XmlText().WithTextTokens(
                     TokenList(

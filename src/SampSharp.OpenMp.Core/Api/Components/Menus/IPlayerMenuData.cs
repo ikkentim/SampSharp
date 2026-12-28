@@ -13,11 +13,13 @@ public readonly partial struct IPlayerMenuData
     /// Gets the ID of the menu currently shown to the player.
     /// </summary>
     /// <returns>The menu ID, or 0xFF if no menu is currently shown.</returns>
-    public partial byte GetMenuID();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial byte GetMenuID();
 
     /// <summary>
     /// Sets the menu ID for the player.
     /// </summary>
     /// <param name="id">The menu ID to set.</param>
-    public partial void SetMenuID(byte id);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetMenuID(byte id);
 }

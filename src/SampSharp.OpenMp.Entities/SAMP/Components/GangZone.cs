@@ -48,7 +48,10 @@ public class GangZone : BaseGangZone
         ArgumentNullException.ThrowIfNull(player);
 
         Colour clr = color;
-        Resource.ShowForPlayer(player, ref clr);
+        unsafe
+        {
+            Resource.ShowForPlayer(player, ref clr);
+        }
     }
 
     /// <summary>
@@ -60,7 +63,10 @@ public class GangZone : BaseGangZone
         ArgumentNullException.ThrowIfNull(player);
 
         Colour clr = Color;
-        Resource.ShowForPlayer(player, ref clr);
+        unsafe
+        {
+            Resource.ShowForPlayer(player, ref clr);
+        }
     }
 
     /// <summary>
@@ -82,7 +88,10 @@ public class GangZone : BaseGangZone
     {
         ArgumentNullException.ThrowIfNull(player);
 
-        Resource.HideForPlayer(player);
+        unsafe
+        {
+            Resource.HideForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -107,7 +116,10 @@ public class GangZone : BaseGangZone
         ArgumentNullException.ThrowIfNull(player);
 
         Colour clr = color;
-        Resource.FlashForPlayer(player, ref clr);
+        unsafe
+        {
+            Resource.FlashForPlayer(player, ref clr);
+        }
     }
 
     /// <summary>
@@ -128,7 +140,10 @@ public class GangZone : BaseGangZone
     public virtual void StopFlash(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        Resource.StopFlashForPlayer(player);
+        unsafe
+        {
+            Resource.StopFlashForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -139,7 +154,10 @@ public class GangZone : BaseGangZone
     public virtual bool IsShownForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.IsShownForPlayer(player);
+        unsafe
+        {
+            return Resource.IsShownForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -150,7 +168,10 @@ public class GangZone : BaseGangZone
     public virtual bool IsFlashingForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.IsFlashingForPlayer(player);
+        unsafe
+        {
+            return Resource.IsFlashingForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -161,7 +182,10 @@ public class GangZone : BaseGangZone
     public virtual Color GetColorForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.GetColourForPlayer(player);
+        unsafe
+        {
+            return Resource.GetColourForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -172,7 +196,10 @@ public class GangZone : BaseGangZone
     public virtual Color GetFlashingColorForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.GetFlashingColourForPlayer(player);
+        unsafe
+        {
+            return Resource.GetFlashingColourForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -187,6 +214,9 @@ public class GangZone : BaseGangZone
     public virtual bool IsPlayerInside(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.IsPlayerInside(player);
+        unsafe
+        {
+            return Resource.IsPlayerInside(player);
+        }
     }
 }

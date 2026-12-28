@@ -62,7 +62,10 @@ public class Class : IdProvider
         ArgumentNullException.ThrowIfNull(data);
 
         var omp = data.ToOmpData();
-        Resource.SetClass(ref omp);
+        unsafe
+        {
+            Resource.SetClass(ref omp);
+        }
     }
 
     /// <summary>
@@ -71,16 +74,22 @@ public class Class : IdProvider
     /// <returns>A <see cref="PlayerSpawnData"/> instance containing the player's spawn information.</returns>
     public virtual PlayerSpawnData GetSpawnData()
     {
-        ref var dat = ref Resource.GetClass();
-        return PlayerSpawnData.FromOmpData(ref dat);
+        unsafe
+        {
+            ref var dat = ref Resource.GetClass();
+            return PlayerSpawnData.FromOmpData(ref dat);
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            _classes.AsPool().Release(Resource.GetID());
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                _classes.AsPool().Release(Resource.GetID());
+            }
         }
     }
 

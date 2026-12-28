@@ -10,5 +10,6 @@ public readonly partial struct IIDProvider
     /// Gets the identifier of this unit.
     /// </summary>
     /// <returns>The identifier of the unit.</returns>
-    public partial int GetID();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial int GetID();
 }

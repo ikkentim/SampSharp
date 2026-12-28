@@ -11,31 +11,49 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerShotDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerShotDispatcher(), this));
+        }
     }
 
     public bool OnPlayerShotMissed(IPlayer player, ref PlayerBulletData bulletData)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerShotMissed", true, _entityProvider.GetEntity(player), bulletData);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerShotMissed", true, _entityProvider.GetEntity(player), bulletData);
+        }
     }
 
     public bool OnPlayerShotPlayer(IPlayer player, IPlayer target, ref PlayerBulletData bulletData)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerShotPlayer", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerShotPlayer", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+        }
     }
 
     public bool OnPlayerShotVehicle(IPlayer player, IVehicle target, ref PlayerBulletData bulletData)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerShotVehicle", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerShotVehicle", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+        }
     }
 
     public bool OnPlayerShotObject(IPlayer player, IObject target, ref PlayerBulletData bulletData)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerShotObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerShotObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+        }
     }
 
     public bool OnPlayerShotPlayerObject(IPlayer player, IPlayerObject target, ref PlayerBulletData bulletData)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerShotPlayerObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target, player), bulletData);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerShotPlayerObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target, player), bulletData);
+        }
     }
 }

@@ -95,29 +95,32 @@ public class InteropDeclarationTests
     }
 
     [Fact]
-    public unsafe void Array_structs_should_read_every_element_from_native_memory()
+    public void Array_structs_should_read_every_element_from_native_memory()
     {
-        // both ways a native pointer is read: mapped directly (ref return) and copied by the marshaller
-        var memory = stackalloc byte[212];
-        for (var i = 0; i < 212; i++)
+        unsafe
         {
-            memory[i] = (byte)i;
+            // both ways a native pointer is read: mapped directly (ref return) and copied by the marshaller
+            var memory = stackalloc byte[212];
+            for (var i = 0; i < 212; i++)
+            {
+                memory[i] = (byte)i;
+            }
+
+            var models = new ReadOnlySpan<byte>(memory, 212).ToArray();
+            Unsafe.AsRef<VehicleModelsArray>(memory).Values.ToArray().ShouldBe(models);
+            Marshal.PtrToStructure<VehicleModelsArray>((nint)memory).Values.ToArray().ShouldBe(models);
+
+            var skills = new ReadOnlySpan<ushort>(memory, 11).ToArray();
+            Unsafe.AsRef<SkillsArray>(memory).Values.ToArray().ShouldBe(skills);
+            Marshal.PtrToStructure<SkillsArray>((nint)memory).Values.ToArray().ShouldBe(skills);
+
+            var carriages = new ReadOnlySpan<IVehicle>(memory, 3).ToArray();
+            Unsafe.AsRef<CarriagesArray>(memory).Values.ToArray().ShouldBe(carriages);
+            Marshal.PtrToStructure<CarriagesArray>((nint)memory).Values.ToArray().ShouldBe(carriages);
+
+            var slots = new ReadOnlySpan<WeaponSlotData>(memory, 13).ToArray();
+            Unsafe.AsRef<WeaponSlots>(memory).Data.ToArray().ShouldBe(slots);
+            Marshal.PtrToStructure<WeaponSlots>((nint)memory).Data.ToArray().ShouldBe(slots);
         }
-
-        var models = new ReadOnlySpan<byte>(memory, 212).ToArray();
-        Unsafe.AsRef<VehicleModelsArray>(memory).Values.ToArray().ShouldBe(models);
-        Marshal.PtrToStructure<VehicleModelsArray>((nint)memory).Values.ToArray().ShouldBe(models);
-
-        var skills = new ReadOnlySpan<ushort>(memory, 11).ToArray();
-        Unsafe.AsRef<SkillsArray>(memory).Values.ToArray().ShouldBe(skills);
-        Marshal.PtrToStructure<SkillsArray>((nint)memory).Values.ToArray().ShouldBe(skills);
-
-        var carriages = new ReadOnlySpan<IVehicle>(memory, 3).ToArray();
-        Unsafe.AsRef<CarriagesArray>(memory).Values.ToArray().ShouldBe(carriages);
-        Marshal.PtrToStructure<CarriagesArray>((nint)memory).Values.ToArray().ShouldBe(carriages);
-
-        var slots = new ReadOnlySpan<WeaponSlotData>(memory, 13).ToArray();
-        Unsafe.AsRef<WeaponSlots>(memory).Data.ToArray().ShouldBe(slots);
-        Marshal.PtrToStructure<WeaponSlots>((nint)memory).Data.ToArray().ShouldBe(slots);
     }
 }

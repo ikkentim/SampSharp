@@ -6,7 +6,7 @@ namespace SampSharp.OpenMp.Core;
 /// <summary>
 /// Provides methods to work with structs which represent pointers to open.mp interfaces.
 /// </summary>
-internal static unsafe class StructPointer
+internal static class StructPointer
 {
     /// <summary>
     /// Reinterprets the given pointer as an open.mp pointer struct of type <typeparamref name="T" />.
@@ -17,8 +17,11 @@ internal static unsafe class StructPointer
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static T AsStruct<T>(nint pointer) where T : unmanaged, IUnmanagedInterface
     {
-        Debug.Assert(sizeof(T) == sizeof(nint));
-        return *(T*)&pointer;
+        unsafe
+        {
+            Debug.Assert(sizeof(T) == sizeof(nint));
+            return *(T*)&pointer;
+        }
     }
 
     /// <summary>
@@ -27,9 +30,13 @@ internal static unsafe class StructPointer
     /// <typeparam name="T">The unmanaged type the pointer points to.</typeparam>
     /// <param name="pointer">The pointer to dereference.</param>
     /// <returns>The dereferenced value.</returns>
+    /// <safety>Native objects passed in or returned must not be used after open.mp has destroyed them.</safety>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T Dereference<T>(nint pointer) where T : unmanaged
+    public static unsafe T Dereference<T>(nint pointer) where T : unmanaged
     {
-        return *(T*)pointer;
+        unsafe
+        {
+            return *(T*)pointer;
+        }
     }
 }

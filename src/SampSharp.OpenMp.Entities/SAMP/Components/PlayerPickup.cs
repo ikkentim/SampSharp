@@ -38,18 +38,27 @@ public class PlayerPickup : BasePickup
     /// <returns><see langword="true" /> if streamed in; otherwise <see langword="false" />.</returns>
     public virtual bool IsStreamedIn()
     {
-        return Resource.IsStreamedInForPlayer(_player);
+        unsafe
+        {
+            return Resource.IsStreamedInForPlayer(_player);
+        }
     }
 
     /// <summary>Streams this pickup in for the player.</summary>
     public virtual void StreamIn()
     {
-        Resource.StreamInForPlayer(_player);
+        unsafe
+        {
+            Resource.StreamInForPlayer(_player);
+        }
     }
 
     /// <summary>Streams this pickup out for the player.</summary>
     public virtual void StreamOut()
     {
-        Resource.StreamOutForPlayer(_player);
+        unsafe
+        {
+            Resource.StreamOutForPlayer(_player);
+        }
     }
 }

@@ -14,7 +14,8 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// Initializes a new instance of the <see cref="IEventDispatcher{T}" /> struct.
     /// </summary>
     /// <param name="handle">The pointer handle.</param>
-    public IEventDispatcher(nint handle)
+    /// <safety><paramref name="handle" /> must be zero or point to an event dispatcher for <typeparamref name="T" />.</safety>
+    public unsafe IEventDispatcher(nint handle)
     {
         _handle = handle;
     }
@@ -35,7 +36,10 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     {
         var handlerHandle = T.Marshaller.Marshal(handler).Create();
 
-        return EventDispatcherInterop.AddEventHandler(_handle, handlerHandle, priority);
+        unsafe
+        {
+            return EventDispatcherInterop.AddEventHandler(_handle, handlerHandle, priority);
+        }
     }
 
     /// <summary>
@@ -53,13 +57,16 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
             return false;
         }
 
-        if (EventDispatcherInterop.RemoveEventHandler(_handle, handlerHandle.Value))
+        unsafe
         {
-            reference.Free();
-            return true;
+            if (!EventDispatcherInterop.RemoveEventHandler(_handle, handlerHandle.Value))
+            {
+                return false;
+            }
         }
 
-        return false;
+        reference.Free();
+        return true;
     }
 
     /// <summary>
@@ -73,7 +80,10 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
         var handlerHandle = T.Marshaller.Marshal(handler).Handle;
         priority = default;
 
-        return handlerHandle.HasValue && EventDispatcherInterop.HasEventHandler(_handle, handlerHandle.Value, out priority);
+        unsafe
+        {
+            return handlerHandle.HasValue && EventDispatcherInterop.HasEventHandler(_handle, handlerHandle.Value, out priority);
+        }
     }
 
     /// <summary>
@@ -82,6 +92,9 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// <returns>The number of event handlers registered.</returns>
     public int Count()
     {
-        return (int)EventDispatcherInterop.Count(_handle);
+        unsafe
+        {
+            return (int)EventDispatcherInterop.Count(_handle);
+        }
     }
 }

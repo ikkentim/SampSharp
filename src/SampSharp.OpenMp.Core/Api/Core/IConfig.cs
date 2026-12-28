@@ -15,60 +15,70 @@ public readonly partial struct IConfig
     /// </summary>
     /// <param name="key">The key of the variable.</param>
     /// <returns>The value of the variable or <see langword="null" /> if not found.</returns>
-    public partial string? GetString(string key);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial string? GetString(string key);
 
     /// <summary>
     /// Get a variable as an integer.
     /// </summary>
     /// <param name="key">The key of the variable.</param>
     /// <returns>A pointer to the value.</returns>
-    public partial BlittableRef<int> GetInt(string key);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial BlittableRef<int> GetInt(string key);
 
     /// <summary>
     /// Get a variable as a float.
     /// </summary>
     /// <param name="key">The key of the variable.</param>
     /// <returns>A pointer to the value.</returns>
-    public partial BlittableRef<float> GetFloat(string key);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial BlittableRef<float> GetFloat(string key);
 
     [OpenMpApiFunction("getStrings")]
-    private partial Size GetStringsImpl(string key, SpanLite<StringView> output);
+    private unsafe partial Size GetStringsImpl(string key, SpanLite<StringView> output);
 
-    private partial Size GetStringsCount(string key);
+    private unsafe partial Size GetStringsCount(string key);
 
     /// <summary>
     /// Gets a list of strings.
     /// </summary>
     /// <param name="key">The key of the variable.</param>
     /// <returns>An array containing the string values.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe string?[] GetStrings(string key)
     {
-        var count = GetStringsCount(key);
-
-        if (count.Value == 0)
+        unsafe
         {
-            return [];
-        }
+            var count = GetStringsCount(key);
 
-        var ptr = Marshal.AllocHGlobal(count.Value.ToInt32() * sizeof(StringView));
-
-        try
-        {
-            var output = new SpanLite<StringView>((StringView*)ptr, count);
-            GetStringsImpl(key, output);
-
-            var result = new string?[count.Value.ToInt32()];
-            var index = 0;
-            foreach (var value in output.AsSpan())
+            if (count.Value == 0)
             {
-                result[index++] = value;
+                return [];
             }
 
-            return result;
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(ptr);
+            unsafe
+            {
+                var ptr = Marshal.AllocHGlobal(count.Value.ToInt32() * sizeof(StringView));
+
+                try
+                {
+                    var output = new SpanLite<StringView>((StringView*)ptr, count);
+                    GetStringsImpl(key, output);
+
+                    var result = new string?[count.Value.ToInt32()];
+                    var index = 0;
+                    foreach (var value in output.AsSpan())
+                    {
+                        result[index++] = value;
+                    }
+
+                    return result;
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(ptr);
+                }
+            }
         }
     }
 
@@ -77,89 +87,107 @@ public readonly partial struct IConfig
     /// </summary>
     /// <param name="key">The key of the variable.</param>
     /// <returns>tHE type of the variable.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiFunction("getType")]
-    public partial ConfigOptionType GetValueType(string key);
+    public unsafe partial ConfigOptionType GetValueType(string key);
 
     /// <summary>
     /// Gets the number of bans.
     /// </summary>
     /// <returns>The number of bans.</returns>
-    public partial Size GetBansCount();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial Size GetBansCount();
 
     /// <summary>
     /// Gets the ban at the specified <paramref name="index" />.
     /// </summary>
     /// <param name="index">The index of the ban.</param>
     /// <returns>The ban entry.</returns>
-    public partial BanEntry? GetBan(Size index);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial BanEntry? GetBan(Size index);
 
     /// <summary>
     /// Adds a ban.
     /// </summary>
     /// <param name="entry">The ban entry to add.</param>
-    public partial void AddBan(BanEntry entry);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void AddBan(BanEntry entry);
 
     /// <summary>
     /// Removes a ban.
     /// </summary>
     /// <param name="index">The index of the ban to remove.</param>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiOverload("_index")]
-    public partial void RemoveBan(Size index);
+    public unsafe partial void RemoveBan(Size index);
 
     /// <summary>
     /// Removes a ban.
     /// </summary>
     /// <param name="entry">The ban entry to remove.</param>
-    public partial void RemoveBan(BanEntry entry);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void RemoveBan(BanEntry entry);
 
     /// <summary>
     /// Writes the bans to the file.
     /// </summary>
-    public partial void WriteBans();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void WriteBans();
 
     /// <summary>
     /// Reloads the bans.
     /// </summary>
-    public partial void ReloadBans();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void ReloadBans();
 
     /// <summary>
     /// Clears all bans.
     /// </summary>
-    public partial void ClearBans();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void ClearBans();
 
     /// <summary>
     /// Checks if a ban entry is banned.
     /// </summary>
     /// <param name="entry">The ban entry to check.</param>
     /// <returns><see langword="true" /> if the entry is banned; otherwise, <see langword="false" />.</returns>
-    public partial bool IsBanned(BanEntry entry);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool IsBanned(BanEntry entry);
 
-    private partial void GetNameFromAlias(string alias, out Pair<BlittableBoolean, StringView> result);
+    private unsafe partial void GetNameFromAlias(string alias, out Pair<BlittableBoolean, StringView> result);
 
     /// <summary>
     /// Get an option name from an alias if available.
     /// </summary>
     /// <param name="alias">The alias to find.</param>
     /// <returns>A pair of bool which is true if the alias is deprecated and a string with the real config name.</returns>
-    public (bool, string?) GetNameFromAlias(string alias)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe (bool, string?) GetNameFromAlias(string alias)
     {
-        GetNameFromAlias(alias, out var pair);
-        return (pair.First, pair.Second);
+        unsafe
+        {
+            GetNameFromAlias(alias, out var pair);
+            return (pair.First, pair.Second);
+        }
     }
 
-    private partial void EnumOptions(nint callback);
+    private unsafe partial void EnumOptions(nint callback);
 
     /// <summary>
     /// Gets all available options and their type.
     /// </summary>
-    public IReadOnlyDictionary<string, ConfigOptionType> GetOptions()
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe IReadOnlyDictionary<string, ConfigOptionType> GetOptions()
     {
         var result = new Dictionary<string, ConfigOptionType>();
 
         Delegate del = (ConfigEnumDelegate)Callback;
         var fnPtr = Marshal.GetFunctionPointerForDelegate(del);
 
-        EnumOptions(fnPtr);
+        unsafe
+        {
+            EnumOptions(fnPtr);
+        }
 
         GC.KeepAlive(del);
 
@@ -185,5 +213,6 @@ public readonly partial struct IConfig
     /// </summary>
     /// <param name="key">The key of the variable.</param>
     /// <returns>A pointer to the value.</returns>
-    public partial BlittableRef<bool> GetBool(string key);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial BlittableRef<bool> GetBool(string key);
 }

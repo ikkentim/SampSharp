@@ -21,7 +21,8 @@ public readonly partial struct ITextLabelsComponent
     /// <param name="vw">The virtual world in which the text label is visible.</param>
     /// <param name="los">A value indicating whether the text label requires line of sight to be visible.</param>
     /// <returns>The created text label.</returns>
-    public partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los);
 
     /// <summary>
     /// Creates a new text label attached to a player with the specified properties.
@@ -34,8 +35,9 @@ public readonly partial struct ITextLabelsComponent
     /// <param name="los">A value indicating whether the text label requires line of sight to be visible.</param>
     /// <param name="attach">The player to which the text label is attached.</param>
     /// <returns>The created text label.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiOverload("_player")]
-    public partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IPlayer attach);
+    public unsafe partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IPlayer attach);
 
     /// <summary>
     /// Creates a new text label attached to a vehicle with the specified properties.
@@ -48,6 +50,7 @@ public readonly partial struct ITextLabelsComponent
     /// <param name="los">A value indicating whether the text label requires line of sight to be visible.</param>
     /// <param name="attach">The vehicle to which the text label is attached.</param>
     /// <returns>The created text label.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiOverload("_vehicle")]
-    public partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IVehicle attach);
+    public unsafe partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IVehicle attach);
 }

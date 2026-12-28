@@ -1,15 +1,12 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace SampSharp.OpenMp.Core.Api;
 
-internal static partial class PoolEventHandlerInterop
+internal static class PoolEventHandlerInterop
 {
-    [LibraryImport("SampSharp", EntryPoint = "PoolEventHandlerImpl_create")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial nint PoolEventHandlerImpl_create(nint onPoolEntryCreated, nint onPoolEntryDestroyed);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "PoolEventHandlerImpl_create", ExactSpelling = true)]
+    public static unsafe extern nint PoolEventHandlerImpl_create(nint onPoolEntryCreated, nint onPoolEntryDestroyed);
 
-    [LibraryImport("SampSharp", EntryPoint = "PoolEventHandlerImpl_delete")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void PoolEventHandlerImpl_delete(nint ptr);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "PoolEventHandlerImpl_delete", ExactSpelling = true)]
+    public static unsafe extern void PoolEventHandlerImpl_delete(nint ptr);
 }

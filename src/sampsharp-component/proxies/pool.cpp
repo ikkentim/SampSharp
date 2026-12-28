@@ -12,6 +12,11 @@ struct IPoolHack : public IPool<T>
 
 extern "C" SDK_EXPORT const void* __CDECL IPool_entries(IPool<IIDProvider>* pool)
 {
+    if (!pool)
+    {
+        return nullptr;
+    }
+
     IPoolHack<IIDProvider>* hack = static_cast<IPoolHack<IIDProvider>*>(pool);
     const FlatPtrHashSet<IIDProvider>& entriesRef = hack->exposeEntries();
 

@@ -11,19 +11,28 @@ internal sealed class MenuSystem : DisposableSystem, IMenuEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        AddDisposable(environment.AddEventHandler<IMenusComponent, IMenuEventHandler>(x => x.GetEventDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.AddEventHandler<IMenusComponent, IMenuEventHandler>(x => x.GetEventDispatcher(), this));
+        }
     }
 
     public void OnPlayerSelectedMenuRow(IPlayer player, byte row)
     {
-        _eventDispatcher.Invoke("OnPlayerSelectedMenuRow",
-            _entityProvider.GetEntity(player),
-            row);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerSelectedMenuRow",
+                _entityProvider.GetEntity(player),
+                row);
+        }
     }
 
     public void OnPlayerExitedMenu(IPlayer player)
     {
-        _eventDispatcher.Invoke("OnPlayerExitedMenu",
-            _entityProvider.GetEntity(player));
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerExitedMenu",
+                _entityProvider.GetEntity(player));
+        }
     }
 }

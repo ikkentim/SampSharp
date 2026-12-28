@@ -24,401 +24,491 @@ internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntit
     private INPCComponent Npcs => _npcs;
     private IObjectsComponent Objects => _objects;
     private IPickupsComponent Pickups => _pickups;
-    private IPlayerPool Players { get; } = environment.Core.GetPlayers();
+    private IPlayerPool Players { get; } = environment.GetPlayers();
     private ITextDrawsComponent TextDraws => _textDraws;
     private ITextLabelsComponent TextLabels => _textLabels;
     private IVehiclesComponent Vehicles => _vehicles;
 
-    public EntityId GetEntity(IActor actor)
+    public unsafe EntityId GetEntity(IActor actor)
     {
-        return GetComponent(actor)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(INPC npc)
-    {
-        return GetComponent(npc)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IGangZone gangZone)
-    {
-        return GetComponent(gangZone)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IMenu menu)
-    {
-        return GetComponent(menu)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IObject @object)
-    {
-        return GetComponent(@object)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IPickup pickup)
-    {
-        return GetComponent(pickup)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IPlayer player)
-    {
-        return GetComponent(player)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IPlayerObject playerObject, IPlayer player = default)
-    {
-        return GetComponent(playerObject, player)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IPlayerTextDraw playerTextDraw, IPlayer player = default)
-    {
-        return GetComponent(playerTextDraw, player)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IPlayerTextLabel playerTextLabel, IPlayer player = default)
-    {
-        return GetComponent(playerTextLabel, player)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(ITextDraw textDraw)
-    {
-        return GetComponent(textDraw)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(ITextLabel textLabel)
-    {
-        return GetComponent(textLabel)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IVehicle vehicle)
-    {
-        return GetComponent(vehicle)?.Entity ?? default;
-    }
-
-    public EntityId GetEntity(IClass playerClass)
-    {
-        return GetComponent(playerClass)?.Entity ?? default;
-    }
-
-    public Class? GetComponent(IClass playerClass)
-    {
-        if (playerClass == null)
+        unsafe
         {
-            return null;
+            return GetComponent(actor)?.Entity ?? default;
         }
+    }
 
-        var ext = playerClass.TryGetExtension<ComponentExtension>();
-        if (ext == null)
+    public unsafe EntityId GetEntity(INPC npc)
+    {
+        unsafe
         {
-            var component = entityManager.AddComponent<Class>(EntityId.NewEntityId(), Classes, playerClass);
-            ext = new ComponentExtension(component);
-            playerClass.AddExtension(ext);
+            return GetComponent(npc)?.Entity ?? default;
+        }
+    }
 
+    public unsafe EntityId GetEntity(IGangZone gangZone)
+    {
+        unsafe
+        {
+            return GetComponent(gangZone)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IMenu menu)
+    {
+        unsafe
+        {
+            return GetComponent(menu)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IObject @object)
+    {
+        unsafe
+        {
+            return GetComponent(@object)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IPickup pickup)
+    {
+        unsafe
+        {
+            return GetComponent(pickup)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IPlayer player)
+    {
+        unsafe
+        {
+            return GetComponent(player)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IPlayerObject playerObject, IPlayer player = default)
+    {
+        unsafe
+        {
+            return GetComponent(playerObject, player)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IPlayerTextDraw playerTextDraw, IPlayer player = default)
+    {
+        unsafe
+        {
+            return GetComponent(playerTextDraw, player)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IPlayerTextLabel playerTextLabel, IPlayer player = default)
+    {
+        unsafe
+        {
+            return GetComponent(playerTextLabel, player)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(ITextDraw textDraw)
+    {
+        unsafe
+        {
+            return GetComponent(textDraw)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(ITextLabel textLabel)
+    {
+        unsafe
+        {
+            return GetComponent(textLabel)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IVehicle vehicle)
+    {
+        unsafe
+        {
+            return GetComponent(vehicle)?.Entity ?? default;
+        }
+    }
+
+    public unsafe EntityId GetEntity(IClass playerClass)
+    {
+        unsafe
+        {
+            return GetComponent(playerClass)?.Entity ?? default;
+        }
+    }
+
+    public unsafe Class? GetComponent(IClass playerClass)
+    {
+        unsafe
+        {
+            if (playerClass == null)
+            {
+                return null;
+            }
+
+            var ext = playerClass.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                var component = entityManager.AddComponent<Class>(EntityId.NewEntityId(), Classes, playerClass);
+                ext = new ComponentExtension(component);
+                playerClass.AddExtension(ext);
+
+                return component;
+            }
+
+            return (Class)ext.Component;
+        }
+    }
+
+    public unsafe Actor? GetComponent(IActor actor)
+    {
+        unsafe
+        {
+            if (actor == null)
+            {
+                return null;
+            }
+
+            var ext = actor.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                var component = entityManager.AddComponent<Actor>(EntityId.NewEntityId(), Actors, actor);
+                ext = new ComponentExtension(component);
+                actor.AddExtension(ext);
+
+                return component;
+            }
+
+            return (Actor)ext.Component;
+        }
+    }
+
+    public unsafe Npc? GetComponent(INPC npc)
+    {
+        unsafe
+        {
+            if (npc == null)
+            {
+                return null;
+            }
+
+            var ext = npc.TryGetExtension<ComponentExtension>();
+            if (ext != null)
+            {
+                return (Npc)ext.Component;
+            }
+
+            var component = entityManager.AddComponent<Npc>(EntityId.NewEntityId(), Npcs, npc);
+            ext = new ComponentExtension(component);
+            npc.AddExtension(ext);
             return component;
         }
-
-        return (Class)ext.Component;
     }
 
-    public Actor? GetComponent(IActor actor)
+    public unsafe BaseGangZone? GetComponent(IGangZone gangZone)
     {
-        if (actor == null)
+        unsafe
         {
-            return null;
+            if (gangZone == null)
+            {
+                return null;
+            }
+
+            var ext = gangZone.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                BaseGangZone component = gangZone.GetLegacyPlayer().HasValue
+                    ? entityManager.AddComponent<PlayerGangZone>(EntityId.NewEntityId(), this, GangZones, gangZone)
+                    : entityManager.AddComponent<GangZone>(EntityId.NewEntityId(), this, GangZones, gangZone);
+                ext = new ComponentExtension(component);
+                gangZone.AddExtension(ext);
+
+                return component;
+            }
+
+            return (BaseGangZone)ext.Component;
         }
-
-        var ext = actor.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            var component = entityManager.AddComponent<Actor>(EntityId.NewEntityId(), Actors, actor);
-            ext = new ComponentExtension(component);
-            actor.AddExtension(ext);
-
-            return component;
-        }
-
-        return (Actor)ext.Component;
     }
 
-    public Npc? GetComponent(INPC npc)
+    public unsafe Menu? GetComponent(IMenu menu)
     {
-        if (npc == null)
+        unsafe
         {
-            return null;
-        }
+            if (menu == null)
+            {
+                return null;
+            }
 
-        var ext = npc.TryGetExtension<ComponentExtension>();
-        if (ext != null)
-        {
-            return (Npc)ext.Component;
-        }
+            var ext = menu.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                // don't know the title of the menu (which cannot be retrieved through open.mp api) - cannot create a component for the foreign entity.
+                return null;
+            }
 
-        var component = entityManager.AddComponent<Npc>(EntityId.NewEntityId(), Npcs, npc);
-        ext = new ComponentExtension(component);
-        npc.AddExtension(ext);
-        return component;
+            return (Menu)ext.Component;
+        }
     }
 
-    public BaseGangZone? GetComponent(IGangZone gangZone)
+    public unsafe GlobalObject? GetComponent(IObject @object)
     {
-        if (gangZone == null)
+        unsafe
         {
-            return null;
+            if (@object == null)
+            {
+                return null;
+            }
+
+            var ext = @object.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                var component = entityManager.AddComponent<GlobalObject>(EntityId.NewEntityId(), this, Objects, @object);
+                ext = new ComponentExtension(component);
+                @object.AddExtension(ext);
+
+                return component;
+            }
+
+            return (GlobalObject)ext.Component;
         }
-
-        var ext = gangZone.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            BaseGangZone component = gangZone.GetLegacyPlayer().HasValue
-                ? entityManager.AddComponent<PlayerGangZone>(EntityId.NewEntityId(), this, GangZones, gangZone)
-                : entityManager.AddComponent<GangZone>(EntityId.NewEntityId(), this, GangZones, gangZone);
-            ext = new ComponentExtension(component);
-            gangZone.AddExtension(ext);
-
-            return component;
-        }
-
-        return (BaseGangZone)ext.Component;
     }
 
-    public Menu? GetComponent(IMenu menu)
+    public unsafe BasePickup? GetComponent(IPickup pickup)
     {
-        if (menu == null)
+        unsafe
         {
-            return null;
-        }
+            if (pickup == null)
+            {
+                return null;
+            }
 
-        var ext = menu.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            // don't know the title of the menu (which cannot be retrieved through open.mp api) - cannot create a component for the foreign entity.
-            return null;
-        }
+            var ext = pickup.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                var legacyPlayer = pickup.GetLegacyPlayer();
+                BasePickup component = legacyPlayer.HasValue
+                    ? entityManager.AddComponent<PlayerPickup>(EntityId.NewEntityId(), Pickups, pickup, GetComponent(legacyPlayer)!)
+                    : entityManager.AddComponent<Pickup>(EntityId.NewEntityId(), Pickups, pickup);
+                ext = new ComponentExtension(component);
+                pickup.AddExtension(ext);
 
-        return (Menu)ext.Component;
+                return component;
+            }
+
+            return (BasePickup)ext.Component;
+        }
     }
 
-    public GlobalObject? GetComponent(IObject @object)
+    public unsafe Player? GetComponent(IPlayer player)
     {
-        if (@object == null)
-        {
-            return null;
-        }
-
-        var ext = @object.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            var component = entityManager.AddComponent<GlobalObject>(EntityId.NewEntityId(), this, Objects, @object);
-            ext = new ComponentExtension(component);
-            @object.AddExtension(ext);
-
-            return component;
-        }
-
-        return (GlobalObject)ext.Component;
-    }
-
-    public BasePickup? GetComponent(IPickup pickup)
-    {
-        if (pickup == null)
-        {
-            return null;
-        }
-
-        var ext = pickup.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            var legacyPlayer = pickup.GetLegacyPlayer();
-            BasePickup component = legacyPlayer.HasValue
-                ? entityManager.AddComponent<PlayerPickup>(EntityId.NewEntityId(), Pickups, pickup, GetComponent(legacyPlayer)!)
-                : entityManager.AddComponent<Pickup>(EntityId.NewEntityId(), Pickups, pickup);
-            ext = new ComponentExtension(component);
-            pickup.AddExtension(ext);
-
-            return component;
-        }
-
-        return (BasePickup)ext.Component;
-    }
-
-    public Player? GetComponent(IPlayer player)
-    {
-        if (player == null)
-        {
-            return null;
-        }
-
-        var ext = player.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            var component = entityManager.AddComponent<Player>(EntityId.NewEntityId(), this, player);
-            ext = new ComponentExtension(component);
-            player.AddExtension(ext);
-            return component;
-        }
-
-        return (Player)ext.Component;
-    }
-
-    public PlayerObject? GetComponent(IPlayerObject playerObject, IPlayer player = default)
-    {
-        if (playerObject == null)
-        {
-            return null;
-        }
-
-        var ext = playerObject.TryGetExtension<ComponentExtension>();
-        if (ext == null)
+        unsafe
         {
             if (player == null)
             {
-                // don't know for which player this object is created - cannot create a component for the foreign entity.
                 return null;
             }
 
-            if (!player.TryQueryExtension<IPlayerObjectData>(out var data))
+            var ext = player.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                var component = entityManager.AddComponent<Player>(EntityId.NewEntityId(), this, player);
+                ext = new ComponentExtension(component);
+                player.AddExtension(ext);
+                return component;
+            }
+
+            return (Player)ext.Component;
+        }
+    }
+
+    public unsafe PlayerObject? GetComponent(IPlayerObject playerObject, IPlayer player = default)
+    {
+        unsafe
+        {
+            if (playerObject == null)
             {
                 return null;
             }
 
-            var component = entityManager.AddComponent<PlayerObject>(EntityId.NewEntityId(), this, data, playerObject);
-            ext = new ComponentExtension(component);
-            playerObject.AddExtension(ext);
-            return component;
-        }
+            var ext = playerObject.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                if (player == null)
+                {
+                    // don't know for which player this object is created - cannot create a component for the foreign entity.
+                    return null;
+                }
 
-        return (PlayerObject)ext.Component;
+                if (!player.TryQueryExtension<IPlayerObjectData>(out var data))
+                {
+                    return null;
+                }
+
+                var component = entityManager.AddComponent<PlayerObject>(EntityId.NewEntityId(), this, data, playerObject);
+                ext = new ComponentExtension(component);
+                playerObject.AddExtension(ext);
+                return component;
+            }
+
+            return (PlayerObject)ext.Component;
+        }
     }
 
-    public PlayerTextDraw? GetComponent(IPlayerTextDraw playerTextDraw, IPlayer player = default)
+    public unsafe PlayerTextDraw? GetComponent(IPlayerTextDraw playerTextDraw, IPlayer player = default)
     {
-        if (playerTextDraw == null)
+        unsafe
         {
-            return null;
-        }
-
-        var ext = playerTextDraw.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            if (player == null)
-            {
-                // don't know for which player this text draw is created - cannot create a component for the foreign entity.
-                return null;
-            }
-
-            if (!player.TryQueryExtension<IPlayerTextDrawData>(out var data))
-            {
-                return null;
-            }
-
-            var component = entityManager.AddComponent<PlayerTextDraw>(EntityId.NewEntityId(), data, playerTextDraw);
-            ext = new ComponentExtension(component);
-            playerTextDraw.AddExtension(ext);
-            return component;
-        }
-
-        return (PlayerTextDraw)ext.Component;
-    }
-
-    public PlayerTextLabel? GetComponent(IPlayerTextLabel playerTextLabel, IPlayer player = default)
-    {
-        if (playerTextLabel == null)
-        {
-            return null;
-        }
-
-        var ext = playerTextLabel.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            if (player == null)
-            {
-                // don't know for which player this text label is created - cannot create a component for the foreign entity.
-                return null;
-            }
-
-            if (!player.TryQueryExtension<IPlayerTextLabelData>(out var data))
+            if (playerTextDraw == null)
             {
                 return null;
             }
 
-            var component =
-                entityManager.AddComponent<PlayerTextLabel>(EntityId.NewEntityId(), this, data, playerTextLabel);
-            ext = new ComponentExtension(component);
-            playerTextLabel.AddExtension(ext);
-            return component;
-        }
+            var ext = playerTextDraw.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                if (player == null)
+                {
+                    // don't know for which player this text draw is created - cannot create a component for the foreign entity.
+                    return null;
+                }
 
-        return (PlayerTextLabel)ext.Component;
+                if (!player.TryQueryExtension<IPlayerTextDrawData>(out var data))
+                {
+                    return null;
+                }
+
+                var component = entityManager.AddComponent<PlayerTextDraw>(EntityId.NewEntityId(), data, playerTextDraw);
+                ext = new ComponentExtension(component);
+                playerTextDraw.AddExtension(ext);
+                return component;
+            }
+
+            return (PlayerTextDraw)ext.Component;
+        }
     }
 
-    public TextDraw? GetComponent(ITextDraw textDraw)
+    public unsafe PlayerTextLabel? GetComponent(IPlayerTextLabel playerTextLabel, IPlayer player = default)
     {
-        if (textDraw == null)
+        unsafe
         {
-            return null;
+            if (playerTextLabel == null)
+            {
+                return null;
+            }
+
+            var ext = playerTextLabel.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                if (player == null)
+                {
+                    // don't know for which player this text label is created - cannot create a component for the foreign entity.
+                    return null;
+                }
+
+                if (!player.TryQueryExtension<IPlayerTextLabelData>(out var data))
+                {
+                    return null;
+                }
+
+                var component =
+                    entityManager.AddComponent<PlayerTextLabel>(EntityId.NewEntityId(), this, data, playerTextLabel);
+                ext = new ComponentExtension(component);
+                playerTextLabel.AddExtension(ext);
+                return component;
+            }
+
+            return (PlayerTextLabel)ext.Component;
         }
-
-        var ext = textDraw.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            var component = entityManager.AddComponent<TextDraw>(EntityId.NewEntityId(), TextDraws, textDraw);
-            ext = new ComponentExtension(component);
-            textDraw.AddExtension(ext);
-
-            return component;
-        }
-
-        return (TextDraw)ext.Component;
     }
 
-    public TextLabel? GetComponent(ITextLabel textLabel)
+    public unsafe TextDraw? GetComponent(ITextDraw textDraw)
     {
-        if (textLabel == null)
+        unsafe
         {
-            return null;
+            if (textDraw == null)
+            {
+                return null;
+            }
+
+            var ext = textDraw.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                var component = entityManager.AddComponent<TextDraw>(EntityId.NewEntityId(), TextDraws, textDraw);
+                ext = new ComponentExtension(component);
+                textDraw.AddExtension(ext);
+
+                return component;
+            }
+
+            return (TextDraw)ext.Component;
         }
-
-        var ext = textLabel.TryGetExtension<ComponentExtension>();
-        if (ext == null)
-        {
-            var component = entityManager.AddComponent<TextLabel>(EntityId.NewEntityId(), this, TextLabels, textLabel);
-            ext = new ComponentExtension(component);
-            textLabel.AddExtension(ext);
-
-            return component;
-        }
-
-        return (TextLabel)ext.Component;
     }
 
-    public Vehicle? GetComponent(IVehicle vehicle)
+    public unsafe TextLabel? GetComponent(ITextLabel textLabel)
     {
-        if (vehicle == null)
+        unsafe
         {
-            return null;
+            if (textLabel == null)
+            {
+                return null;
+            }
+
+            var ext = textLabel.TryGetExtension<ComponentExtension>();
+            if (ext == null)
+            {
+                var component = entityManager.AddComponent<TextLabel>(EntityId.NewEntityId(), this, TextLabels, textLabel);
+                ext = new ComponentExtension(component);
+                textLabel.AddExtension(ext);
+
+                return component;
+            }
+
+            return (TextLabel)ext.Component;
         }
+    }
 
-        var ext = vehicle.TryGetExtension<ComponentExtension>();
-
-        if (ext == null)
+    public unsafe Vehicle? GetComponent(IVehicle vehicle)
+    {
+        unsafe
         {
-            var component = entityManager.AddComponent<Vehicle>(EntityId.NewEntityId(), this, Vehicles, vehicle);
-            ext = new ComponentExtension(component);
-            vehicle.AddExtension(ext);
+            if (vehicle == null)
+            {
+                return null;
+            }
 
-            return component;
+            var ext = vehicle.TryGetExtension<ComponentExtension>();
+
+            if (ext == null)
+            {
+                var component = entityManager.AddComponent<Vehicle>(EntityId.NewEntityId(), this, Vehicles, vehicle);
+                ext = new ComponentExtension(component);
+                vehicle.AddExtension(ext);
+
+                return component;
+            }
+
+            return (Vehicle)ext.Component;
         }
-
-        return (Vehicle)ext.Component;
     }
 
     public Class? GetPlayerClass(int id)
     {
-        return GetComponent(Classes.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(Classes.AsPool().Get(id));
+        }
     }
 
     public Actor? GetActor(int id)
     {
-        return GetComponent(Actors.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(Actors.AsPool().Get(id));
+        }
     }
 
     public Npc? GetNpc(int id)
@@ -428,73 +518,109 @@ internal sealed class OmpEntityProvider(SampSharpEnvironment environment, IEntit
             return null;
         }
 
-        return GetComponent(Npcs.Get(id));
+        unsafe
+        {
+            return GetComponent(Npcs.Get(id));
+        }
     }
 
     public BaseGangZone? GetGangZone(int id)
     {
-        return GetComponent(GangZones.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(GangZones.AsPool().Get(id));
+        }
     }
 
     public BasePickup? GetPickup(int id)
     {
-        return GetComponent(Pickups.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(Pickups.AsPool().Get(id));
+        }
     }
 
     public Player? GetPlayer(int id)
     {
-        return GetComponent(Players.Get(id));
+        unsafe
+        {
+            return GetComponent(Players.Get(id));
+        }
     }
 
-    public PlayerObject? GetPlayerObject(IPlayer player, int id)
+    public unsafe PlayerObject? GetPlayerObject(IPlayer player, int id)
     {
-        if (!player.TryQueryExtension<IPlayerObjectData>(out var data))
+        unsafe
         {
-            return null;
+            if (!player.TryQueryExtension<IPlayerObjectData>(out var data))
+            {
+                return null;
+            }
+            return GetComponent(data.Get(id), player);
         }
-        return GetComponent(data.Get(id), player);
     }
 
-    public PlayerTextDraw? GetPlayerTextDraw(IPlayer player, int id)
+    public unsafe PlayerTextDraw? GetPlayerTextDraw(IPlayer player, int id)
     {
-        if (!player.TryQueryExtension<IPlayerTextDrawData>(out var data))
+        unsafe
         {
-            return null;
+            if (!player.TryQueryExtension<IPlayerTextDrawData>(out var data))
+            {
+                return null;
+            }
+            return GetComponent(data.Get(id), player);
         }
-        return GetComponent(data.Get(id), player);
     }
 
-    public PlayerTextLabel? GetPlayerTextLabel(IPlayer player, int id)
+    public unsafe PlayerTextLabel? GetPlayerTextLabel(IPlayer player, int id)
     {
-        if (!player.TryQueryExtension<IPlayerTextLabelData>(out var data))
+        unsafe
         {
-            return null;
+            if (!player.TryQueryExtension<IPlayerTextLabelData>(out var data))
+            {
+                return null;
+            }
+            return GetComponent(data.Get(id), player);
         }
-        return GetComponent(data.Get(id), player);
     }
 
     public TextDraw? GetTextDraw(int id)
     {
-        return GetComponent(TextDraws.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(TextDraws.AsPool().Get(id));
+        }
     }
 
     public TextLabel? GetTextLabel(int id)
     {
-        return GetComponent(TextLabels.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(TextLabels.AsPool().Get(id));
+        }
     }
 
     public Vehicle? GetVehicle(int id)
     {
-        return GetComponent(Vehicles.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(Vehicles.AsPool().Get(id));
+        }
     }
 
     public GlobalObject? GetObject(int id)
     {
-        return GetComponent(Objects.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(Objects.AsPool().Get(id));
+        }
     }
 
     public Menu? GetMenu(int id)
     {
-        return GetComponent(Menus.AsPool().Get(id));
+        unsafe
+        {
+            return GetComponent(Menus.AsPool().Get(id));
+        }
     }
 }

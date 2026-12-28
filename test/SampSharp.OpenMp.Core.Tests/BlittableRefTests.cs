@@ -9,7 +9,11 @@ public class BlittableRefTests
     [Fact]
     public void HasValue_NullPointer_ReturnsFalse()
     {
-        var b = new BlittableRef<int>(0);
+        BlittableRef<int> b;
+        unsafe
+        {
+            b = new BlittableRef<int>(0);
+        }
         b.HasValue.ShouldBeFalse();
     }
 
@@ -27,7 +31,11 @@ public class BlittableRefTests
     [Fact]
     public void Value_NullPointer_ThrowsInvalidOperationException()
     {
-        var b = new BlittableRef<int>(0);
+        BlittableRef<int> b;
+        unsafe
+        {
+            b = new BlittableRef<int>(0);
+        }
         Should.Throw<InvalidOperationException>(() => _ = b.Value);
     }
 
@@ -45,7 +53,11 @@ public class BlittableRefTests
     [Fact]
     public void GetValueOrDefault_NullPointer_ReturnsDefault()
     {
-        var b = new BlittableRef<int>(0);
+        BlittableRef<int> b;
+        unsafe
+        {
+            b = new BlittableRef<int>(0);
+        }
         b.GetValueOrDefault().ShouldBe(0);
     }
 
@@ -63,7 +75,11 @@ public class BlittableRefTests
     [Fact]
     public void GetValueOrDefault_WithDefault_NullPointer_ReturnsSpecifiedDefault()
     {
-        var b = new BlittableRef<int>(0);
+        BlittableRef<int> b;
+        unsafe
+        {
+            b = new BlittableRef<int>(0);
+        }
         b.GetValueOrDefault(77).ShouldBe(77);
     }
 

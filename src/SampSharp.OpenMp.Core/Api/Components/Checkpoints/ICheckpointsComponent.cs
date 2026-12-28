@@ -13,5 +13,6 @@ public readonly partial struct ICheckpointsComponent
     /// <summary>
     /// Gets the event dispatcher for checkpoint enter/leave events.
     /// </summary>
-    public partial IEventDispatcher<IPlayerCheckpointEventHandler> GetEventDispatcher();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IEventDispatcher<IPlayerCheckpointEventHandler> GetEventDispatcher();
 }

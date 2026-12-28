@@ -11,16 +11,25 @@ internal sealed class PlayerTextSystem : DisposableSystem, IPlayerTextEventHandl
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerTextDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerTextDispatcher(), this));
+        }
     }
 
     public bool OnPlayerText(IPlayer player, string message)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerText", true, _entityProvider.GetEntity(player), message);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerText", true, _entityProvider.GetEntity(player), message);
+        }
     }
 
     public bool OnPlayerCommandText(IPlayer player, string message)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerCommandText", false, _entityProvider.GetEntity(player), message);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerCommandText", false, _entityProvider.GetEntity(player), message);
+        }
     }
 }

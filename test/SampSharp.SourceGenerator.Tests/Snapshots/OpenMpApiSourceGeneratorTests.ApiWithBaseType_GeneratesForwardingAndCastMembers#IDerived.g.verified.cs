@@ -5,12 +5,13 @@ namespace TestApi
 {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
     [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-    public readonly unsafe partial struct IDerived : global::System.IEquatable<IDerived>, global::TestApi.IDerived.IManagedInterface, global::TestApi.IBase.IManagedInterface
+    public readonly partial struct IDerived : global::System.IEquatable<IDerived>, global::TestApi.IDerived.IManagedInterface, global::TestApi.IBase.IManagedInterface
     {
         private readonly nint _handle;
         /// <summary>Initializes a new instance of the <see cref = "IDerived"/> struct.</summary>
         /// <param name="handle">A pointer to the unmanaged interface.</param>
-        public IDerived(nint handle)
+        /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+        public unsafe IDerived(nint handle)
         {
             _handle = handle;
         }
@@ -23,15 +24,21 @@ namespace TestApi
         /// <returns>The converted <see cref = "global::TestApi.IBase"/>.</returns>
         public static explicit operator global::TestApi.IBase(IDerived value)
         {
-            return new global::TestApi.IBase(value.Handle);
+            unsafe
+            {
+                return new global::TestApi.IBase(value.Handle);
+            }
         }
 
         /// <summary>Casts the <see cref = "global::TestApi.IBase"/> to a <see cref = "IDerived"/>.</summary>
         /// <param name="value">The <see cref = "global::TestApi.IBase"/> to cast.</param>
         /// <returns>The converted <see cref = "IDerived"/>.</returns>
-        public static explicit operator IDerived(global::TestApi.IBase value)
+        public static unsafe explicit operator IDerived(global::TestApi.IBase value)
         {
-            return new IDerived(value.Handle);
+            unsafe
+            {
+                return new IDerived(value.Handle);
+            }
         }
 
         /// <inheritdoc/>
@@ -89,18 +96,21 @@ namespace TestApi
 
         public partial string GetName()
         {
-            string __retVal = default;
-            global::SampSharp.OpenMp.Core.Std.StringView __retVal_native = default;
+            unsafe
             {
-                __retVal_native = __PInvoke(_handle);
-            }
+                string __retVal = default;
+                global::SampSharp.OpenMp.Core.Std.StringView __retVal_native = default;
+                {
+                    __retVal_native = __PInvoke(_handle);
+                }
 
-            // Unmarshal - Convert native data to managed data.
-            __retVal = global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.NativeToManaged.ConvertToManaged(__retVal_native);
-            return __retVal;
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IDerived_getName", ExactSpelling = true)]
-            static unsafe extern global::SampSharp.OpenMp.Core.Std.StringView __PInvoke(nint handle_);
+                // Unmarshal - Convert native data to managed data.
+                __retVal = global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.NativeToManaged.ConvertToManaged(__retVal_native);
+                return __retVal;
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IDerived_getName", ExactSpelling = true)]
+                static unsafe extern global::SampSharp.OpenMp.Core.Std.StringView __PInvoke(nint handle_);
+            }
         }
 
         /// <summary>Represents the managed interface implemented by its unmanaged counterpart.</summary>

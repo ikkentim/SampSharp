@@ -9,24 +9,27 @@ namespace SampSharp.OpenMp.Core.Api;
 /// </summary>
 [CustomMarshaller(typeof(AnimationData), MarshalMode.ManagedToUnmanagedIn, typeof(ManagedToNative))]
 [CustomMarshaller(typeof(AnimationData), MarshalMode.ManagedToUnmanagedOut, typeof(NativeToManaged))]
-public static unsafe class AnimationDataMarshaller
+public static class AnimationDataMarshaller
 {
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
     public static class ManagedToNative
     {
         public static int BufferSize { get; } = Marshal.SizeOf<Native>();
 
-        public static BlittableStructRef<Native> ConvertToUnmanaged(AnimationData managed, Span<byte> callerAllocatedBuffer)
+        public static unsafe BlittableStructRef<Native> ConvertToUnmanaged(AnimationData managed, Span<byte> callerAllocatedBuffer)
         {
             ArgumentNullException.ThrowIfNull(managed);
 
             var native = ToNative(managed);
 
             
-            var ptr = (nint)Unsafe.AsPointer(ref callerAllocatedBuffer.GetPinnableReference());
-            Marshal.StructureToPtr(native, ptr, false);
+            unsafe
+            {
+                var ptr = (nint)Unsafe.AsPointer(ref callerAllocatedBuffer.GetPinnableReference());
+                Marshal.StructureToPtr(native, ptr, false);
 
-            return new BlittableStructRef<Native>(ptr);
+                return new BlittableStructRef<Native>(ptr);
+            }
         }
 
         private static Native ToNative(AnimationData managed)
@@ -52,7 +55,10 @@ public static unsafe class AnimationDataMarshaller
 
         private static AnimationData FromNative(Native native)
         {
-            return new AnimationData(native.Delta, native.Loop, native.LockX, native.LockY, native.Freeze, native.Time, native.Lib.ToString(), native.Name.ToString());
+            unsafe
+            {
+                return new AnimationData(native.Delta, native.Loop, native.LockX, native.LockY, native.Freeze, native.Time, native.Lib.ToString(), native.Name.ToString());
+            }
         }
     }
 
@@ -60,32 +66,35 @@ public static unsafe class AnimationDataMarshaller
     public struct Native
     {
         [FieldOffset(0)]
-        public float Delta;
+        public unsafe float Delta;
         [FieldOffset(4)]
-        public bool Loop;
+        public unsafe bool Loop;
         [FieldOffset(5)]
-        public bool LockX;
+        public unsafe bool LockX;
         [FieldOffset(6)]
-        public bool LockY;
+        public unsafe bool LockY;
         [FieldOffset(7)]
-        public bool Freeze;
+        public unsafe bool Freeze;
         [FieldOffset(8)]
-        public uint Time;
+        public unsafe uint Time;
         [FieldOffset(16)]
-        public HybridString16 Lib;
+        public unsafe HybridString16 Lib;
         [FieldOffset(40)]
-        public HybridString24 Name;
+        public unsafe HybridString24 Name;
 
         public Native(float delta, bool loop, bool lockX, bool lockY, bool freeze, uint time, HybridString16 lib, HybridString24 name)
         {
-            Delta = delta;
-            Loop = loop;
-            LockX = lockX;
-            LockY = lockY;
-            Freeze = freeze;
-            Time = time;
-            Lib = lib;
-            Name = name;
+            unsafe
+            {
+                Delta = delta;
+                Loop = loop;
+                LockX = lockX;
+                LockY = lockY;
+                Freeze = freeze;
+                Time = time;
+                Lib = lib;
+                Name = name;
+            }
         }
     }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member

@@ -11,8 +11,9 @@ public readonly partial struct IComponent
     /// Gets the type of the component.
     /// </summary>
     /// <returns>The component type.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiFunction("componentType")]
-    public partial ComponentType GetComponentType();
+    public unsafe partial ComponentType GetComponentType();
 
     /// <summary>
     /// Gets the supported version of the component.
@@ -25,19 +26,22 @@ public readonly partial struct IComponent
     /// vtable, but it can't be overridden because it is a constant.
     /// </remarks>
     /// <returns>The supported version of the component.</returns>
-    public partial int SupportedVersion();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial int SupportedVersion();
 
     /// <summary>
     /// Gets the name of the component.
     /// </summary>
     /// <returns>The component name.</returns>
-    public partial string ComponentName();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial string ComponentName();
 
     /// <summary>
     /// Gets the version of the component.
     /// </summary>
     /// <returns>The component version.</returns>
-    public partial SemanticVersion ComponentVersion();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial SemanticVersion ComponentVersion();
 
     public partial interface IManagedInterface
     {
@@ -51,6 +55,7 @@ public readonly partial struct IComponent
         /// </summary>
         /// <param name="handle">The IComponent handle.</param>
         /// <returns>The handle of this type.</returns>
-        static abstract nint FromComponentHandle(nint handle);
+        /// <safety>Native objects passed in or returned must not be used after open.mp has destroyed them.</safety>
+        static abstract unsafe nint FromComponentHandle(nint handle);
     }
 }

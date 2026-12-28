@@ -10,7 +10,10 @@ internal struct FlatPtrHashSetIterator : IEquatable<FlatPtrHashSetIterator>
     
     public readonly T Get<T>() where T : unmanaged
     {
-        return StructPointer.Dereference<T>(_value);
+        unsafe
+        {
+            return StructPointer.Dereference<T>(_value);
+        }
     }
 
     public readonly bool Equals(FlatPtrHashSetIterator other)
@@ -30,9 +33,12 @@ internal struct FlatPtrHashSetIterator : IEquatable<FlatPtrHashSetIterator>
 
     public void Advance()
     {
-        var u = RobinHoodInterop.FlatPtrHashSet_inc(this);
-        _value = u._value;
-        _info = u._info;
+        unsafe
+        {
+            var u = RobinHoodInterop.FlatPtrHashSet_inc(this);
+            _value = u._value;
+            _info = u._info;
+        }
     }
 
     public static bool operator ==(FlatPtrHashSetIterator a, FlatPtrHashSetIterator b)

@@ -51,15 +51,8 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
 
     private static CompilationUnitSyntax GenerateUnit(StructStubGenerationContext? info)
     {
-        var modifiers = info!.Syntax.Modifiers;
-            
-        if (!info.Syntax.HasModifier(SyntaxKind.UnsafeKeyword))
-        {
-            modifiers = modifiers.Insert(modifiers.IndexOf(SyntaxKind.PartialKeyword), Token(SyntaxKind.UnsafeKeyword));
-        }
-        
-        var structDeclaration = StructDeclaration(info.Syntax.Identifier)
-            .WithModifiers(modifiers)
+        var structDeclaration = StructDeclaration(info!.Syntax.Identifier)
+            .WithModifiers(info.Syntax.Modifiers)
             .WithMembers(GenerateStructMembers(info))
             .WithBaseList(
                 BaseList(

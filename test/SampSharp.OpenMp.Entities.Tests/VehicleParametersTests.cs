@@ -83,11 +83,17 @@ public class VehicleParametersTests
     // FromParams/ToParams are internal in VehicleParameters; exercise the same Unsafe.As reinterpret here.
     private static VehicleParameters ReinterpretFromParams(ref VehicleParams value)
     {
-        return Unsafe.As<VehicleParams, VehicleParameters>(ref value);
+        unsafe
+        {
+            return Unsafe.As<VehicleParams, VehicleParameters>(ref value);
+        }
     }
 
     private static VehicleParams ReinterpretToParams(ref VehicleParameters value)
     {
-        return Unsafe.As<VehicleParameters, VehicleParams>(ref value);
+        unsafe
+        {
+            return Unsafe.As<VehicleParameters, VehicleParams>(ref value);
+        }
     }
 }

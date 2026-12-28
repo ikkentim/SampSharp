@@ -124,6 +124,22 @@ dotnet test SampSharp.slnx
 - PascalCase for types and members, `_camelCase` for private fields.
 - Namespaces start with `SampSharp.`; folders do not necessarily map to namespaces.
 
+## Unsafe code
+
+The code must build both with the current rules and with the [updated memory safety rules](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/unsafe-evolution). Check the latter with:
+
+```
+dotnet build SampSharp.slnx -p:Features=updated-memory-safety-rules -p:LangVersion=preview
+```
+
+- Never put `unsafe` on a type. Use `unsafe { }` blocks in method bodies; a member modifier does not provide an unsafe context.
+- Put `unsafe` on a member only when callers must take care (it becomes *requires-unsafe*), such as for pointer types in its signature. Fields of a pointer type or in an explicit layout struct need it too.
+- Declare P/Invoke as `[DllImport]` `static unsafe extern` (`safe` needs a preview language version). Do not use `[LibraryImport]`: the .NET 10 generator emits `unsafe partial class`.
+- Source generators must emit code which follows the same rules.
+- A member is *requires-unsafe* when its caller must guarantee something it cannot check. API struct handles are not tracked, so every member which calls native code through one is `unsafe`. Getting or holding a handle is safe.
+- Document the obligation of an `unsafe` member in a `/// <safety>` block.
+- ECS code stays safe: components check that they are alive before they use their handle and call native code in `unsafe` blocks. ECS members which accept a handle from the caller are `unsafe`.
+
 ## CI
 
 | Workflow | Runs on | Does |

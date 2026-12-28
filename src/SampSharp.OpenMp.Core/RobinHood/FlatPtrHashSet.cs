@@ -21,7 +21,21 @@ public readonly struct FlatPtrHashSet<T> : IReadOnlyCollection<T> where T : unma
     /// <summary>
     /// Gets the number of elements in this set.
     /// </summary>
-    public int Count => RobinHoodInterop.FlatPtrHashSet_size(_data).ToInt32();
+    public int Count
+    {
+        get
+        {
+            if (_data == 0)
+            {
+                return 0;
+            }
+
+            unsafe
+            {
+                return RobinHoodInterop.FlatPtrHashSet_size(_data).ToInt32();
+            }
+        }
+    }
 
     /// <summary>
     /// Returns an enumerator that iterates through the set.
@@ -34,12 +48,28 @@ public readonly struct FlatPtrHashSet<T> : IReadOnlyCollection<T> where T : unma
 
     internal FlatPtrHashSetIterator Begin()
     {
-        return RobinHoodInterop.FlatPtrHashSet_begin(_data);
+        if (_data == 0)
+        {
+            return default;
+        }
+
+        unsafe
+        {
+            return RobinHoodInterop.FlatPtrHashSet_begin(_data);
+        }
     }
 
     internal FlatPtrHashSetIterator End()
     {
-        return RobinHoodInterop.FlatPtrHashSet_end(_data);
+        if (_data == 0)
+        {
+            return default;
+        }
+
+        unsafe
+        {
+            return RobinHoodInterop.FlatPtrHashSet_end(_data);
+        }
     }
 
     IEnumerator<T> IEnumerable<T>.GetEnumerator()

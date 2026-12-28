@@ -1,33 +1,26 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using SampSharp.OpenMp.Core.Std;
 
 namespace SampSharp.OpenMp.Core.Api;
 
-internal static partial class IPoolInterop
+internal static class IPoolInterop
 {
-    [LibraryImport("SampSharp", EntryPoint = "IPool_release")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void IPool_release(nint handle, int index);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IPool_release", ExactSpelling = true)]
+    public static unsafe extern void IPool_release(nint handle, int index);
 
-    [LibraryImport("SampSharp", EntryPoint = "IPool_lock")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void IPool_lock(nint handle, int index);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IPool_lock", ExactSpelling = true)]
+    public static unsafe extern void IPool_lock(nint handle, int index);
 
-    [LibraryImport("SampSharp", EntryPoint = "IPool_unlock")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IPool_unlock", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool IPool_unlock(nint handle, int index);
+    public static unsafe extern bool IPool_unlock(nint handle, int index);
 
-    [LibraryImport("SampSharp", EntryPoint = "IPool_getPoolEventDispatcher")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial nint IPool_getPoolEventDispatcher(nint handle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IPool_getPoolEventDispatcher", ExactSpelling = true)]
+    public static unsafe extern nint IPool_getPoolEventDispatcher(nint handle);
 
-    [LibraryImport("SampSharp", EntryPoint = "IPool_entries")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial nint IPool_entries(nint handle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IPool_entries", ExactSpelling = true)]
+    public static unsafe extern nint IPool_entries(nint handle);
 
-    [LibraryImport("SampSharp", EntryPoint = "IPool_count")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial Size IPool_count(nint handle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IPool_count", ExactSpelling = true)]
+    public static unsafe extern Size IPool_count(nint handle);
 }

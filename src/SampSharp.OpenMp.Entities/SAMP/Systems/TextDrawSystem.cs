@@ -11,32 +11,47 @@ internal sealed class TextDrawSystem : DisposableSystem, ITextDrawEventHandler
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        AddDisposable(environment.AddEventHandler<ITextDrawsComponent, ITextDrawEventHandler>(x => x.GetEventDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.AddEventHandler<ITextDrawsComponent, ITextDrawEventHandler>(x => x.GetEventDispatcher(), this));
+        }
     }
 
     public void OnPlayerClickTextDraw(IPlayer player, ITextDraw td)
     {
-        _eventDispatcher.Invoke("OnPlayerClickTextDraw",
-            _entityProvider.GetEntity(player),
-            _entityProvider.GetEntity(td));
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerClickTextDraw",
+                _entityProvider.GetEntity(player),
+                _entityProvider.GetEntity(td));
+        }
     }
 
     public void OnPlayerClickPlayerTextDraw(IPlayer player, IPlayerTextDraw td)
     {
-        _eventDispatcher.Invoke("OnPlayerClickPlayerTextDraw",
-            _entityProvider.GetEntity(player),
-            _entityProvider.GetEntity(td, player));
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerClickPlayerTextDraw",
+                _entityProvider.GetEntity(player),
+                _entityProvider.GetEntity(td, player));
+        }
     }
 
     public bool OnPlayerCancelTextDrawSelection(IPlayer player)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerCancelTextDrawSelection", true,
-            _entityProvider.GetEntity(player));
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerCancelTextDrawSelection", true,
+                _entityProvider.GetEntity(player));
+        }
     }
 
     public bool OnPlayerCancelPlayerTextDrawSelection(IPlayer player)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerCancelPlayerTextDrawSelection", true,
-            _entityProvider.GetEntity(player));
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerCancelPlayerTextDrawSelection", true,
+                _entityProvider.GetEntity(player));
+        }
     }
 }

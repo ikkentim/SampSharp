@@ -11,11 +11,17 @@ internal sealed class PlayerCheckSystem : DisposableSystem, IPlayerCheckEventHan
     {
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
-        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerCheckDispatcher(), this));
+        unsafe
+        {
+            AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerCheckDispatcher(), this));
+        }
     }
 
     public void OnClientCheckResponse(IPlayer player, int actionType, int address, int results)
     {
-        _eventDispatcher.Invoke("OnClientCheckResponse", _entityProvider.GetEntity(player), actionType, address, results);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnClientCheckResponse", _entityProvider.GetEntity(player), actionType, address, results);
+        }
     }
 }

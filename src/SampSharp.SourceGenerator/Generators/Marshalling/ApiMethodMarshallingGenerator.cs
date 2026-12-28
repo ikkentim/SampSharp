@@ -18,7 +18,7 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
         return MethodDeclaration(TypeSyntaxFactory.TypeNameGlobal(ctx.Symbol), ctx.Declaration.Identifier)
             .WithModifiers(ctx.Declaration.Modifiers)
             .WithParameterList(HelperSyntaxFactory.ToParameterListSyntax(ctx.Symbol.Parameters))
-            .WithBody(GetMarshallingBlock(ctx));
+            .WithBody(HelperSyntaxFactory.UnsafeBody(GetMarshallingBlock(ctx)));
     }
 
     protected override BlockSyntax GetMarshallingBlock(MarshallingStubGenerationContext ctx)

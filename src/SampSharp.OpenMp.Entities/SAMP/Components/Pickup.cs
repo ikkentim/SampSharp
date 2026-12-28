@@ -31,7 +31,10 @@ public class Pickup : BasePickup
     public virtual bool IsStreamedInForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.IsStreamedInForPlayer(player);
+        unsafe
+        {
+            return Resource.IsStreamedInForPlayer(player);
+        }
     }
 
     /// <summary>Streams this pickup in for the specified <paramref name="player" />.</summary>
@@ -39,7 +42,10 @@ public class Pickup : BasePickup
     public virtual void StreamInForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        Resource.StreamInForPlayer(player);
+        unsafe
+        {
+            Resource.StreamInForPlayer(player);
+        }
     }
 
     /// <summary>Streams this pickup out for the specified <paramref name="player" />.</summary>
@@ -47,7 +53,10 @@ public class Pickup : BasePickup
     public virtual void StreamOutForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        Resource.StreamOutForPlayer(player);
+        unsafe
+        {
+            Resource.StreamOutForPlayer(player);
+        }
     }
 
     /// <summary>Hides or shows this pickup for the specified <paramref name="player" />.</summary>
@@ -56,7 +65,10 @@ public class Pickup : BasePickup
     public virtual void SetHiddenForPlayer(Player player, bool hidden)
     {
         ArgumentNullException.ThrowIfNull(player);
-        Resource.SetPickupHiddenForPlayer(player, hidden);
+        unsafe
+        {
+            Resource.SetPickupHiddenForPlayer(player, hidden);
+        }
     }
 
     /// <summary>Checks whether this pickup is hidden for the specified <paramref name="player" />.</summary>
@@ -65,6 +77,9 @@ public class Pickup : BasePickup
     public virtual bool IsHiddenForPlayer(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.IsPickupHiddenForPlayer(player);
+        unsafe
+        {
+            return Resource.IsPickupHiddenForPlayer(player);
+        }
     }
 }
