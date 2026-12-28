@@ -77,9 +77,16 @@ public readonly partial struct IExtensible
     /// <param name="extension">An instance of the extension to add. The extension will be disposed if the extension could not be added to this extensible.</param>
     /// <remarks>A managed extension can only be added to one extensible.</remarks>
     /// <exception cref="ArgumentException">Throw when an instance of the extension type was already added to this extensible.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if <paramref name="extension" /> was already added to an extensible.</exception>
     public void AddExtension<T>(T extension) where T : Extension
     {
         ArgumentNullException.ThrowIfNull(extension);
+
+        // Checked here because the failure handling below must not dispose an extension which is already in use.
+        if (extension.IsAttached)
+        {
+            throw new InvalidOperationException("Can only apply to one extensible");
+        }
 
         var unmanaged = extension.GetUnmanaged();
 
@@ -95,6 +102,9 @@ public readonly partial struct IExtensible
             extension.Dispose();
             throw;
         }
+
+        // Lets Dispose remove the extension from this extensible before freeing it.
+        extension.Attach(this);
     }
 
     /// <summary>
