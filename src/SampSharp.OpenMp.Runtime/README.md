@@ -2,6 +2,20 @@
 
 The open.mp server (win-x64, win-x86 and linux-x64) with the SampSharp component, so a gamemode can be run with `dotnet run` or F5.
 
+This package is a dependency of `SampSharp.Sdk`; you do not have to reference it yourself. A build copies the server to `bin/openmp`.
+
+## Your own files and components
+
+Files in an `openmp` folder of your project are copied over the server on every build. Components from elsewhere can be added with `OpenMpComponent` items:
+
+```xml
+<ItemGroup>
+  <OpenMpComponent Include="..\libs\MyComponent.dll" />
+</ItemGroup>
+```
+
+To use a server you installed yourself, set the `OpenMpServerDir` property. See [The Development Server](https://sampsharp.net/docs/getting-started/development-server.html).
+
 ## 32-bit server on Windows
 
 The 64-bit server is used by default. To use the 32-bit server, install the x86 .NET runtime and set the platform in your project file:

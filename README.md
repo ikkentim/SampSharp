@@ -10,7 +10,7 @@ SampSharp is a plugin and library that allows you to write gamemodes in C# for o
 
 SampSharp for open.mp (v1.x) is the actively developed version and is recommended for new projects. The original SampSharp (v0.x), created in 2014 for SA-MP, remains available with limited support for critical bug fixes and security patches. If you're currently running SA-MP, you can continue using the legacy version, but migration to open.mp is recommended to benefit from ongoing development and improvements.
 
-For information about installing and building SampSharp, check the documentation. If you have any questions, feel free to join our Discord chat or file an issue.
+To start a new open.mp gamemode, follow the [quick start](https://sampsharp.net/docs/getting-started/quick-start.html). To run one on a server or in Docker, see [deployment](https://sampsharp.net/docs/host-configuration/deployment.html). If you have any questions, feel free to join our Discord chat or file an issue.
 
 Documentation
 ----------
@@ -44,6 +44,7 @@ Use the build scripts in the root to build components:
 ```
 .\build.cmd component                  # Build open.mp component
 .\build.cmd component publish          # Build and publish open.mp component
+.\build.cmd component publish --x86    # Build and publish the 32-bit component
 .\build.cmd libraries                  # Build C# libraries
 .\build.cmd libraries test             # Test C# libraries
 .\build.cmd libraries publish          # Build and pack C# libraries
