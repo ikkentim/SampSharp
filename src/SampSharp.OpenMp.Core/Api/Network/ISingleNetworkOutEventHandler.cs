@@ -3,6 +3,10 @@
 /// <summary>
 /// Provides the events for <see cref="INetwork.GetPerPacketOutEventDispatcher" /> and <see cref="INetwork.GetPerRPCOutEventDispatcher" />.
 /// </summary>
+/// <remarks>
+/// The bit stream is only valid until the handler returns. Changes to its data are seen by the handlers which follow and
+/// are sent to the peer. The peer is empty for a broadcast.
+/// </remarks>
 [OpenMpEventHandler]
 public partial interface ISingleNetworkOutEventHandler
 {
