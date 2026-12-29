@@ -23,6 +23,11 @@ on:
       - build.cmd
       - build.sh
 
+# A new push to a pull request cancels the run of the previous one. Other runs have a group of their own.
+concurrency:
+  group: dotnet-legacy-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,10 +38,15 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '6.0.x'
+        dotnet-version: |
+          6.0.x
+          10.0.x
 
     - name: Build legacy libraries
       run: ./build.sh legacy-libraries
+
+    - name: Test legacy libraries
+      run: dotnet test src/legacy/SampSharp.Core.UnitTests -c Release
 
     - name: Pack legacy libraries
       run: ./build.sh legacy-libraries publish

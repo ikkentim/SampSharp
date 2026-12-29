@@ -32,7 +32,6 @@ public static class ServiceCollectionCommandsExtensions
             services.AddCommandsSystem();
             services.AddOptions<PlayerCommandServiceOptions>();
 
-            services.TryAddSingleton<IPermissionChecker, DefaultPermissionChecker>();
             services.TryAddSingleton<IPlayerCommandService, PlayerCommandService>();
             services.TryAddSingleton<IPlayerCommandMessageService, DefaultPlayerCommandMessageService>();
 

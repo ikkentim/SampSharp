@@ -105,7 +105,18 @@ public sealed class CodePageEncoding : Encoding
         };
 
         var buffer = new byte[4 * 256];
-        stream.Read(buffer, 0, 4);
+
+        // A single read may return fewer bytes than requested
+        void Fill(int count)
+        {
+            var total = 0;
+            int read;
+
+            while (total < count && (read = stream.Read(buffer, total, count - total)) > 0)
+                total += read;
+        }
+
+        Fill(4);
 
         var length = BitConverter.ToInt32(buffer, 0);
 
@@ -118,7 +129,7 @@ public sealed class CodePageEncoding : Encoding
             var rd = Math.Min(max, buffer.Length);
 
             if (rd != 0)
-                stream.Read(buffer, 0, rd);
+                Fill(rd);
 
             head = 0;
         }

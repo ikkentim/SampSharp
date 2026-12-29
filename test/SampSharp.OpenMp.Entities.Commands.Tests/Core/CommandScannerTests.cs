@@ -58,9 +58,9 @@ public class CommandScannerTests
             times);
     }
 
-    private static bool LogStateContains(object state, string messageFragment)
+    private static bool LogStateContains(object? state, string messageFragment)
     {
-        var message = state.ToString();
+        var message = state?.ToString();
         return message != null && message.Contains(messageFragment, StringComparison.Ordinal);
     }
 

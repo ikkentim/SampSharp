@@ -12,6 +12,10 @@ namespace SampSharp.OpenMp.Entities.Commands.Tests.Services;
 
 public class PlayerCommandServiceTests
 {
+    private const int NoOpinion = 0;
+    private const int Allow = 1;
+    private const int Deny = 2;
+
     private sealed class AdminComponent : Component;
     private sealed class NullableParameterCommandSystem : ISystem
     {
@@ -59,7 +63,7 @@ public class PlayerCommandServiceTests
             entityManager.Object,
             systemRegistry.Object,
             messageService.Object,
-            new Mock<IPermissionChecker>().Object,
+            [],
             new Mock<IUnhandledExceptionHandler>().Object,
             new DefaultCommandParameterParserFactory(),
             Options.Create(new PlayerCommandServiceOptions()),
@@ -70,6 +74,33 @@ public class PlayerCommandServiceTests
         result.ShouldBeTrue();
         messageService.Verify(m => m.SendPermissionDenied(playerComponent, It.IsAny<CommandDefinition>()), Times.Once);
         messageService.Verify(m => m.SendCommandNotFound(It.IsAny<SampSharp.Entities.SAMP.Player>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(new int[0], true)]
+    [InlineData(new[] { NoOpinion }, true)]
+    [InlineData(new[] { NoOpinion, NoOpinion }, true)]
+    [InlineData(new[] { Allow }, true)]
+    [InlineData(new[] { Deny }, false)]
+    [InlineData(new[] { NoOpinion, Deny }, false)]
+    [InlineData(new[] { NoOpinion, Allow }, true)]
+    [InlineData(new[] { Allow, Deny }, true)]
+    [InlineData(new[] { Deny, Allow }, false)]
+    public void Invoke_should_follow_first_permission_checker_with_an_opinion(int[] answers, bool expectExecuted)
+    {
+        NullableParameterCommandSystem.Reset();
+        var checkers = answers.Select(answer =>
+        {
+            var checker = new Mock<IPermissionChecker>();
+            checker.Setup(p => p.HasPermission(It.IsAny<SampSharp.Entities.SAMP.Player>(), It.IsAny<CommandDefinition>()))
+                .Returns(answer == NoOpinion ? null : answer == Allow);
+            return checker.Object;
+        }).ToArray();
+        var (service, services, playerEntity) = CreateNullableCommandService(checkers);
+
+        service.Invoke(services, playerEntity, "/money 123");
+
+        NullableParameterCommandSystem.LastMoney.ShouldBe(expectExecuted ? 123 : null);
     }
 
     [Fact]
@@ -94,7 +125,7 @@ public class PlayerCommandServiceTests
         NullableParameterCommandSystem.LastMoney.ShouldBeNull();
     }
 
-    private static (PlayerCommandService service, IServiceProvider services, EntityId playerEntity) CreateNullableCommandService()
+    private static (PlayerCommandService service, IServiceProvider services, EntityId playerEntity) CreateNullableCommandService(params IPermissionChecker[] permissionCheckers)
     {
         var playerEntity = EntityId.NewEntityId();
         var playerComponent = (SampSharp.Entities.SAMP.Player)RuntimeHelpers.GetUninitializedObject(typeof(SampSharp.Entities.SAMP.Player));
@@ -107,9 +138,6 @@ public class PlayerCommandServiceTests
 
         var messageService = new Mock<IPlayerCommandMessageService>();
 
-        var permissionChecker = new Mock<IPermissionChecker>();
-        permissionChecker.Setup(p => p.HasPermission(playerComponent, It.IsAny<CommandDefinition>())).Returns(true);
-
         var services = new Mock<IServiceProvider>();
         services.Setup(s => s.GetService(typeof(IEntityManager))).Returns(entityManager.Object);
         services.Setup(s => s.GetService(typeof(NullableParameterCommandSystem))).Returns(new NullableParameterCommandSystem());
@@ -118,7 +146,7 @@ public class PlayerCommandServiceTests
             entityManager.Object,
             systemRegistry.Object,
             messageService.Object,
-            permissionChecker.Object,
+            permissionCheckers,
             new Mock<IUnhandledExceptionHandler>().Object,
             new DefaultCommandParameterParserFactory(),
             Options.Create(new PlayerCommandServiceOptions()),

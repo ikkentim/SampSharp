@@ -11,6 +11,7 @@ on:
       - test/**
       - SampSharp.slnx
       - Directory.Build.props
+      - Directory.Packages.props
       - build.cmd
       - build.sh
 
@@ -24,16 +25,20 @@ on:
       - test/**
       - SampSharp.slnx
       - Directory.Build.props
+      - Directory.Packages.props
       - build.cmd
       - build.sh
+
+# A new push to a pull request cancels the run of the previous one. Other runs have a group of their own.
+concurrency:
+  group: dotnet-libraries-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      checks: write
-      pull-requests: write
 
     steps:
     - uses: actions/checkout@v6
@@ -55,7 +60,9 @@ jobs:
       with:
         files: build/test-results/libraries/*.trx
         check_name: .NET libraries test results
-        comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}
+        # A check run of this action can end up under another workflow; the results are in the job summary
+        check_run: false
+        comment_mode: 'off'
 
     - name: Pack .NET libraries
       run: ./build.sh libraries publish

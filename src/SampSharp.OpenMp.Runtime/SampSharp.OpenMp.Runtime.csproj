@@ -24,12 +24,13 @@
     <ItemGroup>
         <None Include="build\SampSharp.OpenMp.Runtime.targets" Pack="true" PackagePath="build\" />
         <None Include="OPENMP-LICENSE.md" Pack="true" PackagePath="\" />
-        <None Condition="'$(OpenMpPackageSource)' != ''" Include="$(OpenMpPackageSource)\**\*" Exclude="$(OpenMpPackageSource)\**\*.pdb;$(OpenMpPackageSource)\config.json" Pack="true" PackagePath="server\win-x64\" />
+        <!-- .version is the download marker of `build.cmd server` / `build.sh server`; NuGet warns about dot files (NU5119) -->
+        <None Condition="'$(OpenMpPackageSource)' != ''" Include="$(OpenMpPackageSource)\**\*" Exclude="$(OpenMpPackageSource)\**\*.pdb;$(OpenMpPackageSource)\config.json;$(OpenMpPackageSource)\.version" Pack="true" PackagePath="server\win-x64\" />
         <None Condition="'$(OpenMpPackageSource)' != ''" Include="$(SampSharpComponent)" Pack="true" PackagePath="server\win-x64\components\" />
         <!-- The official 32-bit release also has the Pawn compiler and editor, which a SampSharp gamemode does not use -->
-        <None Condition="'$(OpenMpPackageSourceX86)' != ''" Include="$(OpenMpPackageSourceX86)\**\*" Exclude="$(OpenMpPackageSourceX86)\**\*.pdb;$(OpenMpPackageSourceX86)\config.json;$(OpenMpPackageSourceX86)\qawno\**" Pack="true" PackagePath="server\win-x86\" />
+        <None Condition="'$(OpenMpPackageSourceX86)' != ''" Include="$(OpenMpPackageSourceX86)\**\*" Exclude="$(OpenMpPackageSourceX86)\**\*.pdb;$(OpenMpPackageSourceX86)\config.json;$(OpenMpPackageSourceX86)\.version;$(OpenMpPackageSourceX86)\qawno\**" Pack="true" PackagePath="server\win-x86\" />
         <None Condition="'$(OpenMpPackageSourceX86)' != ''" Include="$(SampSharpComponentX86)" Pack="true" PackagePath="server\win-x86\components\" />
-        <None Condition="'$(OpenMpPackageSourceLinux)' != ''" Include="$(OpenMpPackageSourceLinux)\**\*" Exclude="$(OpenMpPackageSourceLinux)\config.json" Pack="true" PackagePath="server\linux-x64\" />
+        <None Condition="'$(OpenMpPackageSourceLinux)' != ''" Include="$(OpenMpPackageSourceLinux)\**\*" Exclude="$(OpenMpPackageSourceLinux)\config.json;$(OpenMpPackageSourceLinux)\.version" Pack="true" PackagePath="server\linux-x64\" />
         <None Condition="'$(OpenMpPackageSourceLinux)' != ''" Include="$(SampSharpComponentLinux)" Pack="true" PackagePath="server\linux-x64\components\" />
     </ItemGroup>
 

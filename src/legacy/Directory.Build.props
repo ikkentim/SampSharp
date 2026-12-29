@@ -9,6 +9,15 @@
     <IsLibrary Condition="'$(IsTestMode)' != 'True' and '$(IsTestProject)' != 'True' and $(MSBuildProjectName.Contains('Benchmark')) != 'True' and '$(MSBuildProjectExtension)' == '.csproj'">True</IsLibrary>
   </PropertyGroup>
 
+  <!-- The libraries target net6.0 for Linux, where there is no newer x86 runtime, and net10.0 -->
+  <PropertyGroup>
+    <!-- The same C# version for both targets -->
+    <LangVersion>10</LangVersion>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- The serialization constructors of the exceptions are part of the public API -->
+    <NoWarn>$(NoWarn);SYSLIB0051</NoWarn>
+  </PropertyGroup>
+
   <!-- Build configuration -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
@@ -86,7 +95,8 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsLibrary)' == 'True'">
+  <!-- Source Link is part of the .NET 8 SDK and later. The package is older and warns about submodules which are not checked out -->
+  <ItemGroup Condition="'$(IsLibrary)' == 'True' And $([MSBuild]::VersionLessThan('$(NETCoreSdkVersion)', '8.0'))">
     <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
   </ItemGroup>
 

@@ -20,6 +20,12 @@ on:
       - release/1.*
     paths: *paths
 
+# A new push to a pull request cancels the run of the previous one. Other runs have a group of their own.
+# The group is not named after github.workflow, which is the caller's name when release.yml calls this workflow.
+concurrency:
+  group: component-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: build (${{ matrix.platform }})

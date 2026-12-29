@@ -701,17 +701,32 @@ public class Player : WorldEntity
     {
         get
         {
-            unsafe
-            {
-                return _entityProvider.GetComponent(Resource.GetCameraTargetObject());
-            }
+            var id = CameraTargetObjectId;
+            return id == null ? null : _entityProvider.GetObject(id.Value);
         }
     }
 
     /// <summary>
     /// Gets the <see cref="PlayerObject" /> the camera of this player is pointing at.
     /// </summary>
-    public virtual PlayerObject? CameraTargetPlayerObject => null; // TODO: broken, see https://github.com/openmultiplayer/open.mp/issues/1070
+    public virtual PlayerObject? CameraTargetPlayerObject
+    {
+        get
+        {
+            var id = CameraTargetObjectId;
+
+            // A global object with this ID takes precedence over a player object.
+            if (id == null || _entityProvider.GetObject(id.Value) != null)
+            {
+                return null;
+            }
+
+            unsafe
+            {
+                return _entityProvider.GetPlayerObject(Resource, id.Value);
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the <see cref="Vehicle" /> the camera of this player is pointing at.
@@ -762,7 +777,22 @@ public class Player : WorldEntity
         CameraTargetPlayer ??
         CameraTargetActor ??
         (Component?)CameraTargetVehicle ??
-        CameraTargetGlobalObject;
+        (Component?)CameraTargetGlobalObject ??
+        CameraTargetPlayerObject;
+
+    // open.mp returns a player object cast to IObject when the camera targets a player object, so only the ID of the
+    // result is safe to use. See https://github.com/openmultiplayer/open.mp/issues/1070
+    private int? CameraTargetObjectId
+    {
+        get
+        {
+            unsafe
+            {
+                var target = Resource.GetCameraTargetObject();
+                return target.HasValue ? target.GetID() : null;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this player is currently in any vehicle.

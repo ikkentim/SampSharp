@@ -47,7 +47,7 @@ public class PlayerParser : ICommandParameterParser
         var players = entityManager.GetComponents<Player>();
         EntityId bestCandidate = null;
 
-        foreach (Player player in players)
+        foreach (var player in players)
         {
             if (player.Name.Equals(word, StringComparison.OrdinalIgnoreCase))
             {

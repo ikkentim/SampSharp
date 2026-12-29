@@ -125,7 +125,7 @@ The legacy SampSharp code (v0.x) is located in the `src/legacy/` directory. Use 
 Artifacts are placed in `build/artifacts/`. Pass `--version=<version>` to set the CI package version when packing release builds.
 
 **Requirements:**
-- **.NET SDK 6.0** (for building C# libraries)
+- **.NET SDK 10** (for building C# libraries, which target .NET 6 and .NET 10)
 - **CMake 3.19+** (for building the x86 plugin)
 - **Visual Studio 2026 with C++ workload** (Windows)
 - **gcc/g++ with 32-bit support** (Linux: `gcc-multilib g++-multilib cmake`)
