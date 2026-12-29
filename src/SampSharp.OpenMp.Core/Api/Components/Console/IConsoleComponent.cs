@@ -3,7 +3,7 @@
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IConsoleComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IComponent))]
+[OpenMpApi(typeof(IComponent), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IConsoleComponent
 {
     /// <inheritdoc />
@@ -20,12 +20,14 @@ public readonly partial struct IConsoleComponent
     /// </summary>
     /// <param name="command">The command to send.</param>
     /// <param name="sender">Information about the command sender.</param>
-    public partial void Send(string command, ref ConsoleCommandSenderData sender);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void Send(string command, ref ConsoleCommandSenderData sender);
 
     /// <summary>
     /// Sends a message to a console recipient.
     /// </summary>
     /// <param name="recipient">Information about the message recipient.</param>
     /// <param name="message">The message to send.</param>
-    public partial void SendMessage(ref ConsoleCommandSenderData recipient, string message);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void SendMessage(ref ConsoleCommandSenderData recipient, string message);
 }

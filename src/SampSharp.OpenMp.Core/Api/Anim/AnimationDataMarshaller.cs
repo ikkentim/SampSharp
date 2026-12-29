@@ -9,24 +9,27 @@ namespace SampSharp.OpenMp.Core.Api;
 /// </summary>
 [CustomMarshaller(typeof(AnimationData), MarshalMode.ManagedToUnmanagedIn, typeof(ManagedToNative))]
 [CustomMarshaller(typeof(AnimationData), MarshalMode.ManagedToUnmanagedOut, typeof(NativeToManaged))]
-public static unsafe class AnimationDataMarshaller
+public static class AnimationDataMarshaller
 {
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
     public static class ManagedToNative
     {
         public static int BufferSize { get; } = Marshal.SizeOf<Native>();
 
-        public static BlittableStructRef<Native> ConvertToUnmanaged(AnimationData managed, Span<byte> callerAllocatedBuffer)
+        public static unsafe BlittableStructRef<Native> ConvertToUnmanaged(AnimationData managed, Span<byte> callerAllocatedBuffer)
         {
             ArgumentNullException.ThrowIfNull(managed);
 
             var native = ToNative(managed);
 
             
-            var ptr = (nint)Unsafe.AsPointer(ref callerAllocatedBuffer.GetPinnableReference());
-            Marshal.StructureToPtr(native, ptr, false);
+            unsafe
+            {
+                var ptr = (nint)Unsafe.AsPointer(ref callerAllocatedBuffer.GetPinnableReference());
+                Marshal.StructureToPtr(native, ptr, false);
 
-            return new BlittableStructRef<Native>(ptr);
+                return new BlittableStructRef<Native>(ptr);
+            }
         }
 
         private static Native ToNative(AnimationData managed)

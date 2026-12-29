@@ -25,7 +25,10 @@ internal sealed class GangZoneSystem : DisposableSystem, IGangZoneEventHandler
 
     private void Dispatch(string globalName, string perPlayerName, IPlayer player, IGangZone zone)
     {
-        var name = zone.GetLegacyPlayer().HasValue ? perPlayerName : globalName;
-        _eventDispatcher.Invoke(name, _entityProvider.GetEntity(player), _entityProvider.GetEntity(zone));
+        unsafe
+        {
+            var name = zone.GetLegacyPlayer().HasValue ? perPlayerName : globalName;
+            _eventDispatcher.Invoke(name, _entityProvider.GetEntity(player), _entityProvider.GetEntity(zone));
+        }
     }
 }

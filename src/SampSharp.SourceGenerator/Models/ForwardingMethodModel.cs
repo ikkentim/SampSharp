@@ -15,7 +15,9 @@ public sealed record ForwardingMethodModel(
     EquatableArray<ParameterModel> Parameters,
     EquatableArray<TypeParameterModel> TypeParameters,
     string LeadingTrivia,
-    bool IsNative);
+    bool IsNative,
+    bool RequiresUnsafe,
+    bool HasUnsafeSignature);
 
 /// <summary>
 /// A type parameter of a forwarded method, including its constraints.

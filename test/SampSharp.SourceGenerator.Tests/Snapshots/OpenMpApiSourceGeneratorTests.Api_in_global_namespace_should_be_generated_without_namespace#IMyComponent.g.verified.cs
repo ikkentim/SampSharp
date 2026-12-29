@@ -3,12 +3,13 @@
 #nullable enable
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
 [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-public readonly unsafe partial struct IMyComponent : global::System.IEquatable<IMyComponent>, global::IMyComponent.IManagedInterface, global::SampSharp.OpenMp.Core.Api.IComponent.IManagedInterface
+public readonly partial struct IMyComponent : global::System.IEquatable<IMyComponent>, global::IMyComponent.IManagedInterface, global::SampSharp.OpenMp.Core.Api.IComponent.IManagedInterface
 {
     private readonly nint _handle;
     /// <summary>Initializes a new instance of the <see cref = "IMyComponent"/> struct.</summary>
     /// <param name="handle">A pointer to the unmanaged interface.</param>
-    public IMyComponent(nint handle)
+    /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+    public unsafe IMyComponent(nint handle)
     {
         _handle = handle;
     }
@@ -21,21 +22,30 @@ public readonly unsafe partial struct IMyComponent : global::System.IEquatable<I
     /// <returns>The converted <see cref = "global::SampSharp.OpenMp.Core.Api.IComponent"/>.</returns>
     public static explicit operator global::SampSharp.OpenMp.Core.Api.IComponent(IMyComponent value)
     {
-        return new global::SampSharp.OpenMp.Core.Api.IComponent(value.Handle);
+        unsafe
+        {
+            return new global::SampSharp.OpenMp.Core.Api.IComponent(value.Handle);
+        }
     }
 
     /// <summary>Casts the <see cref = "global::SampSharp.OpenMp.Core.Api.IComponent"/> to a <see cref = "IMyComponent"/>.</summary>
     /// <param name="value">The <see cref = "global::SampSharp.OpenMp.Core.Api.IComponent"/> to cast.</param>
     /// <returns>The converted <see cref = "IMyComponent"/>.</returns>
-    public static explicit operator IMyComponent(global::SampSharp.OpenMp.Core.Api.IComponent value)
+    public static unsafe explicit operator IMyComponent(global::SampSharp.OpenMp.Core.Api.IComponent value)
     {
-        return new IMyComponent(value.Handle);
+        unsafe
+        {
+            return new IMyComponent(value.Handle);
+        }
     }
 
     /// <inheritdoc/>
-    public static nint FromComponentHandle(nint handle)
+    public static unsafe nint FromComponentHandle(nint handle)
     {
-        return ((IMyComponent)new global::SampSharp.OpenMp.Core.Api.IComponent(handle)).Handle;
+        unsafe
+        {
+            return ((IMyComponent)new global::SampSharp.OpenMp.Core.Api.IComponent(handle)).Handle;
+        }
     }
 
     /// <inheritdoc/>
@@ -108,11 +118,14 @@ public readonly unsafe partial struct IMyComponent : global::System.IEquatable<I
 
     public partial int GetValue(int x)
     {
-        global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IMyComponent.GetValue");
-        return __PInvoke(_handle, x);
-        // Local P/Invoke
-        [global::System.Runtime.InteropServices.DllImportAttribute("MyProxy", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IMyComponent_getValue", ExactSpelling = true)]
-        static unsafe extern int __PInvoke(nint handle_, int x);
+        unsafe
+        {
+            global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IMyComponent.GetValue");
+            return __PInvoke(_handle, x);
+            // Local P/Invoke
+            [global::System.Runtime.InteropServices.DllImportAttribute("MyProxy", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IMyComponent_getValue", ExactSpelling = true)]
+            static unsafe extern int __PInvoke(nint handle_, int x);
+        }
     }
 
     /// <summary>Represents the managed interface implemented by its unmanaged counterpart.</summary>

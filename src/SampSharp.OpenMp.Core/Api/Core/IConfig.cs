@@ -7,7 +7,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IConfig" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IExtensible))]
+[OpenMpApi(typeof(IExtensible), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IConfig
 {
     /// <summary>
@@ -32,7 +32,7 @@ public readonly partial struct IConfig
     public partial BlittableRef<float> GetFloat(string key);
 
     [OpenMpApiFunction("getStrings")]
-    private partial Size GetStringsImpl(string key, SpanLite<StringView> output);
+    private unsafe partial Size GetStringsImpl(string key, SpanLite<StringView> output);
 
     private partial Size GetStringsCount(string key);
 
@@ -41,34 +41,43 @@ public readonly partial struct IConfig
     /// </summary>
     /// <param name="key">The key of the variable.</param>
     /// <returns>An array containing the string values.</returns>
-    public unsafe string?[] GetStrings(string key)
+    public string?[] GetStrings(string key)
     {
-        var count = GetStringsCount(key);
+        HandleGuard.ThrowIfEmpty(_handle, "IConfig.GetStrings");
+        HandleGuard.ThrowIfFreed(_handle, "IConfig.GetStrings");
 
-        if (count.Value == 0)
+        unsafe
         {
-            return [];
-        }
+            var count = GetStringsCount(key);
 
-        var ptr = Marshal.AllocHGlobal(count.Value.ToInt32() * sizeof(StringView));
-
-        try
-        {
-            var output = new SpanLite<StringView>((StringView*)ptr, count);
-            GetStringsImpl(key, output);
-
-            var result = new string?[count.Value.ToInt32()];
-            var index = 0;
-            foreach (var value in output.AsSpan())
+            if (count.Value == 0)
             {
-                result[index++] = value;
+                return [];
             }
 
-            return result;
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(ptr);
+            unsafe
+            {
+                var ptr = Marshal.AllocHGlobal(count.Value.ToInt32() * sizeof(StringView));
+
+                try
+                {
+                    var output = new SpanLite<StringView>((StringView*)ptr, count);
+                    GetStringsImpl(key, output);
+
+                    var result = new string?[count.Value.ToInt32()];
+                    var index = 0;
+                    foreach (var value in output.AsSpan())
+                    {
+                        result[index++] = value;
+                    }
+
+                    return result;
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(ptr);
+                }
+            }
         }
     }
 
@@ -91,7 +100,16 @@ public readonly partial struct IConfig
     /// </summary>
     /// <param name="index">The index of the ban.</param>
     /// <returns>The ban entry.</returns>
-    public partial BanEntry? GetBan(Size index);
+    /// <exception cref="ArgumentOutOfRangeException">There is no ban at the index.</exception>
+    public BanEntry? GetBan(Size index)
+    {
+        ThrowIfNoBanAt(index);
+
+        unsafe
+        {
+            return GetBanUnchecked(index);
+        }
+    }
 
     /// <summary>
     /// Adds a ban.
@@ -103,8 +121,16 @@ public readonly partial struct IConfig
     /// Removes a ban.
     /// </summary>
     /// <param name="index">The index of the ban to remove.</param>
-    [OpenMpApiOverload("_index")]
-    public partial void RemoveBan(Size index);
+    /// <exception cref="ArgumentOutOfRangeException">There is no ban at the index.</exception>
+    public void RemoveBan(Size index)
+    {
+        ThrowIfNoBanAt(index);
+
+        unsafe
+        {
+            RemoveBanUnchecked(index);
+        }
+    }
 
     /// <summary>
     /// Removes a ban.
@@ -141,23 +167,49 @@ public readonly partial struct IConfig
     /// <returns>A pair of bool which is true if the alias is deprecated and a string with the real config name.</returns>
     public (bool, string?) GetNameFromAlias(string alias)
     {
-        var pair = GetNameFromAliasNative(alias);
-        return (pair.First, pair.Second);
+        unsafe
+        {
+            var pair = GetNameFromAliasNative(alias);
+            return (pair.First, pair.Second);
+        }
     }
 
-    private partial void EnumOptions(nint callback);
+    // open.mp does not check the index of these
+    [OpenMpApiFunction("getBan")]
+    private unsafe partial BanEntry? GetBanUnchecked(Size index);
+
+    [OpenMpApiFunction("removeBan")]
+    [OpenMpApiOverload("_index")]
+    private unsafe partial void RemoveBanUnchecked(Size index);
+
+    private void ThrowIfNoBanAt(Size index)
+    {
+        // unsigned, so a negative index is out of range too
+        if ((nuint)index.Value >= (nuint)GetBansCount().Value)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index), index.Value, "There is no ban at this index.");
+        }
+    }
+
+    private unsafe partial void EnumOptions(nint callback);
 
     /// <summary>
     /// Gets all available options and their type.
     /// </summary>
     public IReadOnlyDictionary<string, ConfigOptionType> GetOptions()
     {
+        HandleGuard.ThrowIfEmpty(_handle, "IConfig.GetOptions");
+        HandleGuard.ThrowIfFreed(_handle, "IConfig.GetOptions");
+
         var result = new Dictionary<string, ConfigOptionType>();
 
         Delegate del = (ConfigEnumDelegate)Callback;
         var fnPtr = Marshal.GetFunctionPointerForDelegate(del);
 
-        EnumOptions(fnPtr);
+        unsafe
+        {
+            EnumOptions(fnPtr);
+        }
 
         GC.KeepAlive(del);
 

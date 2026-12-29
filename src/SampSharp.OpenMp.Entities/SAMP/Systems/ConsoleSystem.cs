@@ -17,23 +17,32 @@ internal sealed class ConsoleSystem : DisposableSystem, IConsoleEventHandler
 
     public bool OnConsoleText(string command, string parameters, ref ConsoleCommandSenderData sender)
     {
-        var player = sender.Player.HasValue 
-            ? _entityProvider.GetComponent(sender.Player.Value) 
-            : null;
-        var isCustom = sender.Sender == OpenMp.Core.Api.ConsoleCommandSender.Custom;
-        var isConsole = sender.Sender == OpenMp.Core.Api.ConsoleCommandSender.Console;
-
-        Action<string>? handleConsoleMessage = null;
-        if (sender.Handler.HasValue)
+        unsafe
         {
-            handleConsoleMessage = sender.Handler.Value.HandleConsoleMessage;
+            var player = sender.Player.HasValue 
+                ? _entityProvider.GetComponent(sender.Player.Value) 
+                : null;
+            var isCustom = sender.Sender == OpenMp.Core.Api.ConsoleCommandSender.Custom;
+            var isConsole = sender.Sender == OpenMp.Core.Api.ConsoleCommandSender.Console;
+
+            Action<string>? handleConsoleMessage = null;
+            unsafe
+            {
+                if (sender.Handler.HasValue)
+                {
+                    handleConsoleMessage = sender.Handler.Value.HandleConsoleMessage;
+                }
+            }
+            return _eventDispatcher.InvokeAs("OnConsoleText", false, command, parameters, new ConsoleCommandSender(player, isConsole, isCustom, handleConsoleMessage));
         }
-        return _eventDispatcher.InvokeAs("OnConsoleText", false, command, parameters, new ConsoleCommandSender(player, isConsole, isCustom, handleConsoleMessage));
     }
 
     public void OnRconLoginAttempt(IPlayer player, string password, bool success)
     {
-        _eventDispatcher.Invoke("OnRconLoginAttempt", _entityProvider.GetEntity(player), password, success);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnRconLoginAttempt", _entityProvider.GetEntity(player), password, success);
+        }
     }
 
     public void OnConsoleCommandListRequest(FlatHashSetStringView commands)

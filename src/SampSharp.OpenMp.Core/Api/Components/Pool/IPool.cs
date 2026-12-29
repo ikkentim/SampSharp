@@ -15,39 +15,55 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// </summary>
     /// <param name="index">The index of the element to retrieve.</param>
     /// <returns>The element at the specified index.</returns>
-    public T Get(int index)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe T Get(int index)
     {
-        return ((IReadOnlyPool<T>)this).Get(index);
+        unsafe
+        {
+            return ((IReadOnlyPool<T>)this).Get(index);
+        }
     }
 
     /// <summary>
     /// Gets the bounds of the pool.
     /// </summary>
     /// <returns>A tuple containing the lower and upper bounds of the pool.</returns>
-    public (Size, Size) Bounds()
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe (Size, Size) Bounds()
     {
-        ((IReadOnlyPool<T>)this).Bounds(out var bounds);
-        return bounds;
+        unsafe
+        {
+            ((IReadOnlyPool<T>)this).Bounds(out var bounds);
+            return bounds;
+        }
     }
 
     /// <summary>
     /// Releases the element at the specified index.
     /// </summary>
     /// <param name="index">The index of the element to release.</param>
-    public void Release(int index)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void Release(int index)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IPool.Release");
-        IPoolInterop.IPool_release(_handle, index);
+        unsafe
+        {
+            IPoolInterop.IPool_release(_handle, index);
+        }
     }
 
     /// <summary>
     /// Locks the element at the specified index.
     /// </summary>
     /// <param name="index">The index of the element to lock.</param>
-    public void Lock(int index)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void Lock(int index)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IPool.Lock");
-        IPoolInterop.IPool_lock(_handle, index);
+        unsafe
+        {
+            IPoolInterop.IPool_lock(_handle, index);
+        }
     }
 
     /// <summary>
@@ -55,49 +71,73 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// </summary>
     /// <param name="index">The index of the element to unlock.</param>
     /// <returns><see langword="true" /> if the element was successfully unlocked; otherwise, <see langword="false" />.</returns>
-    public bool Unlock(int index)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe bool Unlock(int index)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IPool.Unlock");
-        return IPoolInterop.IPool_unlock(_handle, index);
+        unsafe
+        {
+            return IPoolInterop.IPool_unlock(_handle, index);
+        }
     }
 
     /// <summary>
     /// Gets the number of elements in the pool.
     /// </summary>
     /// <returns>The number of elements in the pool.</returns>
-    public Size Count()
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe Size Count()
     {
         HandleGuard.ThrowIfEmpty(_handle, "IPool.Count");
-        return IPoolInterop.IPool_count(_handle);
+        unsafe
+        {
+            return IPoolInterop.IPool_count(_handle);
+        }
     }
 
     /// <summary>
     /// Gets the event dispatcher for the pool.
     /// </summary>
     /// <returns>An <see cref="IEventDispatcher{T}" /> for handling pool events.</returns>
-    public IEventDispatcher<IPoolEventHandler<T>> GetPoolEventDispatcher()
+    /// <safety>
+    /// The pool must not have been destroyed by open.mp. The dispatcher of a pool which belongs to a player is destroyed with
+    /// that player, which the members of the dispatcher do not detect: do not use it after that.
+    /// </safety>
+    public unsafe IEventDispatcher<IPoolEventHandler<T>> GetPoolEventDispatcher()
     {
-        HandleGuard.ThrowIfEmpty(_handle, "IPool.GetPoolEventDispatcher");
-        var data = IPoolInterop.IPool_getPoolEventDispatcher(_handle);
-        return new IEventDispatcher<IPoolEventHandler<T>>(data);
+        unsafe
+        {
+            HandleGuard.ThrowIfEmpty(_handle, "IPool.GetPoolEventDispatcher");
+            var data = IPoolInterop.IPool_getPoolEventDispatcher(_handle);
+            return new IEventDispatcher<IPoolEventHandler<T>>(data);
+        }
     }
 
     private FlatPtrHashSet<T> Entries()
     {
         HandleGuard.ThrowIfEmpty(_handle, "IPool.Entries");
-        return new FlatPtrHashSet<T>(IPoolInterop.IPool_entries(_handle));
+        unsafe
+        {
+            return new FlatPtrHashSet<T>(IPoolInterop.IPool_entries(_handle));
+        }
     }
 
     private MarkedPoolIterator<T> Begin()
     {
         var entries = Entries();
-        return new MarkedPoolIterator<T>(this, entries, entries.Begin());
+        unsafe
+        {
+            return new MarkedPoolIterator<T>(this, entries, entries.Begin());
+        }
     }
 
     private MarkedPoolIterator<T> End()
     {
         var entries = Entries();
-        return new MarkedPoolIterator<T>(this, entries, entries.End());
+        unsafe
+        {
+            return new MarkedPoolIterator<T>(this, entries, entries.End());
+        }
     }
 
     /// <summary>
@@ -125,7 +165,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// <param name="value">The pool to convert.</param>
     public static explicit operator IReadOnlyPool<T>(IPool<T> value)
     {
-        return new IReadOnlyPool<T>(value._handle);
+        unsafe
+        {
+            return new IReadOnlyPool<T>(value._handle);
+        }
     }
 
     /// <summary>
@@ -159,7 +202,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
             }
 
             var iter = _iterator.Value;
-            iter.Advance();
+            unsafe
+            {
+                iter.Advance();
+            }
 
             if (iter == _pool.End())
             {
@@ -182,7 +228,16 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
         /// <summary>
         /// Gets the element in the pool at the current position of the enumerator.
         /// </summary>
-        public readonly T Current => _iterator?.Current ?? throw new InvalidOperationException();
+        public readonly T Current
+        {
+            get
+            {
+                unsafe
+                {
+                    return _iterator?.Current ?? throw new InvalidOperationException();
+                }
+            }
+        }
 
         readonly object IEnumerator.Current => Current;
 

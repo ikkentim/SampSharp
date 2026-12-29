@@ -1,13 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    ABI tests against the built open.mp component, without a server. Not part of SampSharp.slnx because it requires a
-    component built with -DSAMPSHARP_ABI_TESTS=ON. See README.md.
+    ABI tests against the built open.mp component, without a server. They require a component built with
+    -DSAMPSHARP_ABI_TESTS=ON, see README.md. Without it, testing the solution builds this project but skips its tests.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ComponentDir Condition="'$(ComponentDir)' == ''">$(MSBuildThisFileDirectory)..\..\build\cmake\component-abi\artifacts</ComponentDir>
+    <_HasComponent Condition="Exists('$(ComponentDir)\SampSharp.dll') Or Exists('$(ComponentDir)\SampSharp.so')">true</_HasComponent>
+    <!-- Testing this project itself without a component fails, so CI cannot pass without running the tests. -->
+    <IsTestProject Condition="'$(_HasComponent)' != 'true' And '$(SolutionName)' == 'SampSharp'">false</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>

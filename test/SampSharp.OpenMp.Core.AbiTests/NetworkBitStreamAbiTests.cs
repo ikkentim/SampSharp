@@ -19,7 +19,10 @@ public class NetworkBitStreamAbiTests
     {
         using var expected = NetworkBitStream.Create();
         using var actual = NetworkBitStream.Create();
-        AbiTest_NetworkBitStreamWrite(expected.Stream.Handle);
+        unsafe
+        {
+            AbiTest_NetworkBitStreamWrite(expected.Stream.Handle);
+        }
         var sut = actual.Stream;
 
         sut.Write(true);
@@ -37,7 +40,10 @@ public class NetworkBitStreamAbiTests
         sut.WriteNormalizedQuaternion(Rotation);
 
         sut.GetNumberOfBitsUsed().ShouldBe(expected.Stream.GetNumberOfBitsUsed());
-        sut.GetData().ToArray().ShouldBe(expected.Stream.GetData().ToArray());
+        unsafe
+        {
+            sut.GetData().ToArray().ShouldBe(expected.Stream.GetData().ToArray());
+        }
     }
 
     [Fact]
@@ -45,7 +51,10 @@ public class NetworkBitStreamAbiTests
     {
         using var owner = NetworkBitStream.Create();
         var sut = owner.Stream;
-        AbiTest_NetworkBitStreamWrite(sut.Handle);
+        unsafe
+        {
+            AbiTest_NetworkBitStreamWrite(sut.Handle);
+        }
 
         sut.Read(out bool first).ShouldBeTrue();
         sut.Read(out byte unsigned8).ShouldBeTrue();
@@ -73,16 +82,19 @@ public class NetworkBitStreamAbiTests
     }
 
     [Fact]
-    public unsafe void Quaternion_should_have_the_memory_layout_of_openmp()
+    public void Quaternion_should_have_the_memory_layout_of_openmp()
     {
         using var owner = NetworkBitStream.Create();
         var sut = owner.Stream;
-        var values = stackalloc float[4];
-
         sut.Write(new GTAQuat(0.1f, 0.2f, 0.3f, 0.4f));
 
-        AbiTest_NetworkBitStreamReadQuat(sut.Handle, values).ShouldBeTrue();
-        (values[0], values[1], values[2], values[3]).ShouldBe((0.4f, 0.1f, 0.2f, 0.3f));
+        unsafe
+        {
+            var values = stackalloc float[4];
+
+            AbiTest_NetworkBitStreamReadQuat(sut.Handle, values).ShouldBeTrue();
+            (values[0], values[1], values[2], values[3]).ShouldBe((0.4f, 0.1f, 0.2f, 0.3f));
+        }
     }
 
     [Fact]
@@ -132,7 +144,7 @@ public class NetworkBitStreamAbiTests
         using var owner = NetworkBitStream.Create();
         var sut = owner.Stream;
 
-        Should.Throw<ArgumentException>(() => sut.WriteCompressedString(new string('~', 20000)));
+        Should.Throw<ArgumentException>(() => owner.Stream.WriteCompressedString(new string('~', 20000)));
 
         sut.GetNumberOfBitsUsed().ShouldBe(0);
     }
@@ -165,7 +177,10 @@ public class NetworkBitStreamAbiTests
         sut.SetWriteOffset(8);
         sut.Write((byte)4);
 
-        sut.GetData().ToArray().ShouldBe(new byte[] { 1, 4 });
+        unsafe
+        {
+            sut.GetData().ToArray().ShouldBe(new byte[] { 1, 4 });
+        }
     }
 
     [Fact]
@@ -175,19 +190,17 @@ public class NetworkBitStreamAbiTests
         var sut = owner.Stream;
         sut.Write((ushort)1);
 
-        Should.Throw<ArgumentOutOfRangeException>(() => sut.SetReadOffset(17));
-        Should.Throw<ArgumentOutOfRangeException>(() => sut.SetWriteOffset(24));
-        Should.Throw<ArgumentException>(() => sut.SetWriteOffset(3));
+        Should.Throw<ArgumentOutOfRangeException>(() => owner.Stream.SetReadOffset(17));
+        Should.Throw<ArgumentOutOfRangeException>(() => owner.Stream.SetWriteOffset(24));
+        Should.Throw<ArgumentException>(() => owner.Stream.SetWriteOffset(3));
     }
 
     [Fact]
     public void Default_bit_stream_should_throw()
     {
-        var sut = default(NetworkBitStream);
-
-        Should.Throw<InvalidOperationException>(() => sut.Write(1));
-        Should.Throw<InvalidOperationException>(() => sut.WriteCompressedString("value"));
-        Should.Throw<InvalidOperationException>(() => sut.ReadCompressedString(out _));
+        Should.Throw<InvalidOperationException>(() => default(NetworkBitStream).Write(1));
+        Should.Throw<InvalidOperationException>(() => default(NetworkBitStream).WriteCompressedString("value"));
+        Should.Throw<InvalidOperationException>(() => default(NetworkBitStream).ReadCompressedString(out _));
     }
 
     [Fact]
@@ -198,11 +211,11 @@ public class NetworkBitStreamAbiTests
         sut.Dispose();
         sut.Dispose();
 
-        Should.Throw<ObjectDisposedException>(() => sut.Stream);
+        Should.Throw<ObjectDisposedException>(() => { _ = sut.Stream; });
     }
 
     [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl)]
-    private static extern void AbiTest_NetworkBitStreamWrite(nint stream);
+    private static unsafe extern void AbiTest_NetworkBitStreamWrite(nint stream);
 
     [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]

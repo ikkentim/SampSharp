@@ -16,7 +16,11 @@ public readonly struct BlittableRef<T> where T : unmanaged
     /// Initializes a new instance of the <see cref="BlittableRef{T}" /> struct.
     /// </summary>
     /// <param name="ptr">The pointer value.</param>
-    public BlittableRef(nint ptr)
+    /// <safety>
+    /// <paramref name="ptr" /> must be zero or point to a valid <typeparamref name="T" /> which stays valid for as long as this instance, or
+    /// a reference obtained from it, is used. Reading the value relies on this promise.
+    /// </safety>
+    public unsafe BlittableRef(nint ptr)
     {
         _ptr = ptr;
     }
@@ -29,7 +33,7 @@ public readonly struct BlittableRef<T> where T : unmanaged
     /// <summary>
     /// Gets a reference to the value this pointer points to.
     /// </summary>
-    public unsafe ref T Value
+    public ref T Value
     {
         get
         {
@@ -37,7 +41,10 @@ public readonly struct BlittableRef<T> where T : unmanaged
             {
                 throw new InvalidOperationException("Value is not set");
             }
-            return ref Unsafe.AsRef<T>((void*)_ptr);
+            unsafe
+            {
+                return ref Unsafe.AsRef<T>((void*)_ptr);
+            }
         }
     }
 

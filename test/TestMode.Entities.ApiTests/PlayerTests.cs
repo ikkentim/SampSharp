@@ -1142,6 +1142,20 @@ public class PlayerTests : TestBase
         Player.HasGameText(0).ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(16)]
+    [InlineData(int.MaxValue)]
+    public void GameText_style_out_of_range_should_be_ignored(int style)
+    {
+        Player.HideGameText(style);
+        Player.HasGameText(style).ShouldBeFalse();
+        Player.GetGameText(style, out var message, out _, out _).ShouldBeFalse();
+        message.ShouldBeNull();
+
+        Services.GetRequiredService<IWorldService>().HideGameText((GameTextStyle)style);
+    }
+
     [Fact]
     public void SetSpawnInfo_and_GetSpawnInfo_should_roundtrip()
     {

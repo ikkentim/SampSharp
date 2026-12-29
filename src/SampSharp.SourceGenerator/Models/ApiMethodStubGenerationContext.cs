@@ -18,5 +18,6 @@ public sealed record ApiMethodStubGenerationContext(
     EquatableArray<ParameterModel> DeclaredParameters,
     string ContainingTypeName,
     string Library,
-    string ExternName)
+    string ExternName,
+    bool IsServerLifetime)
     : MarshallingStubGenerationContext(Name, ReturnsVoid, ReturnsByRef, ReturnsNonNullableReference, Parameters, ReturnValue);

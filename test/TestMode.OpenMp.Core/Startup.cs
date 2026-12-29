@@ -10,7 +10,7 @@ namespace TestMode.OpenMp.Core;
 
 public class Startup : IStartup,
     ICoreEventHandler,
-    IConsoleEventHandler, 
+    IConsoleEventHandler,
     IPlayerConnectEventHandler,
     IPoolEventHandler<IPlayer>
 {
@@ -21,21 +21,29 @@ public class Startup : IStartup,
             Console.WriteLine($"BANANA!!! {parameters}");
             return true;
         }
-        
+
         Console.WriteLine($"cmd: {command}; params: {parameters}");
 
-        
+
         return false;
     }
 
     public void OnRconLoginAttempt(IPlayer player, string password, bool success)
     {
-        Console.WriteLine($"login attempt by player {player.GetName()}({player.Handle:X}) w/pw {password}; {success}");
+        // SAFETY: the player exists while its event is handled.
+        unsafe
+        {
+            Console.WriteLine($"login attempt by player {player.GetName()}({player.Handle:X}) w/pw {password}; {success}");
+        }
     }
 
     public void OnConsoleCommandListRequest(FlatHashSetStringView commands)
     {
-        commands.Emplace("banana");
+        // SAFETY: the set exists while its event is handled.
+        unsafe
+        {
+            commands.Emplace("banana");
+        }
     }
 
     public void OnTick(Microseconds elapsed, TimePoint now)
@@ -48,7 +56,11 @@ public class Startup : IStartup,
 
     public void OnPlayerConnect(IPlayer player)
     {
-        Console.WriteLine($"Player connected: {player.GetNetworkData().Value.PeerNetworkID.Address.ToAddress()}");
+        // SAFETY: the player exists while its event is handled.
+        unsafe
+        {
+            Console.WriteLine($"Player connected: {player.GetNetworkData().Value.PeerNetworkID.Address.ToAddress()}");
+        }
     }
 
     public void OnPlayerDisconnect(IPlayer player, PeerDisconnectReason reason)
@@ -88,7 +100,7 @@ public class Startup : IStartup,
         var announce = cfg.GetBool("announce");
         var lanMode = cfg.GetBool("network.use_lan_mode");
         var inputFilter = cfg.GetBool("chat_input_filter");
-        Console.WriteLine($"name: {name} announce: {announce} use_lan_mode: {lanMode} chat_input_filter: {inputFilter}");
+        Console.WriteLine($"name: {name} announce: {announce.Value} use_lan_mode: {lanMode.Value} chat_input_filter: {inputFilter.Value}");
 
         // test bans
 
@@ -101,6 +113,7 @@ public class Startup : IStartup,
         for (nint i = 0; i < cfg.GetBansCount().Value; i++)
         {
             var b = cfg.GetBan(new Size(i))!;
+
             Console.WriteLine($"ban: {b.Name} {b.Address} {b.Reason} {b.Time}");
         }
 
@@ -118,24 +131,28 @@ public class Startup : IStartup,
         context.ComponentList.QueryComponent<IConsoleComponent>().GetEventDispatcher().AddEventHandler(this);
 
         var v = vehiclesComponent.Create(false, 401, new Vector3(5, 0, 10));
-        v.GetColour(out var vcol);
-        Console.WriteLine($"vehicle color: <1: {vcol.First}, 2: {vcol.Second}>");
+        // SAFETY: the vehicle was just created, so nothing can have destroyed it yet.
+        unsafe
+        {
+            v.GetColour(out var vcol);
+            Console.WriteLine($"vehicle color: <1: {vcol.First}, 2: {vcol.Second}>");
 
-        Console.WriteLine("add extension");
-        v.AddExtension(new Nickname("Brum"));
+            Console.WriteLine("add extension");
+            v.AddExtension(new Nickname("Brum"));
 
-        Console.WriteLine("get extension");
-        var nick = v.GetExtension<Nickname>();
-        Console.WriteLine((nick.ToString()));
+            Console.WriteLine("get extension");
+            var nick = v.GetExtension<Nickname>();
+            Console.WriteLine((nick.ToString()));
 
-        Console.WriteLine("remove extension");
-        v.RemoveExtension(nick);
+            Console.WriteLine("remove extension");
+            v.RemoveExtension(nick);
 
-        Console.WriteLine("get extension");
-        nick = v.TryGetExtension<Nickname>();
-        Console.WriteLine((nick?.ToString() ?? "null"));
+            Console.WriteLine("get extension");
+            nick = v.TryGetExtension<Nickname>();
+            Console.WriteLine((nick?.ToString() ?? "null"));
+        }
 
-        
+
         var playerPoolEventDispatcher = context.Core.GetPlayers().GetPoolEventDispatcher();
         Console.WriteLine("count before " + playerPoolEventDispatcher.Count());
         playerPoolEventDispatcher.AddEventHandler(this);
@@ -144,11 +161,13 @@ public class Startup : IStartup,
         var tds = context.ComponentList.QueryComponent<ITextDrawsComponent>();
         var txd = tds.Create(new Vector2(0, 0), 98);
         var txd2 = tds.Create(new Vector2(0, 0), 99);
-        var txt = txd.GetText();
-        Console.WriteLine($"textdraw text: '{txt ?? "<<null>>"}'");
-        Console.WriteLine($"default plate: '{v.GetPlate() ?? "<<null>>"}'");
-
-        Console.WriteLine($"id of textdraw: {txd.GetID()}, {txd2.GetID()}");
+        // SAFETY: the textdraws and the vehicle were created above and have not been destroyed.
+        unsafe
+        {
+            Console.WriteLine($"textdraw text: '{txd.GetText() ?? "<<null>>"}'");
+            Console.WriteLine($"default plate: '{v.GetPlate() ?? "<<null>>"}'");
+            Console.WriteLine($"id of textdraw: {txd.GetID()}, {txd2.GetID()}");
+        }
 
 
         Console.WriteLine("<write>");
@@ -166,14 +185,24 @@ public class Startup : IStartup,
 
         var pool = vehiclesComponent.AsPool();
 
-        var vehCount = pool.Count();
-        
+        Size vehCount;
+
+        // SAFETY: the pool belongs to the vehicles component, which is loaded.
+        unsafe
+        {
+            vehCount = pool.Count();
+        }
+
         Console.WriteLine($"Vehicle count: {vehCount.ToInt32()}");
 
         Console.WriteLine("Vehicle iterator begin");
         foreach (var vehicle in pool)
         {
-            Console.WriteLine($"id: {vehicle.GetID()} model: {vehicle.GetModel()} @ {vehicle.GetPosition()}");
+            // SAFETY: the entity comes from its pool and nothing destroys it in this loop.
+            unsafe
+            {
+                Console.WriteLine($"id: {vehicle.GetID()} model: {vehicle.GetModel()} @ {vehicle.GetPosition()}");
+            }
         }
         Console.WriteLine("Vehicle iterator end");
 
@@ -181,12 +210,15 @@ public class Startup : IStartup,
 
         foreach (var td in tdPool)
         {
-            Console.WriteLine($"TD: {td.GetID()}, prev mdl: {td.GetPreviewModel()}");
+            // SAFETY: the entity comes from its pool and nothing destroys it in this loop.
+            unsafe
+            {
+                Console.WriteLine($"TD: {td.GetID()}, prev mdl: {td.GetPreviewModel()}");
+            }
         }
 
         // default color test
         Console.WriteLine($"sizeof(Colour) = {Marshal.SizeOf<Colour>()}");
-        var color = context.Core.GetPlayers().GetDefaultColour(15);
-        Console.WriteLine(color);
+        Console.WriteLine(context.Core.GetPlayers().GetDefaultColour(15));
     }
 }

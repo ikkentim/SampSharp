@@ -40,7 +40,10 @@ public class PlayerGangZone : BaseGangZone
     public virtual void Show()
     {
         Colour clr = Color;
-        Resource.ShowForPlayer(_player, ref clr);
+        unsafe
+        {
+            Resource.ShowForPlayer(_player, ref clr);
+        }
     }
 
 
@@ -49,7 +52,10 @@ public class PlayerGangZone : BaseGangZone
     /// </summary>
     public virtual void Hide()
     {
-        Resource.HideForPlayer(_player);
+        unsafe
+        {
+            Resource.HideForPlayer(_player);
+        }
     }
 
     /// <summary>
@@ -59,7 +65,10 @@ public class PlayerGangZone : BaseGangZone
     public virtual void Flash(Color color)
     {
         Colour clr = color;
-        Resource.FlashForPlayer(_player, ref clr);
+        unsafe
+        {
+            Resource.FlashForPlayer(_player, ref clr);
+        }
     }
 
     /// <summary>
@@ -67,7 +76,10 @@ public class PlayerGangZone : BaseGangZone
     /// </summary>
     public virtual void StopFlash()
     {
-        Resource.StopFlashForPlayer(_player);
+        unsafe
+        {
+            Resource.StopFlashForPlayer(_player);
+        }
     }
 
     /// <summary>
@@ -76,7 +88,10 @@ public class PlayerGangZone : BaseGangZone
     /// <returns><see langword="true" /> if shown; otherwise <see langword="false" />.</returns>
     public virtual bool IsShown()
     {
-        return Resource.IsShownForPlayer(_player);
+        unsafe
+        {
+            return Resource.IsShownForPlayer(_player);
+        }
     }
 
     /// <summary>
@@ -85,7 +100,10 @@ public class PlayerGangZone : BaseGangZone
     /// <returns><see langword="true" /> if flashing; otherwise <see langword="false" />.</returns>
     public virtual bool IsFlashing()
     {
-        return Resource.IsFlashingForPlayer(_player);
+        unsafe
+        {
+            return Resource.IsFlashingForPlayer(_player);
+        }
     }
 
     /// <summary>
@@ -94,7 +112,10 @@ public class PlayerGangZone : BaseGangZone
     /// <returns>The flashing color.</returns>
     public virtual Color GetFlashingColor()
     {
-        return Resource.GetFlashingColourForPlayer(_player);
+        unsafe
+        {
+            return Resource.GetFlashingColourForPlayer(_player);
+        }
     }
 
     /// <summary>
@@ -107,7 +128,10 @@ public class PlayerGangZone : BaseGangZone
     /// <returns><see langword="true" /> if the player is inside; otherwise <see langword="false" />.</returns>
     public virtual bool IsPlayerInside()
     {
-        return Resource.IsPlayerInside(_player);
+        unsafe
+        {
+            return Resource.IsPlayerInside(_player);
+        }
     }
 
 }

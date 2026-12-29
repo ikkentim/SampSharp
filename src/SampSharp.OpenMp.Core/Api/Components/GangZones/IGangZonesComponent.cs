@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IGangZonesComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IPoolComponent<IGangZone>))]
+[OpenMpApi(typeof(IPoolComponent<IGangZone>), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IGangZonesComponent
 {
     /// <inheritdoc />
@@ -35,7 +35,8 @@ public readonly partial struct IGangZonesComponent
     /// </summary>
     /// <param name="zone">The gang zone to configure.</param>
     /// <param name="enable"><c>true</c> to enable checking; <c>false</c> to disable it.</param>
-    public partial void UseGangZoneCheck(IGangZone zone, bool enable);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void UseGangZoneCheck(IGangZone zone, bool enable);
 
     /// <summary>
     /// Converts a real gang zone ID to its legacy ID equivalent.

@@ -4,7 +4,7 @@ using SampSharp.OpenMp.Core.Std;
 namespace SampSharp.OpenMp.Core.Api;
 
 // The encodings which open.mp uses in its packets and RPCs, in addition to plain values.
-public readonly unsafe partial struct NetworkBitStream
+public readonly ref partial struct NetworkBitStream
 {
     private const float CompressedVectorMagnitudeEpsilon = 0.00001f;
 
@@ -86,16 +86,19 @@ public readonly unsafe partial struct NetworkBitStream
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxLength);
 
-        HandleGuard.ThrowIfEmpty(_handle, "NetworkBitStream.ReadCompressedString");
+        var handle = RequireHandle(nameof(ReadCompressedString));
 
         var buffer = new byte[checked(maxLength + 1)];
 
-        fixed (byte* ptr = buffer)
+        unsafe
         {
-            if (!NetworkBitStreamInterop.NetworkBitStream_readCompressedString(_handle, ptr, buffer.Length))
+            fixed (byte* ptr = buffer)
             {
-                value = string.Empty;
-                return false;
+                if (!NetworkBitStreamInterop.NetworkBitStream_readCompressedString(handle, ptr, buffer.Length))
+                {
+                    value = string.Empty;
+                    return false;
+                }
             }
         }
 
@@ -113,11 +116,26 @@ public readonly unsafe partial struct NetworkBitStream
     {
         ArgumentNullException.ThrowIfNull(value);
 
-        HandleGuard.ThrowIfEmpty(_handle, "NetworkBitStream.WriteCompressedString");
+        var handle = RequireHandle(nameof(WriteCompressedString));
 
-        if (!NetworkBitStreamInterop.NetworkBitStream_writeCompressedString(_handle, value))
+        scoped StringViewMarshaller.ManagedToNative marshaller = new();
+
+        try
         {
-            throw new ArgumentException("The string is too long to be compressed.", nameof(value));
+            Span<byte> buffer = stackalloc byte[StringViewMarshaller.ManagedToNative.BufferSize];
+            marshaller.FromManaged(value, buffer);
+
+            unsafe
+            {
+                if (!NetworkBitStreamInterop.NetworkBitStream_writeCompressedString(handle, marshaller.ToUnmanaged()))
+                {
+                    throw new ArgumentException("The string is too long to be compressed.", nameof(value));
+                }
+            }
+        }
+        finally
+        {
+            marshaller.Free();
         }
     }
 

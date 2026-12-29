@@ -150,6 +150,7 @@ public sealed class StartupContext : IStartupContext
     private void OnCleanup()
     {
         Cleanup?.Invoke(this, EventArgs.Empty);
+        HandleGuard.MarkShutDown();
     }
 
     private void OnReady()
@@ -159,7 +160,11 @@ public sealed class StartupContext : IStartupContext
 
     private void OnFreeComponent(IComponent component)
     {
+        // handlers may still use the component
         ComponentFreed?.Invoke(this, component);
+
+        // the component, its dispatchers and its network
+        HandleGuard.MarkFreed([component.Handle, .. ComponentOwnedHandles.Get(ComponentList, component)]);
     }
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

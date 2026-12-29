@@ -7,9 +7,9 @@ namespace SampSharp.OpenMp.Core.Std;
 /// </summary>
 /// <typeparam name="T"></typeparam>
 [StructLayout(LayoutKind.Sequential)]
-public readonly unsafe struct SpanLite<T> where T : unmanaged
+public readonly struct SpanLite<T> where T : unmanaged
 {
-    private readonly T* _data;
+    private readonly unsafe T* _data;
     private readonly Size _size;
 
     /// <summary>
@@ -17,9 +17,14 @@ public readonly unsafe struct SpanLite<T> where T : unmanaged
     /// </summary>
     /// <param name="data">A pointer to the underlying sequence.</param>
     /// <param name="size">The number of elements.</param>
-    public SpanLite(T* data, Size size)
+    /// <safety>The pointers passed in must be valid for as long as they are used.</safety>
+    public unsafe SpanLite(T* data, Size size)
     {
-        _data = data;
+        unsafe
+        {
+            _data = data;
+        }
+
         _size = size;
     }
 
@@ -29,6 +34,9 @@ public readonly unsafe struct SpanLite<T> where T : unmanaged
     /// <returns>The converted span.</returns>
     public Span<T> AsSpan()
     {
-        return new Span<T>(_data, _size.Value.ToInt32());
+        unsafe
+        {
+            return new Span<T>(_data, _size.Value.ToInt32());
+        }
     }
 }

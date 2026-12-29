@@ -61,12 +61,7 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
     private static CompilationUnitSyntax GenerateUnit(StructStubGenerationContext info)
     {
         var modifiers = TokenModel.ToTokenList(info.Declaration.Modifiers);
-            
-        if (!modifiers.Any(SyntaxKind.UnsafeKeyword))
-        {
-            modifiers = modifiers.Insert(modifiers.IndexOf(SyntaxKind.PartialKeyword), Token(SyntaxKind.UnsafeKeyword));
-        }
-        
+
         var structDeclaration = StructDeclaration(ParseToken(info.Declaration.Identifier))
             .WithModifiers(modifiers)
             .WithMembers(GenerateStructMembers(info))
@@ -192,7 +187,8 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
                     parameters, 
                     returnValueContext,
                     library,
-                    nativeTypeName);
+                    nativeTypeName,
+                    symbol.IsServerLifetimeApi());
             })
             .Where(x => x != null)
             .Select(x => x!)
@@ -213,11 +209,13 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
             implementingTypes.Select(x => CreateImplementingTypeModel(x.type, x.castTypeName, x.castPath)).ToEquatableArray(),
             isPartial,
             library,
-            interfaceMembers);
+            interfaceMembers,
+            symbol.IsServerLifetimeApi());
     }
 
     private static ApiMethodStubGenerationContext CreateMethodModel(MethodDeclarationSyntax declaration, IMethodSymbol symbol,
-        IdentifierStubContext[] parameters, IdentifierStubContext returnValue, string library, string nativeTypeName)
+        IdentifierStubContext[] parameters, IdentifierStubContext returnValue, string library, string nativeTypeName,
+        bool isServerLifetime)
     {
         return new ApiMethodStubGenerationContext(
             symbol.Name,
@@ -233,7 +231,8 @@ public class OpenMpApiSourceGenerator : IIncrementalGenerator
             ParameterModel.FromSymbols(symbol.Parameters),
             symbol.ContainingType.Name,
             library,
-            NativeExport.GetName(symbol, nativeTypeName));
+            NativeExport.GetName(symbol, nativeTypeName),
+            isServerLifetime);
     }
 
     private static ImplementingType CreateImplementingTypeModel(INamedTypeSymbol type, string castTypeName, string[] castPath)

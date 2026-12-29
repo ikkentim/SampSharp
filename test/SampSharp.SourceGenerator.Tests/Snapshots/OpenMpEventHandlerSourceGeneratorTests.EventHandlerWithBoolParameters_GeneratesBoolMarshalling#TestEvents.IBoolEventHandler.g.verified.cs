@@ -18,35 +18,41 @@ namespace TestEvents
             /// <inheritdoc/>
             protected override (nint, object) Create(IBoolEventHandler handler)
             {
-                global::System.Delegate __OnToggle_delegate = (OnToggle_)((global::SampSharp.OpenMp.Core.BlittableBoolean __enabled_native, int id) =>
+                unsafe
                 {
-                    bool enabled = default;
-                    bool __retVal = default;
-                    global::SampSharp.OpenMp.Core.BlittableBoolean __retVal_native = default;
-                    // Unmarshal - Convert native data to managed data.
-                    enabled = global::SampSharp.OpenMp.Core.Std.BooleanMarshaller.NativeToManaged.ConvertToManaged(__enabled_native)!;
-                    __retVal = handler.OnToggle(enabled, id);
-                    // Marshal - Convert managed data to native data.
-                    __retVal_native = global::SampSharp.OpenMp.Core.Std.BooleanMarshaller.ManagedToNative.ConvertToUnmanaged(__retVal);
-                    return __retVal_native;
-                });
-                nint __OnToggle_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnToggle_delegate);
-                object[] data = [__OnToggle_delegate];
-                nint[] callbacks = [__OnToggle_ptr];
-                nint handle = __PInvoke(callbacks, callbacks.Length);
-                return (handle, data);
-                // Local P/Invoke
-                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "BoolEventHandlerImpl_create", ExactSpelling = true)]
-                static unsafe extern nint __PInvoke(nint[] callbacks, int count);
+                    global::System.Delegate __OnToggle_delegate = (OnToggle_)((global::SampSharp.OpenMp.Core.BlittableBoolean __enabled_native, int id) =>
+                    {
+                        bool enabled = default;
+                        bool __retVal = default;
+                        global::SampSharp.OpenMp.Core.BlittableBoolean __retVal_native = default;
+                        // Unmarshal - Convert native data to managed data.
+                        enabled = global::SampSharp.OpenMp.Core.Std.BooleanMarshaller.NativeToManaged.ConvertToManaged(__enabled_native)!;
+                        __retVal = handler.OnToggle(enabled, id);
+                        // Marshal - Convert managed data to native data.
+                        __retVal_native = global::SampSharp.OpenMp.Core.Std.BooleanMarshaller.ManagedToNative.ConvertToUnmanaged(__retVal);
+                        return __retVal_native;
+                    });
+                    nint __OnToggle_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnToggle_delegate);
+                    object[] data = [__OnToggle_delegate];
+                    nint[] callbacks = [__OnToggle_ptr];
+                    nint handle = __PInvoke(callbacks, callbacks.Length);
+                    return (handle, data);
+                    // Local P/Invoke
+                    [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "BoolEventHandlerImpl_create", ExactSpelling = true)]
+                    static unsafe extern nint __PInvoke(nint[] callbacks, int count);
+                }
             }
 
             /// <inheritdoc/>
             protected override void Free(nint handle)
             {
-                __PInvoke(handle);
-                // Local P/Invoke
-                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "BoolEventHandlerImpl_delete", ExactSpelling = true)]
-                static unsafe extern void __PInvoke(nint ptr);
+                unsafe
+                {
+                    __PInvoke(handle);
+                    // Local P/Invoke
+                    [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "BoolEventHandlerImpl_delete", ExactSpelling = true)]
+                    static unsafe extern void __PInvoke(nint ptr);
+                }
             }
         }
     }

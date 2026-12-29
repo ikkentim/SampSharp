@@ -13,11 +13,13 @@ public readonly partial struct IPlayerCheckpointData
     /// Gets the player's current race checkpoint data.
     /// </summary>
     /// <returns>A reference to the race checkpoint data.</returns>
-    public partial IRaceCheckpointData GetRaceCheckpoint();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IRaceCheckpointData GetRaceCheckpoint();
 
     /// <summary>
     /// Gets the player's current checkpoint data.
     /// </summary>
     /// <returns>A reference to the checkpoint data.</returns>
-    public partial ICheckpointData GetCheckpoint();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial ICheckpointData GetCheckpoint();
 }

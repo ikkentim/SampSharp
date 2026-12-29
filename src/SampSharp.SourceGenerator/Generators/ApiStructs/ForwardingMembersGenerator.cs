@@ -1,5 +1,6 @@
 ﻿using SampSharp.CodeGeneration.Shared.Models;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -59,7 +60,9 @@ public static class ForwardingMembersGenerator
             ParameterModel.FromSymbols(method.Parameters),
             method.TypeParameters.Select(CreateTypeParameterModel).ToEquatableArray(),
             leadingTrivia,
-            isNative);
+            isNative,
+            method.RequiresUnsafe(),
+            method.HasUnsafeSignature());
     }
 
     private static TypeParameterModel CreateTypeParameterModel(ITypeParameterSymbol x)
@@ -85,6 +88,16 @@ public static class ForwardingMembersGenerator
         {
             foreach (var implementingMethod in impl.Methods)
             {
+                // For an object which lives as long as the server the forwarding member guarantees the lifetime itself,
+                // so the obligation only remains for what the caller passes in.
+                var callerMustTakeCare = implementingMethod.RequiresUnsafe &&
+                                         (!ctx.IsServerLifetime || implementingMethod.HasUnsafeSignature);
+
+                // the documentation of the target must not put an obligation on the callers of a safe member
+                var documentation = callerMustTakeCare
+                    ? implementingMethod.LeadingTrivia
+                    : WithoutSafetyDocumentation(implementingMethod.LeadingTrivia);
+
                 var method = MethodDeclaration(
                         ReturnTypeName(implementingMethod.ReturnTypeName, implementingMethod.ReturnsByRef, implementingMethod.ReturnsByRefReadonly), 
                         implementingMethod.Name)
@@ -92,7 +105,7 @@ public static class ForwardingMembersGenerator
                     .WithModifiers(
                         TokenList(
                             Token(SyntaxKind.PublicKeyword)))
-                    .WithLeadingTrivia(ParseLeadingTrivia(implementingMethod.LeadingTrivia));
+                    .WithLeadingTrivia(ParseLeadingTrivia(documentation));
 
                 SimpleNameSyntax memberName = IdentifierName(implementingMethod.Name);
                 if (implementingMethod.TypeParameters.Count > 0)
@@ -150,12 +163,27 @@ public static class ForwardingMembersGenerator
                     method = method.WithBody(
                         Block(Guarded(ctx, implementingMethod, ReturnStatement(invocation))));
                 }
-                
+
+                if (implementingMethod.RequiresUnsafe)
+                {
+                    if (callerMustTakeCare)
+                    {
+                        method = method.AddModifiers(Token(SyntaxKind.UnsafeKeyword));
+                    }
+
+                    method = method.WithBody(UnsafeBody(method.Body!));
+                }
+
                 result = result.Add(method);
             }
         }
 
         return result;
+    }
+
+    private static string WithoutSafetyDocumentation(string trivia)
+    {
+        return Regex.Replace(trivia, @"[ \t]*///[ \t]*<safety>.*?</safety>[ \t]*\r?\n", string.Empty, RegexOptions.Singleline);
     }
 
     /// <summary>
@@ -165,9 +193,16 @@ public static class ForwardingMembersGenerator
     /// </summary>
     private static SyntaxList<StatementSyntax> Guarded(StructStubGenerationContext ctx, ForwardingMethodModel target, StatementSyntax statement)
     {
-        return target.IsNative
-            ? List([HandleGuardFactory.ThrowIfEmpty(ctx.Declaration.Name, target.Name), statement])
-            : SingletonList(statement);
+        var result = SingletonList(statement);
+
+        if (ctx.IsServerLifetime)
+        {
+            result = result.Insert(0, HandleGuardFactory.ThrowIfFreed(ctx.Declaration.Name, target.Name));
+        }
+
+        return target.IsNative || ctx.IsServerLifetime
+            ? result.Insert(0, HandleGuardFactory.ThrowIfEmpty(ctx.Declaration.Name, target.Name))
+            : result;
     }
 
     private static SeparatedSyntaxList<TypeParameterConstraintSyntax> ToConstraintList(TypeParameterModel x)

@@ -2,6 +2,7 @@
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using SampSharp.OpenMp.Core.Api;
+using SampSharp.OpenMp.Core.Std;
 using Shouldly;
 using Xunit;
 
@@ -21,10 +22,21 @@ public class ConfigTests : TestBase
     [Fact]
     public void GetOptions_should_succeed()
     {
-        var options = _config.GetOptions();
+        {
+            var options = _config.GetOptions();
 
-        options.Count.ShouldBeGreaterThan(10);
-        options["sampsharp.directory"].ShouldBe(ConfigOptionType.String);
+            options.Count.ShouldBeGreaterThan(10);
+            options["sampsharp.directory"].ShouldBe(ConfigOptionType.String);
+        }
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MaxValue)]
+    public void Ban_index_out_of_range_should_throw(int index)
+    {
+        Should.Throw<ArgumentOutOfRangeException>(() => _config.GetBan(new Size(index)));
+        Should.Throw<ArgumentOutOfRangeException>(() => _config.RemoveBan(new Size(index)));
     }
 
     [Fact]

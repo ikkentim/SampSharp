@@ -28,5 +28,14 @@ public abstract class IdProvider : Component
     /// <summary>
     /// Gets the identifier of this component.
     /// </summary>
-    public virtual int Id => Resource.GetID();
+    public virtual int Id
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetID();
+            }
+        }
+    }
 }

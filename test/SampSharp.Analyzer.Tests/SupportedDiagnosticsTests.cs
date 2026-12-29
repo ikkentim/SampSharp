@@ -19,6 +19,7 @@ public class SupportedDiagnosticsTests
         { new Sash0007ApiStructMustNotContainFields(), AnalyzerIds.Sash0007ApiStructMustNotContainFields.Id },
         { new Sash0008EventHandlerMarshalRefReturnUnsupported(), AnalyzerIds.Sash0008EventHandlerMarshalRefReturnUnsupported.Id },
         { new Sash0009ConflictingNativeSignaturesAnalyzer(), AnalyzerIds.Sash0009ConflictingNativeSignatures.Id },
+        { new Sash0010ApiStructMethodMustBeUnsafeAnalyzer(), AnalyzerIds.Sash0010ApiStructMethodMustBeUnsafe.Id },
     };
 
     [Theory]
@@ -46,6 +47,7 @@ public class AnalyzerIdsTests
             AnalyzerIds.Sash0007ApiStructMustNotContainFields,
             AnalyzerIds.Sash0008EventHandlerMarshalRefReturnUnsupported,
             AnalyzerIds.Sash0009ConflictingNativeSignatures,
+            AnalyzerIds.Sash0010ApiStructMethodMustBeUnsafe,
         };
 
         foreach (var d in descriptors)
@@ -71,6 +73,7 @@ public class AnalyzerIdsTests
             AnalyzerIds.Sash0007ApiStructMustNotContainFields.Id,
             AnalyzerIds.Sash0008EventHandlerMarshalRefReturnUnsupported.Id,
             AnalyzerIds.Sash0009ConflictingNativeSignatures.Id,
+            AnalyzerIds.Sash0010ApiStructMethodMustBeUnsafe.Id,
         };
 
         ids.Distinct().Count().ShouldBe(ids.Length);

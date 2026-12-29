@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SampSharp.OpenMp.Core.Api;
 
@@ -31,7 +30,10 @@ public abstract partial class Extension : IDisposable
         var handle = GCHandle.Alloc(this, GCHandleType.Normal);
 
         _gcHandle = handle;
-        _unmanagedCounterpart = CreateUnmanaged(id, free, GCHandle.ToIntPtr(handle));
+        unsafe
+        {
+            _unmanagedCounterpart = CreateUnmanaged(id, free, GCHandle.ToIntPtr(handle));
+        }
     }
 
     /// <summary>
@@ -97,8 +99,14 @@ public abstract partial class Extension : IDisposable
     /// <returns>The managed extension or <see langword="null" /> if the unmanaged extension is in an invalid state.</returns>
     internal static Extension? Get(IExtension ext)
     {
-        var handle = GetHandle(ext.Handle);
-        var gcHandle = GCHandle.FromIntPtr(handle);
+        nint handle;
+        unsafe
+        {
+            handle = GetHandle(ext.Handle);
+        }
+
+        GCHandle gcHandle;
+        gcHandle = GCHandle.FromIntPtr(handle);
 
         if (!gcHandle.IsAllocated)
         {
@@ -116,7 +124,10 @@ public abstract partial class Extension : IDisposable
     {
         ObjectDisposedException.ThrowIf(IsDisposed, GetType());
         
-        return new IExtension(_unmanagedCounterpart.Value);
+        unsafe
+        {
+            return new IExtension(_unmanagedCounterpart.Value);
+        }
     }
 
     /// <summary>
@@ -135,7 +146,10 @@ public abstract partial class Extension : IDisposable
     {
         if (_unmanagedCounterpart.HasValue)
         {
-            Delete(_unmanagedCounterpart.Value);
+            unsafe
+            {
+                Delete(_unmanagedCounterpart.Value);
+            }
             _unmanagedCounterpart = null;
             _appliedTo = null;
         }
@@ -149,6 +163,7 @@ public abstract partial class Extension : IDisposable
         if (_gcHandle.HasValue)
         {
             _gcHandle.Value.Free();
+
             _gcHandle = null;
         }
     }
@@ -160,7 +175,11 @@ public abstract partial class Extension : IDisposable
     {
         if (_appliedTo.HasValue && _unmanagedCounterpart.HasValue)
         {
-            _appliedTo.Value.RemoveExtension(new IExtension(_unmanagedCounterpart.Value));
+            unsafe
+            {
+                _appliedTo.Value.RemoveExtension(new IExtension(_unmanagedCounterpart.Value));
+            }
+
             _appliedTo = null;
         }
     }
@@ -245,15 +264,12 @@ public abstract partial class Extension : IDisposable
         }
     }
 
-    [LibraryImport("SampSharp", EntryPoint = "ManagedExtensionImpl_create")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial nint CreateUnmanaged(UID id, nint freePointer, nint handle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "ManagedExtensionImpl_create", ExactSpelling = true)]
+    private static unsafe extern nint CreateUnmanaged(UID id, nint freePointer, nint handle);
 
-    [LibraryImport("SampSharp", EntryPoint = "ManagedExtensionImpl_delete")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial void Delete(nint handle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "ManagedExtensionImpl_delete", ExactSpelling = true)]
+    private static unsafe extern void Delete(nint handle);
 
-    [LibraryImport("SampSharp", EntryPoint = "ManagedExtensionImpl_getHandle")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial nint GetHandle(nint handle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "ManagedExtensionImpl_getHandle", ExactSpelling = true)]
+    private static unsafe extern nint GetHandle(nint handle);
 }

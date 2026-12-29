@@ -49,15 +49,36 @@ public class Npc : IdProvider
     /// <summary>
     /// Gets the underlying <see cref="IPlayer" /> handle that this NPC drives.
     /// </summary>
-    public virtual IPlayer Player => Resource.GetPlayer();
+    public virtual IPlayer Player
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPlayer();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the NPC's position in the world as a <see cref="Vector3" />. Use <see cref="SetPosition" /> for the immediate-update overload.
     /// </summary>
     public virtual Vector3 Position
     {
-        get => Resource.GetPosition();
-        set => Resource.SetPosition(value, false);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPosition();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetPosition(value, false);
+            }
+        }
     }
 
     /// <summary>
@@ -65,8 +86,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual Quaternion Rotation
     {
-        get => Resource.GetRotation();
-        set => Resource.SetRotation(value, false);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetRotation();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetRotation(value, false);
+            }
+        }
     }
 
     /// <summary>
@@ -74,8 +107,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int VirtualWorld
     {
-        get => Resource.GetVirtualWorld();
-        set => Resource.SetVirtualWorld(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVirtualWorld();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVirtualWorld(value);
+            }
+        }
     }
 
     /// <summary>
@@ -83,7 +128,13 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int Skin
     {
-        set => Resource.SetSkin(value);
+        set
+        {
+            unsafe
+            {
+                Resource.SetSkin(value);
+            }
+        }
     }
 
     /// <summary>
@@ -91,8 +142,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual byte Weapon
     {
-        get => Resource.GetWeapon();
-        set => Resource.SetWeapon(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetWeapon();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetWeapon(value);
+            }
+        }
     }
 
     /// <summary>
@@ -100,8 +163,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int Ammo
     {
-        get => Resource.GetAmmo();
-        set => Resource.SetAmmo(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetAmmo();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetAmmo(value);
+            }
+        }
     }
 
     /// <summary>
@@ -109,8 +184,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual float Health
     {
-        get => Resource.GetHealth();
-        set => Resource.SetHealth(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetHealth();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetHealth(value);
+            }
+        }
     }
 
     /// <summary>
@@ -118,8 +205,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual float Armour
     {
-        get => Resource.GetArmour();
-        set => Resource.SetArmour(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetArmour();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetArmour(value);
+            }
+        }
     }
 
     /// <summary>
@@ -127,8 +226,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool IsInvulnerable
     {
-        get => Resource.IsInvulnerable();
-        set => Resource.SetInvulnerable(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.IsInvulnerable();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetInvulnerable(value);
+            }
+        }
     }
 
     /// <summary>
@@ -136,32 +247,83 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int Interior
     {
-        get => (int)Resource.GetInterior();
-        set => Resource.SetInterior((uint)value);
+        get
+        {
+            unsafe
+            {
+                return (int)Resource.GetInterior();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetInterior((uint)value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets a value indicating whether this NPC has been killed and not yet respawned.
     /// </summary>
-    public virtual bool IsDead => Resource.IsDead();
+    public virtual bool IsDead
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsDead();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently executing any movement command.
     /// </summary>
-    public virtual bool IsMoving => Resource.IsMoving();
+    public virtual bool IsMoving
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsMoving();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the velocity of this NPC as a <see cref="Vector3" />.
     /// </summary>
-    public virtual Vector3 Velocity => Resource.GetVelocity();
+    public virtual Vector3 Velocity
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVelocity();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the NPC's current weapon state.
     /// </summary>
     public virtual PlayerWeaponState WeaponState
     {
-        get => Resource.GetWeaponState();
-        set => Resource.SetWeaponState(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetWeaponState();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetWeaponState(value);
+            }
+        }
     }
 
     /// <summary>
@@ -169,8 +331,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int AmmoInClip
     {
-        get => Resource.GetAmmoInClip();
-        set => Resource.SetAmmoInClip(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetAmmoInClip();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetAmmoInClip(value);
+            }
+        }
     }
 
     /// <summary>
@@ -178,8 +352,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual PlayerFightingStyle FightingStyle
     {
-        get => Resource.GetFightingStyle();
-        set => Resource.SetFightingStyle(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetFightingStyle();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetFightingStyle(value);
+            }
+        }
     }
 
     /// <summary>
@@ -187,79 +373,217 @@ public class Npc : IdProvider
     /// </summary>
     public virtual PlayerSpecialAction SpecialAction
     {
-        get => Resource.GetSpecialAction();
-        set => Resource.SetSpecialAction(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetSpecialAction();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetSpecialAction(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently shooting.
     /// </summary>
-    public virtual bool IsShooting => Resource.IsShooting();
+    public virtual bool IsShooting
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsShooting();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently aiming.
     /// </summary>
-    public virtual bool IsAiming => Resource.IsAiming();
+    public virtual bool IsAiming
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsAiming();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently performing a melee attack.
     /// </summary>
-    public virtual bool IsMeleeAttacking => Resource.IsMeleeAttacking();
+    public virtual bool IsMeleeAttacking
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsMeleeAttacking();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether weapon reloading is enabled for this NPC.
     /// </summary>
-    public virtual bool IsReloadEnabled => Resource.IsReloadEnabled();
+    public virtual bool IsReloadEnabled
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsReloadEnabled();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently reloading.
     /// </summary>
-    public virtual bool IsReloading => Resource.IsReloading();
+    public virtual bool IsReloading
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsReloading();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether infinite ammo is enabled for this NPC.
     /// </summary>
-    public virtual bool IsInfiniteAmmoEnabled => Resource.IsInfiniteAmmoEnabled();
+    public virtual bool IsInfiniteAmmoEnabled
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsInfiniteAmmoEnabled();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently moving along a path.
     /// </summary>
-    public virtual bool IsMovingByPath => Resource.IsMovingByPath();
+    public virtual bool IsMovingByPath
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsMovingByPath();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether path-based movement is currently paused.
     /// </summary>
-    public virtual bool IsPathPaused => Resource.IsPathPaused();
+    public virtual bool IsPathPaused
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsPathPaused();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the ID of the path this NPC is currently following, or -1 if none.
     /// </summary>
-    public virtual int CurrentPathId => Resource.GetCurrentPathId();
+    public virtual int CurrentPathId
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetCurrentPathId();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the index of the current waypoint within the active path.
     /// </summary>
-    public virtual int CurrentPathPointIndex => Resource.GetCurrentPathPointIndex();
+    public virtual int CurrentPathPointIndex
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetCurrentPathPointIndex();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the vehicle this NPC is currently in, or a handle with no value if not in a vehicle.
     /// </summary>
-    public virtual IVehicle Vehicle => Resource.GetVehicle();
+    public virtual IVehicle Vehicle
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicle();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the seat index this NPC occupies in the current vehicle.
     /// </summary>
-    public virtual int VehicleSeat => Resource.GetVehicleSeat();
+    public virtual int VehicleSeat
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicleSeat();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the vehicle the NPC is in the process of entering, or a handle with no value if not entering one.
     /// </summary>
-    public virtual IVehicle EnteringVehicle => Resource.GetEnteringVehicle();
+    public virtual IVehicle EnteringVehicle
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetEnteringVehicle();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the seat index the NPC is targeting while entering a vehicle.
     /// </summary>
-    public virtual int EnteringVehicleSeat => Resource.GetEnteringVehicleSeat();
+    public virtual int EnteringVehicleSeat
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetEnteringVehicleSeat();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the position of this NPC's vehicle. Returns a zero vector if the NPC is not in a vehicle. Use
@@ -267,8 +591,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual Vector3 VehiclePosition
     {
-        get => Resource.GetVehiclePosition();
-        set => Resource.SetVehiclePosition(value, false);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehiclePosition();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehiclePosition(value, false);
+            }
+        }
     }
 
     /// <summary>
@@ -277,8 +613,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual Quaternion VehicleRotation
     {
-        get => Resource.GetVehicleRotation();
-        set => Resource.SetVehicleRotation(value, false);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicleRotation();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehicleRotation(value, false);
+            }
+        }
     }
 
     /// <summary>
@@ -286,8 +634,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool IsVehicleSirenUsed
     {
-        get => Resource.IsVehicleSirenUsed();
-        set => Resource.UseVehicleSiren(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.IsVehicleSirenUsed();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.UseVehicleSiren(value);
+            }
+        }
     }
 
     /// <summary>
@@ -295,8 +655,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual float VehicleHealth
     {
-        get => Resource.GetVehicleHealth();
-        set => Resource.SetVehicleHealth(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicleHealth();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehicleHealth(value);
+            }
+        }
     }
 
     /// <summary>
@@ -304,8 +676,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int VehicleHydraThrusters
     {
-        get => Resource.GetVehicleHydraThrusters();
-        set => Resource.SetVehicleHydraThrusters(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicleHydraThrusters();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehicleHydraThrusters(value);
+            }
+        }
     }
 
     /// <summary>
@@ -313,8 +697,20 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int VehicleGearState
     {
-        get => Resource.GetVehicleGearState();
-        set => Resource.SetVehicleGearState(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicleGearState();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehicleGearState(value);
+            }
+        }
     }
 
     /// <summary>
@@ -322,52 +718,139 @@ public class Npc : IdProvider
     /// </summary>
     public virtual float VehicleTrainSpeed
     {
-        get => Resource.GetVehicleTrainSpeed();
-        set => Resource.SetVehicleTrainSpeed(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetVehicleTrainSpeed();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetVehicleTrainSpeed(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently playing a recording.
     /// </summary>
-    public virtual bool IsPlayingPlayback => Resource.IsPlayingPlayback();
+    public virtual bool IsPlayingPlayback
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsPlayingPlayback();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether playback is currently paused.
     /// </summary>
-    public virtual bool IsPlaybackPaused => Resource.IsPlaybackPaused();
+    public virtual bool IsPlaybackPaused
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsPlaybackPaused();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this NPC is currently following a node path.
     /// </summary>
-    public virtual bool IsPlayingNode => Resource.IsPlayingNode();
+    public virtual bool IsPlayingNode
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsPlayingNode();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether node-based movement is currently paused.
     /// </summary>
-    public virtual bool IsPlayingNodePaused => Resource.IsPlayingNodePaused();
+    public virtual bool IsPlayingNodePaused
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsPlayingNodePaused();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the world position this NPC is currently moving to.
     /// </summary>
-    public virtual Vector3 PositionMovingTo => Resource.GetPositionMovingTo();
+    public virtual Vector3 PositionMovingTo
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPositionMovingTo();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the player this NPC is currently aiming at, or a handle with no value if not aiming at any player.
     /// </summary>
-    public virtual IPlayer PlayerAimingAt => Resource.GetPlayerAimingAt();
+    public virtual IPlayer PlayerAimingAt
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPlayerAimingAt();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the player this NPC is currently moving towards, or a handle with no value if not following a player.
     /// </summary>
-    public virtual IPlayer PlayerMovingTo => Resource.GetPlayerMovingTo();
+    public virtual IPlayer PlayerMovingTo
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPlayerMovingTo();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the surfing data for this NPC.
     /// </summary>
     public virtual PlayerSurfingData SurfingData
     {
-        get => Resource.GetSurfingData();
-        set => Resource.SetSurfingData(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetSurfingData();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetSurfingData(value);
+            }
+        }
     }
 
     /// <summary>
@@ -377,7 +860,10 @@ public class Npc : IdProvider
     /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
     public virtual void SetPosition(Vector3 position, bool immediateUpdate)
     {
-        Resource.SetPosition(position, immediateUpdate);
+        unsafe
+        {
+            Resource.SetPosition(position, immediateUpdate);
+        }
     }
 
     /// <summary>
@@ -387,7 +873,10 @@ public class Npc : IdProvider
     /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
     public virtual void SetRotation(Quaternion rotation, bool immediateUpdate)
     {
-        Resource.SetRotation(rotation, immediateUpdate);
+        unsafe
+        {
+            Resource.SetRotation(rotation, immediateUpdate);
+        }
     }
 
     /// <summary>
@@ -397,7 +886,10 @@ public class Npc : IdProvider
     /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
     public virtual void SetVehiclePosition(Vector3 position, bool immediateUpdate)
     {
-        Resource.SetVehiclePosition(position, immediateUpdate);
+        unsafe
+        {
+            Resource.SetVehiclePosition(position, immediateUpdate);
+        }
     }
 
     /// <summary>
@@ -407,7 +899,10 @@ public class Npc : IdProvider
     /// <param name="immediateUpdate">A value indicating whether to broadcast a sync to streamed-in players immediately instead of waiting for the next tick.</param>
     public virtual void SetVehicleRotation(Quaternion rotation, bool immediateUpdate)
     {
-        Resource.SetVehicleRotation(rotation, immediateUpdate);
+        unsafe
+        {
+            Resource.SetVehicleRotation(rotation, immediateUpdate);
+        }
     }
 
     /// <summary>
@@ -415,7 +910,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void Spawn()
     {
-        Resource.Spawn();
+        unsafe
+        {
+            Resource.Spawn();
+        }
     }
 
     /// <summary>
@@ -423,7 +921,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void Respawn()
     {
-        Resource.Respawn();
+        unsafe
+        {
+            Resource.Respawn();
+        }
     }
 
     /// <summary>
@@ -436,7 +937,10 @@ public class Npc : IdProvider
     /// <returns><see langword="true" /> if the movement command was successful; <see langword="false" /> otherwise.</returns>
     public virtual bool MoveTo(Vector3 position, NPCMoveType moveType, float moveSpeed = -1f, float stopRange = 1.0f)
     {
-        return Resource.Move(position, moveType, moveSpeed, stopRange);
+        unsafe
+        {
+            return Resource.Move(position, moveType, moveSpeed, stopRange);
+        }
     }
 
     /// <summary>
@@ -453,9 +957,12 @@ public class Npc : IdProvider
         TimeSpan posCheckUpdateDelay = default, bool autoRestart = false)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return Resource.MoveToPlayer(player, moveType, moveSpeed, stopRange,
-            posCheckUpdateDelay == default ? new Milliseconds(DefaultPositionCheckUpdateDelayMs) : (Milliseconds)posCheckUpdateDelay,
-            autoRestart);
+        unsafe
+        {
+            return Resource.MoveToPlayer(player, moveType, moveSpeed, stopRange,
+                posCheckUpdateDelay == default ? new Milliseconds(DefaultPositionCheckUpdateDelayMs) : (Milliseconds)posCheckUpdateDelay,
+                autoRestart);
+        }
     }
 
     /// <summary>
@@ -463,7 +970,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void StopMoving()
     {
-        Resource.StopMove();
+        unsafe
+        {
+            Resource.StopMove();
+        }
     }
 
     /// <summary>
@@ -482,8 +992,11 @@ public class Npc : IdProvider
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(name);
-        Resource.ApplyAnimation(new AnimationData(fDelta, loop, lockX, lockY, freeze,
-            (uint)time.TotalMilliseconds, library, name));
+        unsafe
+        {
+            Resource.ApplyAnimation(new AnimationData(fDelta, loop, lockX, lockY, freeze,
+                (uint)time.TotalMilliseconds, library, name));
+        }
     }
 
     /// <summary>
@@ -491,7 +1004,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void ClearAnimations()
     {
-        Resource.ClearAnimations();
+        unsafe
+        {
+            Resource.ClearAnimations();
+        }
     }
 
     /// <summary>
@@ -499,7 +1015,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void ResetAnimation()
     {
-        Resource.ResetAnimation();
+        unsafe
+        {
+            Resource.ResetAnimation();
+        }
     }
 
     /// <summary>
@@ -507,7 +1026,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void SetAnimation(int animationId, float delta, bool loop, bool lockX, bool lockY, bool freeze, int time)
     {
-        Resource.SetAnimation(animationId, delta, loop, lockX, lockY, freeze, time);
+        unsafe
+        {
+            Resource.SetAnimation(animationId, delta, loop, lockX, lockY, freeze, time);
+        }
     }
 
     /// <summary>
@@ -515,7 +1037,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void GetAnimation(out int animationId, out float delta, out bool loop, out bool lockX, out bool lockY, out bool freeze, out int time)
     {
-        Resource.GetAnimation(out animationId, out delta, out loop, out lockX, out lockY, out freeze, out time);
+        unsafe
+        {
+            Resource.GetAnimation(out animationId, out delta, out loop, out lockX, out lockY, out freeze, out time);
+        }
     }
 
     /// <summary>
@@ -525,7 +1050,10 @@ public class Npc : IdProvider
     /// <param name="update">A value indicating whether to update immediately.</param>
     public virtual void SetVelocity(Vector3 velocity, bool update = false)
     {
-        Resource.SetVelocity(velocity, update);
+        unsafe
+        {
+            Resource.SetVelocity(velocity, update);
+        }
     }
 
     /// <summary>
@@ -535,7 +1063,10 @@ public class Npc : IdProvider
     /// <returns><see langword="true" /> if this NPC is streamed in for the player; <see langword="false" /> otherwise.</returns>
     public virtual bool IsStreamedIn(Player player)
     {
-        return player != null && Resource.IsStreamedInForPlayer(player);
+        unsafe
+        {
+            return player != null && Resource.IsStreamedInForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -543,7 +1074,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void SetWeaponSkillLevel(PlayerWeaponSkill weaponSkill, int level)
     {
-        Resource.SetWeaponSkillLevel(weaponSkill, level);
+        unsafe
+        {
+            Resource.SetWeaponSkillLevel(weaponSkill, level);
+        }
     }
 
     /// <summary>
@@ -551,7 +1085,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int GetWeaponSkillLevel(PlayerWeaponSkill weaponSkill)
     {
-        return Resource.GetWeaponSkillLevel(weaponSkill);
+        unsafe
+        {
+            return Resource.GetWeaponSkillLevel(weaponSkill);
+        }
     }
 
     /// <summary>
@@ -559,7 +1096,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void SetKeys(ushort upAndDown, ushort leftAndRight, ushort keys)
     {
-        Resource.SetKeys(upAndDown, leftAndRight, keys);
+        unsafe
+        {
+            Resource.SetKeys(upAndDown, leftAndRight, keys);
+        }
     }
 
     /// <summary>
@@ -567,7 +1107,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void GetKeys(out ushort upAndDown, out ushort leftAndRight, out ushort keys)
     {
-        Resource.GetKeys(out upAndDown, out leftAndRight, out keys);
+        unsafe
+        {
+            Resource.GetKeys(out upAndDown, out leftAndRight, out keys);
+        }
     }
 
     /// <summary>
@@ -577,7 +1120,10 @@ public class Npc : IdProvider
     /// <param name="secondaryMeleeAttack">If <see langword="true" />, performs the secondary melee attack.</param>
     public virtual void MeleeAttack(int time, bool secondaryMeleeAttack = false)
     {
-        Resource.MeleeAttack(time, secondaryMeleeAttack);
+        unsafe
+        {
+            Resource.MeleeAttack(time, secondaryMeleeAttack);
+        }
     }
 
     /// <summary>
@@ -585,7 +1131,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void StopMeleeAttack()
     {
-        Resource.StopMeleeAttack();
+        unsafe
+        {
+            Resource.StopMeleeAttack();
+        }
     }
 
     /// <summary>
@@ -593,7 +1142,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void EnableReloading(bool toggle)
     {
-        Resource.EnableReloading(toggle);
+        unsafe
+        {
+            Resource.EnableReloading(toggle);
+        }
     }
 
     /// <summary>
@@ -601,7 +1153,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void EnableInfiniteAmmo(bool enable)
     {
-        Resource.EnableInfiniteAmmo(enable);
+        unsafe
+        {
+            Resource.EnableInfiniteAmmo(enable);
+        }
     }
 
     /// <summary>
@@ -609,7 +1164,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void Shoot(int hitId, PlayerBulletHitType hitType, byte weapon, Vector3 endPoint, Vector3 offset, bool isHit, EntityCheckType betweenCheckFlags)
     {
-        Resource.Shoot(hitId, hitType, weapon, endPoint, offset, isHit, betweenCheckFlags);
+        unsafe
+        {
+            Resource.Shoot(hitId, hitType, weapon, endPoint, offset, isHit, betweenCheckFlags);
+        }
     }
 
     /// <summary>
@@ -617,7 +1175,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void AimAt(Vector3 point, bool shoot, int shootDelay, bool setAngle, Vector3 offsetFrom, EntityCheckType betweenCheckFlags)
     {
-        Resource.AimAt(point, shoot, shootDelay, setAngle, offsetFrom, betweenCheckFlags);
+        unsafe
+        {
+            Resource.AimAt(point, shoot, shootDelay, setAngle, offsetFrom, betweenCheckFlags);
+        }
     }
 
     /// <summary>
@@ -626,7 +1187,10 @@ public class Npc : IdProvider
     public virtual void AimAtPlayer(Player player, bool shoot, int shootDelay, bool setAngle, Vector3 offset, Vector3 offsetFrom, EntityCheckType betweenCheckFlags)
     {
         ArgumentNullException.ThrowIfNull(player);
-        Resource.AimAtPlayer(player, shoot, shootDelay, setAngle, offset, offsetFrom, betweenCheckFlags);
+        unsafe
+        {
+            Resource.AimAtPlayer(player, shoot, shootDelay, setAngle, offset, offsetFrom, betweenCheckFlags);
+        }
     }
 
     /// <summary>
@@ -634,7 +1198,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void StopAim()
     {
-        Resource.StopAim();
+        unsafe
+        {
+            Resource.StopAim();
+        }
     }
 
     /// <summary>
@@ -642,7 +1209,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool IsAimingAtPlayer(Player player)
     {
-        return player != null && Resource.IsAimingAtPlayer(player);
+        unsafe
+        {
+            return player != null && Resource.IsAimingAtPlayer(player);
+        }
     }
 
     /// <summary>
@@ -650,7 +1220,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void SetWeaponAccuracy(byte weapon, float accuracy)
     {
-        Resource.SetWeaponAccuracy(weapon, accuracy);
+        unsafe
+        {
+            Resource.SetWeaponAccuracy(weapon, accuracy);
+        }
     }
 
     /// <summary>
@@ -658,7 +1231,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual float GetWeaponAccuracy(byte weapon)
     {
-        return Resource.GetWeaponAccuracy(weapon);
+        unsafe
+        {
+            return Resource.GetWeaponAccuracy(weapon);
+        }
     }
 
     /// <summary>
@@ -666,7 +1242,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void SetWeaponReloadTime(byte weapon, int time)
     {
-        Resource.SetWeaponReloadTime(weapon, time);
+        unsafe
+        {
+            Resource.SetWeaponReloadTime(weapon, time);
+        }
     }
 
     /// <summary>
@@ -674,7 +1253,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int GetWeaponReloadTime(byte weapon)
     {
-        return Resource.GetWeaponReloadTime(weapon);
+        unsafe
+        {
+            return Resource.GetWeaponReloadTime(weapon);
+        }
     }
 
     /// <summary>
@@ -682,7 +1264,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int GetWeaponActualReloadTime(byte weapon)
     {
-        return Resource.GetWeaponActualReloadTime(weapon);
+        unsafe
+        {
+            return Resource.GetWeaponActualReloadTime(weapon);
+        }
     }
 
     /// <summary>
@@ -690,7 +1275,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void SetWeaponShootTime(byte weapon, int time)
     {
-        Resource.SetWeaponShootTime(weapon, time);
+        unsafe
+        {
+            Resource.SetWeaponShootTime(weapon, time);
+        }
     }
 
     /// <summary>
@@ -698,7 +1286,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int GetWeaponShootTime(byte weapon)
     {
-        return Resource.GetWeaponShootTime(weapon);
+        unsafe
+        {
+            return Resource.GetWeaponShootTime(weapon);
+        }
     }
 
     /// <summary>
@@ -706,7 +1297,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void SetWeaponClipSize(byte weapon, int size)
     {
-        Resource.SetWeaponClipSize(weapon, size);
+        unsafe
+        {
+            Resource.SetWeaponClipSize(weapon, size);
+        }
     }
 
     /// <summary>
@@ -714,7 +1308,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int GetWeaponClipSize(byte weapon)
     {
-        return Resource.GetWeaponClipSize(weapon);
+        unsafe
+        {
+            return Resource.GetWeaponClipSize(weapon);
+        }
     }
 
     /// <summary>
@@ -722,15 +1319,23 @@ public class Npc : IdProvider
     /// </summary>
     public virtual int GetWeaponActualClipSize(byte weapon)
     {
-        return Resource.GetWeaponActualClipSize(weapon);
+        unsafe
+        {
+            return Resource.GetWeaponActualClipSize(weapon);
+        }
     }
 
     /// <summary>
     /// Instructs this NPC to enter a vehicle.
     /// </summary>
-    public virtual void EnterVehicle(IVehicle vehicle, byte seatId, NPCMoveType moveType)
+    public virtual void EnterVehicle(Vehicle vehicle, byte seatId, NPCMoveType moveType)
     {
-        Resource.EnterVehicle(vehicle, seatId, moveType);
+        ArgumentNullException.ThrowIfNull(vehicle);
+
+        unsafe
+        {
+            Resource.EnterVehicle(vehicle, seatId, moveType);
+        }
     }
 
     /// <summary>
@@ -738,15 +1343,23 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void ExitVehicle()
     {
-        Resource.ExitVehicle();
+        unsafe
+        {
+            Resource.ExitVehicle();
+        }
     }
 
     /// <summary>
     /// Teleports this NPC directly into a vehicle seat.
     /// </summary>
-    public virtual bool PutInVehicle(IVehicle vehicle, byte seat)
+    public virtual bool PutInVehicle(Vehicle vehicle, byte seat)
     {
-        return Resource.PutInVehicle(vehicle, seat);
+        ArgumentNullException.ThrowIfNull(vehicle);
+
+        unsafe
+        {
+            return Resource.PutInVehicle(vehicle, seat);
+        }
     }
 
     /// <summary>
@@ -754,7 +1367,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool RemoveFromVehicle()
     {
-        return Resource.RemoveFromVehicle();
+        unsafe
+        {
+            return Resource.RemoveFromVehicle();
+        }
     }
 
     /// <summary>
@@ -762,7 +1378,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool MoveByPath(int pathId, NPCMoveType moveType = NPCMoveType.Auto, float moveSpeed = -1f, bool reverse = false)
     {
-        return Resource.MoveByPath(pathId, moveType, moveSpeed, reverse);
+        unsafe
+        {
+            return Resource.MoveByPath(pathId, moveType, moveSpeed, reverse);
+        }
     }
 
     /// <summary>
@@ -770,7 +1389,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void PausePath()
     {
-        Resource.PausePath();
+        unsafe
+        {
+            Resource.PausePath();
+        }
     }
 
     /// <summary>
@@ -778,7 +1400,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void ResumePath()
     {
-        Resource.ResumePath();
+        unsafe
+        {
+            Resource.ResumePath();
+        }
     }
 
     /// <summary>
@@ -786,7 +1411,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void StopPath()
     {
-        Resource.StopPath();
+        unsafe
+        {
+            Resource.StopPath();
+        }
     }
 
     /// <summary>
@@ -799,7 +1427,10 @@ public class Npc : IdProvider
     public virtual bool StartPlayback(string recordName, bool autoUnload = true, Vector3 point = default, Quaternion rotation = default)
     {
         ArgumentNullException.ThrowIfNull(recordName);
-        return Resource.StartPlaybackByName(recordName, autoUnload, point, rotation);
+        unsafe
+        {
+            return Resource.StartPlaybackByName(recordName, autoUnload, point, rotation);
+        }
     }
 
     /// <summary>
@@ -811,7 +1442,10 @@ public class Npc : IdProvider
     /// <param name="rotation">The starting rotation for playback.</param>
     public virtual bool StartPlayback(int recordId, bool autoUnload = true, Vector3 point = default, Quaternion rotation = default)
     {
-        return Resource.StartPlaybackById(recordId, autoUnload, point, rotation);
+        unsafe
+        {
+            return Resource.StartPlaybackById(recordId, autoUnload, point, rotation);
+        }
     }
 
     /// <summary>
@@ -819,7 +1453,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void StopPlayback()
     {
-        Resource.StopPlayback();
+        unsafe
+        {
+            Resource.StopPlayback();
+        }
     }
 
     /// <summary>
@@ -827,7 +1464,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void PausePlayback(bool paused = true)
     {
-        Resource.PausePlayback(paused);
+        unsafe
+        {
+            Resource.PausePlayback(paused);
+        }
     }
 
     /// <summary>
@@ -835,7 +1475,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool PlayNode(int nodeId, NPCMoveType moveType = NPCMoveType.Auto, float moveSpeed = -1f, float radius = 0f, bool setAngle = true)
     {
-        return Resource.PlayNode(nodeId, moveType, moveSpeed, radius, setAngle);
+        unsafe
+        {
+            return Resource.PlayNode(nodeId, moveType, moveSpeed, radius, setAngle);
+        }
     }
 
     /// <summary>
@@ -843,7 +1486,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void StopPlayingNode()
     {
-        Resource.StopPlayingNode();
+        unsafe
+        {
+            Resource.StopPlayingNode();
+        }
     }
 
     /// <summary>
@@ -851,7 +1497,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void PausePlayingNode()
     {
-        Resource.PausePlayingNode();
+        unsafe
+        {
+            Resource.PausePlayingNode();
+        }
     }
 
     /// <summary>
@@ -859,7 +1508,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void ResumePlayingNode()
     {
-        Resource.ResumePlayingNode();
+        unsafe
+        {
+            Resource.ResumePlayingNode();
+        }
     }
 
     /// <summary>
@@ -867,7 +1519,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual ushort ChangeNode(int nodeId, ushort targetPointId)
     {
-        return Resource.ChangeNode(nodeId, targetPointId);
+        unsafe
+        {
+            return Resource.ChangeNode(nodeId, targetPointId);
+        }
     }
 
     /// <summary>
@@ -875,7 +1530,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool UpdateNodePoint(ushort pointId)
     {
-        return Resource.UpdateNodePoint(pointId);
+        unsafe
+        {
+            return Resource.UpdateNodePoint(pointId);
+        }
     }
 
     /// <summary>
@@ -883,7 +1541,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual void ResetSurfingData()
     {
-        Resource.ResetSurfingData();
+        unsafe
+        {
+            Resource.ResetSurfingData();
+        }
     }
 
     /// <summary>
@@ -891,7 +1552,10 @@ public class Npc : IdProvider
     /// </summary>
     public virtual bool IsMovingToPlayer(Player player)
     {
-        return player != null && Resource.IsMovingToPlayer(player);
+        unsafe
+        {
+            return player != null && Resource.IsMovingToPlayer(player);
+        }
     }
 
     /// <summary>
@@ -901,16 +1565,22 @@ public class Npc : IdProvider
     /// <param name="weapon">The weapon used to kill the NPC.</param>
     public virtual void Kill(Player? killer, byte weapon)
     {
-        Resource.Kill(killer != null ? (IPlayer)killer : default, weapon);
+        unsafe
+        {
+            Resource.Kill(killer != null ? (IPlayer)killer : default, weapon);
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            Destroying?.Invoke(this);
-            _npcs.Destroy(Resource);
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                Destroying?.Invoke(this);
+                _npcs.Destroy(Resource);
+            }
         }
     }
 

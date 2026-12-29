@@ -30,6 +30,23 @@ public class VehicleTests : TestBase
         _vehicle.Color2.ShouldBe(8);
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(3)]
+    public void AddCarriage_position_out_of_range_should_be_ignored(int pos)
+    {
+        var train = Services.GetRequiredService<IWorldService>().CreateStaticVehicle((VehicleModelType)538, new Vector3(20, 0, 5), 0, 1, 1);
+
+        try
+        {
+            train.AddCarriage(_vehicle, pos);
+        }
+        finally
+        {
+            train.Destroy();
+        }
+    }
+
     [Fact]
     public void Position_should_roundtrip()
     {

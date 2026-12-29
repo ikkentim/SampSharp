@@ -14,7 +14,7 @@ namespace SampSharp.OpenMp.Core.Std;
 [CustomMarshaller(typeof(string), MarshalMode.UnmanagedToManagedIn, typeof(NativeToManaged))]
 [CustomMarshaller(typeof(string), MarshalMode.ManagedToUnmanagedRef, typeof(Bidirectional))]
 [CustomMarshaller(typeof(string), MarshalMode.UnmanagedToManagedRef, typeof(Bidirectional))]
-public static unsafe class StringViewMarshaller
+public static class StringViewMarshaller
 {
     /// <summary>
     /// Encoding used for every managed and native <see cref="string" />
@@ -30,7 +30,7 @@ public static unsafe class StringViewMarshaller
     {
         public static int BufferSize => 128;
 
-        private byte* _heapBuffer;
+        private unsafe byte* _heapBuffer;
         private int _byteCount;
 
         private Span<byte> _buffer;
@@ -50,35 +50,47 @@ public static unsafe class StringViewMarshaller
             {
                 Encoding.GetBytes(managed, buffer[.._byteCount]);
                 buffer[_byteCount] = 0;
-                _heapBuffer = null;
+
+                unsafe
+                {
+                    _heapBuffer = null;
+                }
             }
             else
             {
                 // buffer on stack too small, allocate on heap
-                _heapBuffer = (byte*)Marshal.AllocHGlobal(_byteCount + 1);
-
-                var heapBuffer = new Span<byte>(_heapBuffer, _byteCount + 1)
+                unsafe
                 {
-                    [_byteCount] = 0
-                };
-                Encoding.GetBytes(managed, heapBuffer);
+                    _heapBuffer = (byte*)Marshal.AllocHGlobal(_byteCount + 1);
+
+                    var heapBuffer = new Span<byte>(_heapBuffer, _byteCount + 1)
+                    {
+                        [_byteCount] = 0
+                    };
+                    Encoding.GetBytes(managed, heapBuffer);
+                }
             }
-            
         }
 
-        public readonly StringView ToUnmanaged()
+        public readonly unsafe StringView ToUnmanaged()
         {
-            return _heapBuffer == null 
-                ? new StringView((byte*)Unsafe.AsPointer(ref _buffer.GetPinnableReference()), new Size(_byteCount)) 
-                : new StringView(_heapBuffer, new Size(_byteCount));
+            unsafe
+            {
+                return _heapBuffer == null
+                    ? new StringView((byte*)Unsafe.AsPointer(ref _buffer.GetPinnableReference()), new Size(_byteCount))
+                    : new StringView(_heapBuffer, new Size(_byteCount));
+            }
         }
 
         public void Free()
         {
-            if (_heapBuffer != null)
+            unsafe
             {
-                Marshal.FreeHGlobal((nint)_heapBuffer);
-                _heapBuffer = null;
+                if (_heapBuffer != null)
+                {
+                    Marshal.FreeHGlobal((nint)_heapBuffer);
+                    _heapBuffer = null;
+                }
             }
         }
     }
@@ -93,7 +105,7 @@ public static unsafe class StringViewMarshaller
 
     public ref struct Bidirectional
     {
-        private byte* _heapBuffer;
+        private unsafe byte* _heapBuffer;
         private int _byteCount;
         private string? _result;
 
@@ -105,18 +117,24 @@ public static unsafe class StringViewMarshaller
             }
 
             _byteCount = Encoding.GetByteCount(managed);
-            _heapBuffer = (byte*)Marshal.AllocHGlobal(_byteCount + 1);
-
-            var heapBuffer = new Span<byte>(_heapBuffer, _byteCount + 1)
+            unsafe
             {
-                [_byteCount] = 0
-            };
-            Encoding.GetBytes(managed, heapBuffer);
+                _heapBuffer = (byte*)Marshal.AllocHGlobal(_byteCount + 1);
+
+                var heapBuffer = new Span<byte>(_heapBuffer, _byteCount + 1)
+                {
+                    [_byteCount] = 0
+                };
+                Encoding.GetBytes(managed, heapBuffer);
+            }
         }
 
-        public readonly StringView ToUnmanaged()
+        public readonly unsafe StringView ToUnmanaged()
         {
-            return new StringView(_heapBuffer, new Size(_byteCount));
+            unsafe
+            {
+                return new StringView(_heapBuffer, new Size(_byteCount));
+            }
         }
 
         public void FromUnmanaged(StringView value)
@@ -131,11 +149,14 @@ public static unsafe class StringViewMarshaller
 
         public void Free()
         {
-            if(_heapBuffer != null)
+            unsafe
             {
-                Marshal.FreeHGlobal((nint)_heapBuffer);
-                _heapBuffer = null;
-                _byteCount = 0;
+                if (_heapBuffer != null)
+                {
+                    Marshal.FreeHGlobal((nint)_heapBuffer);
+                    _heapBuffer = null;
+                    _byteCount = 0;
+                }
             }
         }
     }

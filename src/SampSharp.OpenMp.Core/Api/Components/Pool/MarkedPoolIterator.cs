@@ -35,23 +35,38 @@ internal struct MarkedPoolIterator<T> : IDisposable, IEquatable<MarkedPoolIterat
     private void Lock()
     {
         Debug.Assert(_lockedId == -1);
-        if (_iter != _entries.End())
+        unsafe
         {
-            _lockedId = _iter.Get<T>().GetID();
-            _pool.Lock(_lockedId);
+            if (_iter != _entries.End())
+            {
+                _lockedId = _iter.Get<T>().GetID();
+                _pool.Lock(_lockedId);
+            }
         }
     }
 
     private void Unlock()
     {
-        if (_lockedId != -1)
+        unsafe
         {
-            _pool.Unlock(_lockedId);
-            _lockedId = -1;
+            if (_lockedId != -1)
+            {
+                _pool.Unlock(_lockedId);
+                _lockedId = -1;
+            }
         }
     }
 
-    public readonly T Current => _iter.Get<T>();
+    public readonly unsafe T Current
+    {
+        get
+        {
+            unsafe
+            {
+                return _iter.Get<T>();
+            }
+        }
+    }
 
     public readonly bool Equals(MarkedPoolIterator<T> other)
     {
@@ -68,9 +83,12 @@ internal struct MarkedPoolIterator<T> : IDisposable, IEquatable<MarkedPoolIterat
         return _iter.GetHashCode();
     }
     
-    public void Advance()
+    public unsafe void Advance()
     {
-        _iter.Advance();
+        unsafe
+        {
+            _iter.Advance();
+        }
         Unlock();
         Lock();
     }

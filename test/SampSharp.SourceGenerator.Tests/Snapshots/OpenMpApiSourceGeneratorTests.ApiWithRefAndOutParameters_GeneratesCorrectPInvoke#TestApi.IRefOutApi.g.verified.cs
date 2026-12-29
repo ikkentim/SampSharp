@@ -5,12 +5,13 @@ namespace TestApi
 {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
     [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-    public readonly unsafe partial struct IRefOutApi : global::System.IEquatable<IRefOutApi>, global::TestApi.IRefOutApi.IManagedInterface
+    public readonly partial struct IRefOutApi : global::System.IEquatable<IRefOutApi>, global::TestApi.IRefOutApi.IManagedInterface
     {
         private readonly nint _handle;
         /// <summary>Initializes a new instance of the <see cref = "IRefOutApi"/> struct.</summary>
         /// <param name="handle">A pointer to the unmanaged interface.</param>
-        public IRefOutApi(nint handle)
+        /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+        public unsafe IRefOutApi(nint handle)
         {
             _handle = handle;
         }
@@ -67,20 +68,26 @@ namespace TestApi
         public static bool operator !=(IRefOutApi lhs, object? rhs) => !(lhs == rhs);
         public partial void GetValues(out int x, out int y)
         {
-            global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IRefOutApi.GetValues");
-            __PInvoke(_handle, out x, out y);
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IRefOutApi_getValues", ExactSpelling = true)]
-            static unsafe extern void __PInvoke(nint handle_, out int x, out int y);
+            unsafe
+            {
+                global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IRefOutApi.GetValues");
+                __PInvoke(_handle, out x, out y);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IRefOutApi_getValues", ExactSpelling = true)]
+                static unsafe extern void __PInvoke(nint handle_, out int x, out int y);
+            }
         }
 
         public partial void Transform(ref int value)
         {
-            global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IRefOutApi.Transform");
-            __PInvoke(_handle, ref value);
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IRefOutApi_transform", ExactSpelling = true)]
-            static unsafe extern void __PInvoke(nint handle_, ref int value);
+            unsafe
+            {
+                global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IRefOutApi.Transform");
+                __PInvoke(_handle, ref value);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IRefOutApi_transform", ExactSpelling = true)]
+                static unsafe extern void __PInvoke(nint handle_, ref int value);
+            }
         }
 
         /// <summary>Represents the managed interface implemented by its unmanaged counterpart.</summary>

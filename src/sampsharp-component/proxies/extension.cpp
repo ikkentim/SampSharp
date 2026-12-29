@@ -56,6 +56,11 @@ struct workaround
 
 extern "C" SDK_EXPORT IExtension* __CDECL IExtensible_getExtension_workaround(IExtensible* subject, UID extensionID)
 {
+    if (!subject)
+    {
+        return nullptr;
+    }
+
     // workaround for the fact that the SDK doesn't expose the miscExtensions field
     // ref: https://github.com/openmultiplayer/open.mp-sdk/issues/44
     workaround* w = (workaround*)subject;

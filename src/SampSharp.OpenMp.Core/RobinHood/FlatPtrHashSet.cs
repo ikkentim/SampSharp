@@ -21,7 +21,21 @@ public readonly struct FlatPtrHashSet<T> : IReadOnlyCollection<T> where T : unma
     /// <summary>
     /// Gets the number of elements in this set.
     /// </summary>
-    public int Count => RobinHoodInterop.FlatPtrHashSet_size(_data).ToInt32();
+    public int Count
+    {
+        get
+        {
+            if (_data == 0)
+            {
+                return 0;
+            }
+
+            unsafe
+            {
+                return RobinHoodInterop.FlatPtrHashSet_size(_data).ToInt32();
+            }
+        }
+    }
 
     /// <summary>
     /// Returns an enumerator that iterates through the set.
@@ -32,14 +46,30 @@ public readonly struct FlatPtrHashSet<T> : IReadOnlyCollection<T> where T : unma
         return new Enumerator(this);
     }
 
-    internal FlatPtrHashSetIterator Begin()
+    internal unsafe FlatPtrHashSetIterator Begin()
     {
-        return RobinHoodInterop.FlatPtrHashSet_begin(_data);
+        if (_data == 0)
+        {
+            return default;
+        }
+
+        unsafe
+        {
+            return RobinHoodInterop.FlatPtrHashSet_begin(_data);
+        }
     }
 
-    internal FlatPtrHashSetIterator End()
+    internal unsafe FlatPtrHashSetIterator End()
     {
-        return RobinHoodInterop.FlatPtrHashSet_end(_data);
+        if (_data == 0)
+        {
+            return default;
+        }
+
+        unsafe
+        {
+            return RobinHoodInterop.FlatPtrHashSet_end(_data);
+        }
     }
 
     IEnumerator<T> IEnumerable<T>.GetEnumerator()
@@ -68,22 +98,25 @@ public readonly struct FlatPtrHashSet<T> : IReadOnlyCollection<T> where T : unma
         /// <inheritdoc />
         public bool MoveNext()
         {
-            var end = _set.End();
-            if (!_iterator.HasValue)
+            unsafe
             {
-                _iterator = _set.Begin();
+                var end = _set.End();
+                if (!_iterator.HasValue)
+                {
+                    _iterator = _set.Begin();
+                    return _iterator != end;
+                }
+
+                if (_iterator == end)
+                {
+                    return false;
+                }
+
+                var iter = _iterator.Value;
+                iter.Advance();
+                _iterator = iter;
                 return _iterator != end;
             }
-
-            if (_iterator == end)
-            {
-                return false;
-            }
-
-            var iter = _iterator.Value;
-            iter.Advance();
-            _iterator = iter;
-            return _iterator != end;
         }
         
         /// <inheritdoc />
@@ -93,7 +126,16 @@ public readonly struct FlatPtrHashSet<T> : IReadOnlyCollection<T> where T : unma
         }
         
         /// <inheritdoc />
-        public readonly T Current => _iterator?.Get<T>() ?? throw new InvalidOperationException();
+        public readonly T Current
+        {
+            get
+            {
+                unsafe
+                {
+                    return _iterator?.Get<T>() ?? throw new InvalidOperationException();
+                }
+            }
+        }
 
         readonly object IEnumerator.Current => Current;
         

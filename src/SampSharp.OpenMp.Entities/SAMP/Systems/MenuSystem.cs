@@ -16,14 +16,20 @@ internal sealed class MenuSystem : DisposableSystem, IMenuEventHandler
 
     public void OnPlayerSelectedMenuRow(IPlayer player, byte row)
     {
-        _eventDispatcher.Invoke("OnPlayerSelectedMenuRow",
-            _entityProvider.GetEntity(player),
-            row);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerSelectedMenuRow",
+                _entityProvider.GetEntity(player),
+                row);
+        }
     }
 
     public void OnPlayerExitedMenu(IPlayer player)
     {
-        _eventDispatcher.Invoke("OnPlayerExitedMenu",
-            _entityProvider.GetEntity(player));
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerExitedMenu",
+                _entityProvider.GetEntity(player));
+        }
     }
 }

@@ -13,16 +13,19 @@ public readonly partial struct IPlayerClassData
     /// Gets the player's current class information.
     /// </summary>
     /// <returns>A reference to the player's class data.</returns>
-    public partial BlittableStructRef<PlayerClass> GetClass();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial BlittableStructRef<PlayerClass> GetClass();
 
     /// <summary>
     /// Sets the spawn information for the player's class.
     /// </summary>
     /// <param name="info">The class spawn information to set.</param>
-    public partial void SetSpawnInfo(ref PlayerClass info);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SetSpawnInfo(ref PlayerClass info);
 
     /// <summary>
     /// Spawns the player with their current class information.
     /// </summary>
-    public partial void SpawnPlayer();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void SpawnPlayer();
 }

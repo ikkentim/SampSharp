@@ -81,7 +81,7 @@ The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` 
 
 ### Analyzer
 
-Diagnostics `SASH0001`-`SASH0009` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`. `SASH0009` uses the marshalling logic in `SampSharp.CodeGeneration.Shared` to determine native signatures.
+Diagnostics `SASH0001`-`SASH0010` are defined in `AnalyzerIds.cs`. Register new rules in `AnalyzerReleases.Unshipped.md`. `SASH0009` uses the marshalling logic in `SampSharp.CodeGeneration.Shared` to determine native signatures.
 
 ## Building
 
@@ -125,7 +125,7 @@ dotnet test SampSharp.slnx
 - `test/TestMode.Entities.ApiTests` runs integration tests inside a real open.mp server; `dotnet test` does not cover it. Run them with `test/run-integration-tests.sh <server-dir>` after `build.sh component publish`.
 - `test/run-template-test.sh <server-dir> [x86]` packs the libraries with the open.mp server, creates a project with `dotnet new` and runs it with `dotnet run`. Run it after `build.sh component publish`.
 - `scripts/download-openmp-server.sh` downloads the server of `openmp-server.env` and verifies its checksum.
-- `test/SampSharp.OpenMp.Core.AbiTests` verifies the boundary between C# and the component without a server; it needs a special component build, see its README.
+- `test/SampSharp.OpenMp.Core.AbiTests` verifies the boundary between C# and the component without a server; it needs a special component build, see its README. It is part of `SampSharp.slnx`, but `dotnet test` on the solution skips it without that build.
 - `test/TestMode.OpenMp.Core` and `test/TestMode.OpenMp.Entities` are game modes for manual testing. Run them with `dotnet run --project test/<name>`, or F5 in VS Code. This needs an open.mp server in `build/openmp-server` (`build.cmd server` / `build.sh server` downloads it; or set `OpenMpTestServer` to one) and `build.cmd component publish` / `build.sh component publish`. `test/Directory.Build.targets` uses the same targets as the `SampSharp.OpenMp.Runtime` package.
 - Name new unit tests `<subject>_should_<scenario>`.
 
@@ -134,6 +134,22 @@ dotnet test SampSharp.slnx
 - `.editorconfig` is authoritative. C#: CRLF, 4 spaces, `var`. C++: LF, `.clang-format`.
 - PascalCase for types and members, `_camelCase` for private fields.
 - Namespaces start with `SampSharp.`; folders do not necessarily map to namespaces.
+
+## Unsafe code
+
+The code must build both with the current rules and with the [updated memory safety rules](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/unsafe-evolution). Check the latter with:
+
+```
+dotnet build SampSharp.slnx -p:Features=updated-memory-safety-rules -p:LangVersion=preview
+```
+
+- Never put `unsafe` on a type. Use `unsafe { }` blocks in method bodies; a member modifier does not provide an unsafe context.
+- Put `unsafe` on a member only when callers must take care (it becomes *requires-unsafe*), such as for pointer types in its signature. Fields of a pointer type or in an explicit layout struct need it too.
+- Declare P/Invoke as `[DllImport]` `static unsafe extern` (`safe` needs a preview language version). Do not use `[LibraryImport]`: the .NET 10 generator emits `unsafe partial class`.
+- Source generators must emit code which follows the same rules.
+- A member is *requires-unsafe* when its caller must guarantee something it cannot check. API struct handles are not tracked, so every member which calls native code through one is `unsafe`. Getting or holding a handle is safe. The exception are structs with `[OpenMpApi(Lifetime = OpenMpApiLifetime.Server)]` (the core and the components): their members are safe unless the signature contains a handle or a pointer, and the generated code throws once open.mp has freed the object. A hand-written member of such a struct calls `HandleGuard.ThrowIfFreed` itself. Read open.mp's source for value arguments, such as an index: if open.mp does not check one which would access memory out of range, check it in C#, as `IConfig.GetBan` does. A `Size` is a number, not an address. `NetworkBitStream` is a `ref struct`, so it cannot outlive the event handler which received it; its members are safe, and `Read<T>` refuses types which contain an address. Event dispatchers and `INetwork` live as long as their component: add a new component with a dispatcher to `ComponentOwnedHandles` (a test checks this). `SASH0010` checks this for `partial` methods; review hand-written members which use a handle.
+- Document the obligation of an `unsafe` member in a `/// <safety>` block.
+- ECS code stays safe: components check that they are alive before they use their handle and call native code in `unsafe` blocks. ECS members which accept a handle from the caller are `unsafe`.
 
 ## CI
 

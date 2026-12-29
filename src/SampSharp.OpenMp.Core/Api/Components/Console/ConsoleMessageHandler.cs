@@ -10,5 +10,6 @@ public readonly partial struct ConsoleMessageHandler
     /// Handles a console message.
     /// </summary>
     /// <param name="message">The console message to handle.</param>
-    public partial void HandleConsoleMessage(string message);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void HandleConsoleMessage(string message);
 }

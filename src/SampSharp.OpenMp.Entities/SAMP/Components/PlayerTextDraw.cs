@@ -33,8 +33,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual Vector2 LetterSize
     {
-        get => Resource.GetLetterSize();
-        set => Resource.SetLetterSize(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetLetterSize();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetLetterSize(value);
+            }
+        }
     }
 
     /// <summary>
@@ -42,8 +54,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual Vector2 TextSize
     {
-        get => Resource.GetTextSize();
-        set => Resource.SetTextSize(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetTextSize();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetTextSize(value);
+            }
+        }
     }
 
     /// <summary>
@@ -51,8 +75,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual TextDrawAlignment Alignment
     {
-        get => (TextDrawAlignment)Resource.GetAlignment();
-        set => Resource.SetAlignment((TextDrawAlignmentTypes)value);
+        get
+        {
+            unsafe
+            {
+                return (TextDrawAlignment)Resource.GetAlignment();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetAlignment((TextDrawAlignmentTypes)value);
+            }
+        }
     }
 
     /// <summary>
@@ -60,8 +96,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual Color ForeColor
     {
-        get => Resource.GetLetterColour();
-        set => Resource.SetColour(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetLetterColour();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetColour(value);
+            }
+        }
     }
 
     /// <summary>
@@ -69,8 +117,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual bool UseBox
     {
-        get => Resource.HasBox();
-        set => Resource.UseBox(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.HasBox();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.UseBox(value);
+            }
+        }
     }
 
     /// <summary>
@@ -80,10 +140,19 @@ public class PlayerTextDraw : IdProvider
     {
         get
         {
-            Resource.GetBoxColour(out var colour);
-            return colour;
+            unsafe
+            {
+                Resource.GetBoxColour(out var colour);
+                return colour;
+            }
         }
-        set => Resource.SetBoxColour(value);
+        set
+        {
+            unsafe
+            {
+                Resource.SetBoxColour(value);
+            }
+        }
     }
 
     /// <summary>
@@ -91,8 +160,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual int Shadow
     {
-        get => Resource.GetShadow();
-        set => Resource.SetShadow(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetShadow();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetShadow(value);
+            }
+        }
     }
 
     /// <summary>
@@ -100,8 +181,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual int Outline
     {
-        get => Resource.GetOutline();
-        set => Resource.SetOutline(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetOutline();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetOutline(value);
+            }
+        }
     }
 
     /// <summary>
@@ -109,8 +202,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual Color BackColor
     {
-        get => Resource.GetBackgroundColour();
-        set => Resource.SetBackgroundColour(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetBackgroundColour();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetBackgroundColour(value);
+            }
+        }
     }
 
     /// <summary>
@@ -118,8 +223,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual TextDrawFont Font
     {
-        get => (TextDrawFont)Resource.GetStyle();
-        set => Resource.SetStyle((TextDrawStyle)value);
+        get
+        {
+            unsafe
+            {
+                return (TextDrawFont)Resource.GetStyle();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetStyle((TextDrawStyle)value);
+            }
+        }
     }
 
     /// <summary>
@@ -127,8 +244,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual bool Proportional
     {
-        get => Resource.IsProportional();
-        set => Resource.SetProportional(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.IsProportional();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetProportional(value);
+            }
+        }
     }
 
     /// <summary>
@@ -136,8 +265,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual bool Selectable
     {
-        get => Resource.IsSelectable();
-        set => Resource.SetSelectable(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.IsSelectable();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetSelectable(value);
+            }
+        }
     }
 
     /// <summary>
@@ -145,8 +286,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual string Text
     {
-        get => Resource.GetText();
-        set => Resource.SetText(string.IsNullOrEmpty(value) ? "_" : value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetText();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetText(string.IsNullOrEmpty(value) ? "_" : value);
+            }
+        }
     }
 
     /// <summary>
@@ -154,8 +307,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual int PreviewModel
     {
-        get => Resource.GetPreviewModel();
-        set => Resource.SetPreviewModel(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPreviewModel();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetPreviewModel(value);
+            }
+        }
     }
 
     /// <summary>
@@ -163,8 +328,20 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual Vector2 Position
     {
-        get => Resource.GetPosition();
-        set => Resource.SetPosition(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPosition();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetPosition(value);
+            }
+        }
     }
 
     /// <summary>
@@ -172,21 +349,45 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual Vector3 PreviewRotation
     {
-        get => Resource.GetPreviewRotation();
-        set => Resource.SetPreviewRotation(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPreviewRotation();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetPreviewRotation(value);
+            }
+        }
     }
 
     /// <summary>
     /// Gets the preview model zoom of this text draw.
     /// </summary>
-    public virtual float PreviewZoom => Resource.GetPreviewZoom();
+    public virtual float PreviewZoom
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPreviewZoom();
+            }
+        }
+    }
 
     /// <summary>
     /// Forces this text draw to be re-sent to the player.
     /// </summary>
     public virtual void Restream()
     {
-        Resource.Restream();
+        unsafe
+        {
+            Resource.Restream();
+        }
     }
 
     /// <summary>
@@ -196,8 +397,11 @@ public class PlayerTextDraw : IdProvider
     /// <param name="zoom">The zoom level of the preview model.</param>
     public virtual void SetPreviewRotation(Vector3 rotation, float zoom = 1.0f)
     {
-        Resource.SetPreviewRotation(rotation);
-        Resource.SetPreviewZoom(zoom);
+        unsafe
+        {
+            Resource.SetPreviewRotation(rotation);
+            Resource.SetPreviewZoom(zoom);
+        }
     }
 
     /// <summary>
@@ -207,7 +411,10 @@ public class PlayerTextDraw : IdProvider
     /// <param name="color2">The secondary color of the preview vehicle.</param>
     public virtual void SetPreviewVehicleColor(int color1, int color2)
     {
-        Resource.SetPreviewVehicleColour(color1, color2);
+        unsafe
+        {
+            Resource.SetPreviewVehicleColour(color1, color2);
+        }
     }
 
     /// <summary>
@@ -215,7 +422,10 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual void Show()
     {
-        Resource.Show();
+        unsafe
+        {
+            Resource.Show();
+        }
     }
 
     /// <summary>
@@ -223,15 +433,21 @@ public class PlayerTextDraw : IdProvider
     /// </summary>
     public virtual void Hide()
     {
-        Resource.Hide();
+        unsafe
+        {
+            Resource.Hide();
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            _playerTextDraws.AsPool().Release(Id);
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                _playerTextDraws.AsPool().Release(Id);
+            }
         }
     }
 

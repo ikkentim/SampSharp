@@ -3,7 +3,7 @@
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IDialogsComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IComponent))]
+[OpenMpApi(typeof(IComponent), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IDialogsComponent
 {
     /// <inheritdoc />

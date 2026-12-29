@@ -28,10 +28,28 @@ public readonly struct ConsoleCommandSenderData
     /// <summary>
     /// Gets the player if the sender is a player; otherwise, <c>null</c>.
     /// </summary>
-    public IPlayer? Player => Sender == ConsoleCommandSender.Player ? new IPlayer(_handle) : null;
+    public IPlayer? Player
+    {
+        get
+        {
+            unsafe
+            {
+                return Sender == ConsoleCommandSender.Player ? new IPlayer(_handle) : null;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the message handler if the sender is custom; otherwise, <c>null</c>.
     /// </summary>
-    public ConsoleMessageHandler? Handler => Sender == ConsoleCommandSender.Custom ? new ConsoleMessageHandler(_handle) : null;
+    public ConsoleMessageHandler? Handler
+    {
+        get
+        {
+            unsafe
+            {
+                return Sender == ConsoleCommandSender.Custom ? new ConsoleMessageHandler(_handle) : null;
+            }
+        }
+    }
 }

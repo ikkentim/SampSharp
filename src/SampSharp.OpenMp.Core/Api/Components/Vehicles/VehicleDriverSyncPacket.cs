@@ -102,11 +102,5 @@ public readonly struct VehicleDriverSyncPacket
     /// <summary>
     /// Gets the speed of the train if the vehicle is a train.
     /// </summary>
-    public float TrainSpeed => GetTrainSpeed();
-
-    private unsafe float GetTrainSpeed()
-    {
-        var value = HydraThrustAngle;
-        return *(float*)&value;
-    }
+    public float TrainSpeed => BitConverter.UInt32BitsToSingle(HydraThrustAngle);
 }

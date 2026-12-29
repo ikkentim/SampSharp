@@ -20,7 +20,8 @@ public readonly partial struct IPlayerTextLabelData
     /// <param name="drawDist">The draw distance of the text label.</param>
     /// <param name="los">Whether line-of-sight testing is enabled.</param>
     /// <returns>The created per-player text label, or <c>null</c> if creation failed.</returns>
-    public partial IPlayerTextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, bool los);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IPlayerTextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, bool los);
 
     /// <summary>
     /// Creates a new per-player text label attached to a player.
@@ -32,8 +33,9 @@ public readonly partial struct IPlayerTextLabelData
     /// <param name="los">Whether line-of-sight testing is enabled.</param>
     /// <param name="attach">The player to attach the text label to.</param>
     /// <returns>The created per-player text label, or <c>null</c> if creation failed.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiOverload("_player")]
-    public partial IPlayerTextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, bool los, IPlayer attach);
+    public unsafe partial IPlayerTextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, bool los, IPlayer attach);
 
     /// <summary>
     /// Creates a new per-player text label attached to a vehicle.
@@ -45,8 +47,9 @@ public readonly partial struct IPlayerTextLabelData
     /// <param name="los">Whether line-of-sight testing is enabled.</param>
     /// <param name="attach">The vehicle to attach the text label to.</param>
     /// <returns>The created per-player text label, or <c>null</c> if creation failed.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiOverload("_vehicle")]
-    public partial IPlayerTextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, bool los, IVehicle attach);
+    public unsafe partial IPlayerTextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, bool los, IVehicle attach);
 
     /// <summary>
     /// Gets the pool interface for managing per-player text labels.

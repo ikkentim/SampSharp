@@ -35,7 +35,7 @@ public class SignatureAbiTests
 
     [Theory]
     [MemberData(nameof(EntryPoints))]
-    public unsafe void Declaration_should_match_the_export(string entryPoint)
+    public void Declaration_should_match_the_export(string entryPoint)
     {
         var library = NativeLibrary.Load("SampSharp", typeof(SignatureAbiTests).Assembly, null);
 
@@ -43,7 +43,11 @@ public class SignatureAbiTests
         NativeLibrary.TryGetExport(library, $"AbiSig_{entryPoint}", out var describe)
             .ShouldBeTrue($"{entryPoint} has no description. Add ABI_SIGNATURE({entryPoint}) next to the export.");
 
-        var native = Marshal.PtrToStringUTF8(((delegate* unmanaged[Cdecl]<nint>)describe)())!.Split(' ');
+        string[] native;
+        unsafe
+        {
+            native = Marshal.PtrToStringUTF8(((delegate* unmanaged[Cdecl]<nint>)describe)())!.Split(' ');
+        }
 
         foreach (var method in _imports[entryPoint])
         {

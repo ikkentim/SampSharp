@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IActorsComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IPoolComponent<IActor>))]
+[OpenMpApi(typeof(IPoolComponent<IActor>), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IActorsComponent
 {
     /// <inheritdoc />

@@ -16,7 +16,10 @@ internal sealed class DialogSystem : DisposableSystem, IPlayerDialogEventHandler
 
     public void OnDialogResponse(IPlayer player, int dialogId, OpenMp.Core.Api.DialogResponse response, int listItem, string inputText)
     {
-        _eventDispatcher.Invoke("OnDialogResponse", _entityProvider.GetEntity(player), dialogId, response, listItem, inputText);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnDialogResponse", _entityProvider.GetEntity(player), dialogId, response, listItem, inputText);
+        }
     }
 
     [Event]

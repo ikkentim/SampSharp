@@ -15,18 +15,21 @@ public readonly partial struct IPlayerTextDrawData
     /// Begins the selection of text draws for the player.
     /// </summary>
     /// <param name="highlight">The highlight color to use during selection.</param>
-    public partial void BeginSelection(Colour highlight);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void BeginSelection(Colour highlight);
 
     /// <summary>
     /// Determines whether the player is currently selecting text draws.
     /// </summary>
     /// <returns><see langword="true" /> if the player is selecting text draws; otherwise, <see langword="false" />.</returns>
-    public partial bool IsSelecting();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial bool IsSelecting();
 
     /// <summary>
     /// Ends the selection of text draws for the player.
     /// </summary>
-    public partial void EndSelection();
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void EndSelection();
 
     /// <summary>
     /// Creates a new player-specific text draw with the specified position and text.
@@ -34,7 +37,8 @@ public readonly partial struct IPlayerTextDrawData
     /// <param name="position">The position of the text draw.</param>
     /// <param name="text">The text of the text draw.</param>
     /// <returns>The created player-specific text draw.</returns>
-    public partial IPlayerTextDraw Create(Vector2 position, string text);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial IPlayerTextDraw Create(Vector2 position, string text);
 
     /// <summary>
     /// Creates a new player-specific text draw with the specified position and preview model.
@@ -42,8 +46,9 @@ public readonly partial struct IPlayerTextDrawData
     /// <param name="position">The position of the text draw.</param>
     /// <param name="model">The preview model of the text draw.</param>
     /// <returns>The created player-specific text draw.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     [OpenMpApiOverload("_model")]
-    public partial IPlayerTextDraw Create(Vector2 position, int model);
+    public unsafe partial IPlayerTextDraw Create(Vector2 position, int model);
 
     /// <summary>
     /// Gets the pool interface for managing player-specific text draws.

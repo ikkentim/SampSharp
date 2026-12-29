@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
 using System.Runtime.CompilerServices;
 using SampSharp.OpenMp.Core.Std;
@@ -11,60 +12,139 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <remarks>
 /// <para>
 /// A bit stream which is passed to a network event handler belongs to the server and is only valid until the handler
-/// returns. Do not store it. Use <see cref="Create" /> to create a bit stream of your own.
+/// returns. As this is a <c>ref struct</c>, it cannot be stored in a field, captured by a lambda or used across an
+/// <c>await</c>. Use <see cref="Create" /> to create a bit stream of your own.
 /// </para>
 /// <para>
 /// Values are not byte aligned: a <see cref="bool" /> takes a single bit. Data which was received from a client is not
 /// validated in any way.
 /// </para>
 /// </remarks>
-[OpenMpApi]
-public readonly unsafe partial struct NetworkBitStream
+[NativeMarshalling(typeof(NetworkBitStreamMarshaller))]
+public readonly ref partial struct NetworkBitStream
 {
+    private readonly nint _handle;
+    private readonly OwnedNetworkBitStream? _owner;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NetworkBitStream" /> struct for a bit stream which is owned by open.mp.
+    /// </summary>
+    /// <param name="handle">The pointer handle.</param>
+    /// <safety>
+    /// <paramref name="handle" /> must be zero or point to a bit stream which exists for as long as this value is in scope.
+    /// </safety>
+    public unsafe NetworkBitStream(nint handle)
+    {
+        _handle = handle;
+    }
+
+    internal NetworkBitStream(OwnedNetworkBitStream owner)
+    {
+        _owner = owner;
+    }
+
+    /// <summary>
+    /// Gets the handle, which is 0 once the owner of the bit stream has been disposed.
+    /// </summary>
+    public nint Handle => _owner is null ? _handle : _owner.Handle;
+
+    /// <summary>
+    /// Gets a value indicating whether this value refers to a bit stream.
+    /// </summary>
+    public bool HasValue => Handle != 0;
+
     /// <summary>
     /// Creates an empty bit stream, which is freed when the returned object is disposed.
     /// </summary>
     /// <returns>The owner of the new bit stream.</returns>
     public static OwnedNetworkBitStream Create()
     {
-        return new OwnedNetworkBitStream(new NetworkBitStream(NetworkBitStreamInterop.NetworkBitStream_create()));
+        unsafe
+        {
+            return new OwnedNetworkBitStream(NetworkBitStreamInterop.NetworkBitStream_create());
+        }
     }
 
     /// <summary>
     /// Removes all data and moves the read and write positions to the start.
     /// </summary>
-    public partial void Reset();
+    public void Reset()
+    {
+        var handle = RequireHandle(nameof(Reset));
+
+        unsafe
+        {
+            NativeReset(handle);
+        }
+    }
 
     /// <summary>
     /// Moves the read position to the start of the data.
     /// </summary>
-    public partial void ResetReadPointer();
+    public void ResetReadPointer()
+    {
+        var handle = RequireHandle(nameof(ResetReadPointer));
+
+        unsafe
+        {
+            NativeResetReadPointer(handle);
+        }
+    }
 
     /// <summary>
     /// Moves the write position to the start, which removes all data.
     /// </summary>
-    public partial void ResetWritePointer();
+    public void ResetWritePointer()
+    {
+        var handle = RequireHandle(nameof(ResetWritePointer));
+
+        unsafe
+        {
+            NativeResetWritePointer(handle);
+        }
+    }
 
     /// <summary>
     /// Gets the length of the data in bits. This is also the write position.
     /// </summary>
     /// <returns>The number of bits.</returns>
-    [OpenMpApiFunction("GetNumberOfBitsUsed")]
-    public partial int GetNumberOfBitsUsed();
+    public int GetNumberOfBitsUsed()
+    {
+        var handle = RequireHandle(nameof(GetNumberOfBitsUsed));
+
+        unsafe
+        {
+            return NativeGetNumberOfBitsUsed(handle);
+        }
+    }
 
     /// <summary>
     /// Gets the read position in bits.
     /// </summary>
     /// <returns>The read position.</returns>
-    [OpenMpApiFunction("GetReadOffset")]
-    public partial int GetReadOffset();
+    public int GetReadOffset()
+    {
+        var handle = RequireHandle(nameof(GetReadOffset));
+
+        unsafe
+        {
+            return NativeGetReadOffset(handle);
+        }
+    }
 
     /// <summary>
     /// Gets the number of bits which have not been read yet.
     /// </summary>
     /// <returns>The number of bits.</returns>
-    [OpenMpApiFunction("GetNumberOfUnreadBits")]
-    public partial int GetNumberOfUnreadBits();
+    public int GetNumberOfUnreadBits()
+    {
+        var handle = RequireHandle(nameof(GetNumberOfUnreadBits));
+
+        unsafe
+        {
+            return NativeGetNumberOfUnreadBits(handle);
+        }
+    }
 
     /// <summary>
     /// Gets the length of the data in bytes, rounded up.
@@ -76,12 +156,22 @@ public readonly unsafe partial struct NetworkBitStream
     }
 
     /// <summary>
-    /// Gets the data of the bit stream. The span points to native memory and is only valid until the next write.
+    /// Gets the data of the bit stream. The span points to native memory.
     /// </summary>
     /// <returns>The data.</returns>
-    public ReadOnlySpan<byte> GetData()
+    /// <safety>
+    /// The span must not be used after the next write, after the event handler which received the bit stream has returned,
+    /// or after the owner of the bit stream has been disposed.
+    /// </safety>
+    public unsafe ReadOnlySpan<byte> GetData()
     {
-        return new ReadOnlySpan<byte>(GetDataPointer(), GetNumberOfBytesUsed());
+        var handle = RequireHandle(nameof(GetData));
+        var length = GetNumberOfBytesUsed();
+
+        unsafe
+        {
+            return new ReadOnlySpan<byte>(NativeGetData(handle), length);
+        }
     }
 
     /// <summary>
@@ -94,7 +184,7 @@ public readonly unsafe partial struct NetworkBitStream
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, GetNumberOfBitsUsed());
 
-        SetReadOffsetNative(offset);
+        SetReadOffsetUnchecked(offset);
     }
 
     /// <summary>
@@ -116,7 +206,12 @@ public readonly unsafe partial struct NetworkBitStream
             throw new ArgumentException("The position must be a multiple of 8 or the current length.", nameof(offset));
         }
 
-        SetWriteOffsetNative(offset);
+        var handle = RequireHandle(nameof(SetWriteOffset));
+
+        unsafe
+        {
+            NativeSetWriteOffset(handle, offset);
+        }
     }
 
     /// <summary>
@@ -133,7 +228,7 @@ public readonly unsafe partial struct NetworkBitStream
             return false;
         }
 
-        SetReadOffsetNative(GetReadOffset() + numberOfBits);
+        SetReadOffsetUnchecked(GetReadOffset() + numberOfBits);
         return true;
     }
 
@@ -155,9 +250,14 @@ public readonly unsafe partial struct NetworkBitStream
             return true;
         }
 
-        fixed (byte* ptr = destination)
+        var handle = RequireHandle(nameof(ReadBits));
+
+        unsafe
         {
-            return ReadBitsNative(ptr, numberOfBits, rightAligned);
+            fixed (byte* ptr = destination)
+            {
+                return NativeReadBits(handle, ptr, numberOfBits, rightAligned);
+            }
         }
     }
 
@@ -178,9 +278,14 @@ public readonly unsafe partial struct NetworkBitStream
             return;
         }
 
-        fixed (byte* ptr = source)
+        var handle = RequireHandle(nameof(WriteBits));
+
+        unsafe
         {
-            WriteBitsNative(ptr, numberOfBits, rightAligned);
+            fixed (byte* ptr = source)
+            {
+                NativeWriteBits(handle, ptr, numberOfBits, rightAligned);
+            }
         }
     }
 
@@ -207,29 +312,43 @@ public readonly unsafe partial struct NetworkBitStream
     /// Reads a value. A <see cref="bool" /> is read as a single bit; any other type as its bytes in memory, which is how
     /// open.mp stores numbers, enums and vectors.
     /// </summary>
-    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <typeparam name="T">The type of the value. It must not contain pointers or handles.</typeparam>
     /// <param name="value">The value which was read.</param>
     /// <returns><see langword="false" /> if there is not enough data left.</returns>
+    /// <exception cref="NotSupportedException">
+    /// <typeparamref name="T" /> contains a pointer, a handle or an <see cref="nint" />. Its value would be chosen by the
+    /// sender of the data.
+    /// </exception>
     public bool Read<T>(out T value) where T : unmanaged
     {
-        if (typeof(T) == typeof(bool))
+        if (!BitStreamValue<T>.CanBeRead)
         {
-            byte bit = 0;
-            var success = ReadBitsNative(&bit, 1, true);
-            var result = bit != 0;
-            value = Unsafe.As<bool, T>(ref result);
-            return success;
+            throw new NotSupportedException($"Cannot read a '{typeof(T)}' from a bit stream, as it contains a pointer or a handle.");
         }
 
-        T buffer = default;
-        if (!ReadBitsNative((byte*)&buffer, sizeof(T) * 8, true))
-        {
-            value = default;
-            return false;
-        }
+        var handle = RequireHandle(nameof(Read));
 
-        value = buffer;
-        return true;
+        unsafe
+        {
+            if (typeof(T) == typeof(bool))
+            {
+                byte bit = 0;
+                var success = NativeReadBits(handle, &bit, 1, true);
+                var result = bit != 0;
+                value = Unsafe.As<bool, T>(ref result);
+                return success;
+            }
+
+            T buffer = default;
+            if (!NativeReadBits(handle, (byte*)&buffer, sizeof(T) * 8, true))
+            {
+                value = default;
+                return false;
+            }
+
+            value = buffer;
+            return true;
+        }
     }
 
     /// <summary>
@@ -240,20 +359,49 @@ public readonly unsafe partial struct NetworkBitStream
     /// <param name="value">The value to write.</param>
     public void Write<T>(T value) where T : unmanaged
     {
-        if (typeof(T) == typeof(bool))
-        {
-            var bit = Unsafe.As<T, bool>(ref value) ? (byte)1 : (byte)0;
-            WriteBitsNative(&bit, 1, true);
-            return;
-        }
+        var handle = RequireHandle(nameof(Write));
 
-        WriteBitsNative((byte*)&value, sizeof(T) * 8, true);
+        unsafe
+        {
+            if (typeof(T) == typeof(bool))
+            {
+                var bit = Unsafe.As<T, bool>(ref value) ? (byte)1 : (byte)0;
+                NativeWriteBits(handle, &bit, 1, true);
+                return;
+            }
+
+            NativeWriteBits(handle, (byte*)&value, sizeof(T) * 8, true);
+        }
     }
 
     // open.mp expects the length of the data which it sends in bits.
-    internal SpanLite<byte> AsBitSpan()
+    internal unsafe SpanLite<byte> AsBitSpan()
     {
-        return new SpanLite<byte>(GetDataPointer(), GetNumberOfBitsUsed());
+        var handle = RequireHandle(nameof(AsBitSpan));
+        var length = GetNumberOfBitsUsed();
+
+        unsafe
+        {
+            return new SpanLite<byte>(NativeGetData(handle), length);
+        }
+    }
+
+    // the handle of a stream of which the owner has been disposed is 0
+    private nint RequireHandle(string member)
+    {
+        var handle = Handle;
+        HandleGuard.ThrowIfEmpty(handle, $"NetworkBitStream.{member}");
+        return handle;
+    }
+
+    private void SetReadOffsetUnchecked(int offset)
+    {
+        var handle = RequireHandle(nameof(SetReadOffset));
+
+        unsafe
+        {
+            NativeSetReadOffset(handle, offset);
+        }
     }
 
     private static void ThrowIfOutOfBounds(int numberOfBits, int bufferLength)
@@ -262,18 +410,89 @@ public readonly unsafe partial struct NetworkBitStream
         ArgumentOutOfRangeException.ThrowIfGreaterThan(numberOfBits, bufferLength * 8L);
     }
 
-    [OpenMpApiFunction("GetData")]
-    private partial byte* GetDataPointer();
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_reset", ExactSpelling = true)]
+    private static unsafe extern void NativeReset(nint handle_);
 
-    [OpenMpApiFunction("SetReadOffset")]
-    private partial void SetReadOffsetNative(int offset);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_resetReadPointer", ExactSpelling = true)]
+    private static unsafe extern void NativeResetReadPointer(nint handle_);
 
-    [OpenMpApiFunction("SetWriteOffset")]
-    private partial void SetWriteOffsetNative(int offset);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_resetWritePointer", ExactSpelling = true)]
+    private static unsafe extern void NativeResetWritePointer(nint handle_);
 
-    [OpenMpApiFunction("ReadBits")]
-    private partial bool ReadBitsNative(byte* output, int numberOfBits, bool alignBitsToRight);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_GetNumberOfBitsUsed", ExactSpelling = true)]
+    private static unsafe extern int NativeGetNumberOfBitsUsed(nint handle_);
 
-    [OpenMpApiFunction("WriteBits")]
-    private partial void WriteBitsNative(byte* input, int numberOfBits, bool rightAlignedBits);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_GetReadOffset", ExactSpelling = true)]
+    private static unsafe extern int NativeGetReadOffset(nint handle_);
+
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_GetNumberOfUnreadBits", ExactSpelling = true)]
+    private static unsafe extern int NativeGetNumberOfUnreadBits(nint handle_);
+
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_GetData", ExactSpelling = true)]
+    private static unsafe extern byte* NativeGetData(nint handle_);
+
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_SetReadOffset", ExactSpelling = true)]
+    private static unsafe extern void NativeSetReadOffset(nint handle_, int offset);
+
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_SetWriteOffset", ExactSpelling = true)]
+    private static unsafe extern void NativeSetWriteOffset(nint handle_, int offset);
+
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_ReadBits", ExactSpelling = true)]
+    private static unsafe extern BlittableBoolean NativeReadBits(nint handle_, byte* output, int numberOfBits, BlittableBoolean alignBitsToRight);
+
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_WriteBits", ExactSpelling = true)]
+    private static unsafe extern void NativeWriteBits(nint handle_, byte* input, int numberOfBits, BlittableBoolean rightAlignedBits);
+}
+
+/// <summary>
+/// Marshals a bit stream which open.mp passes to an event handler. Used by generated code.
+/// </summary>
+[CustomMarshaller(typeof(NetworkBitStream), MarshalMode.Default, typeof(NetworkBitStreamMarshaller))]
+public static class NetworkBitStreamMarshaller
+{
+    /// <summary>
+    /// Gets the handle of a bit stream.
+    /// </summary>
+    /// <param name="managed">The bit stream.</param>
+    /// <returns>The handle.</returns>
+    public static nint ConvertToUnmanaged(NetworkBitStream managed)
+    {
+        return managed.Handle;
+    }
+
+    /// <summary>
+    /// Wraps the handle of a bit stream which open.mp passes to a handler.
+    /// </summary>
+    /// <param name="unmanaged">The handle.</param>
+    /// <returns>The bit stream.</returns>
+    public static NetworkBitStream ConvertToManaged(nint unmanaged)
+    {
+        unsafe
+        {
+            return new NetworkBitStream(unmanaged);
+        }
+    }
+}
+
+// Reading a pointer or a handle would let the sender of the data choose an address, which safe members then use.
+file static class BitStreamValue<T> where T : unmanaged
+{
+    public static readonly bool CanBeRead = !ContainsAddress(typeof(T));
+
+    private static bool ContainsAddress(Type type)
+    {
+        if (type.IsPointer || type.IsFunctionPointer || type == typeof(nint) || type == typeof(nuint))
+        {
+            return true;
+        }
+
+        if (type.IsPrimitive || type.IsEnum)
+        {
+            return false;
+        }
+
+        return type
+            .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            .Any(x => ContainsAddress(x.FieldType));
+    }
 }

@@ -16,21 +16,33 @@ internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEven
 
     public void OnIncomingConnection(IPlayer player, string ipAddress, ushort port)
     {
-        _eventDispatcher.Invoke("OnIncomingConnection", _entityProvider.GetEntity(player), ipAddress, port);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnIncomingConnection", _entityProvider.GetEntity(player), ipAddress, port);
+        }
     }
 
     public void OnPlayerConnect(IPlayer player)
     {
-        _eventDispatcher.Invoke("OnPlayerConnect", _entityProvider.GetEntity(player));
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerConnect", _entityProvider.GetEntity(player));
+        }
     }
 
     public void OnPlayerDisconnect(IPlayer player, PeerDisconnectReason reason)
     {
-        _eventDispatcher.Invoke("OnPlayerDisconnect", _entityProvider.GetEntity(player), reason);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerDisconnect", _entityProvider.GetEntity(player), reason);
+        }
     }
 
     public void OnPlayerClientInit(IPlayer player)
     {
-        _eventDispatcher.Invoke("OnPlayerClientInit", _entityProvider.GetEntity(player));
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerClientInit", _entityProvider.GetEntity(player));
+        }
     }
 }

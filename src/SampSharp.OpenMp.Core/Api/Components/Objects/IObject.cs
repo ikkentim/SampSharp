@@ -14,7 +14,8 @@ public readonly partial struct IObject
     /// <param name="player">The player to attach to.</param>
     /// <param name="offset">The offset of this object relative to the player.</param>
     /// <param name="rotation">The rotation of this object relative to the player.</param>
-    public partial void AttachToPlayer(IPlayer player, Vector3 offset, Vector3 rotation);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void AttachToPlayer(IPlayer player, Vector3 offset, Vector3 rotation);
 
     /// <summary>
     /// Attaches this object to another object with the specified offset, rotation, and synchronization option.
@@ -23,5 +24,6 @@ public readonly partial struct IObject
     /// <param name="offset">The offset of this object relative to the target object.</param>
     /// <param name="rotation">The rotation of this object relative to the target object.</param>
     /// <param name="syncRotation">A value indicating whether the rotation should be synchronized with the target object.</param>
-    public partial void AttachToObject(IObject objekt, Vector3 offset, Vector3 rotation, bool syncRotation);
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe partial void AttachToObject(IObject objekt, Vector3 offset, Vector3 rotation, bool syncRotation);
 }

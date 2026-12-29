@@ -33,25 +33,64 @@ public class GlobalObject : WorldEntity
     /// <summary>
     /// Gets a value indicating whether this object is moving.
     /// </summary>
-    public virtual bool IsMoving => Resource.IsMoving();
+    public virtual bool IsMoving
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsMoving();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the model ID of this object.
     /// </summary>
-    public virtual int ModelId => Resource.GetModel();
+    public virtual int ModelId
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetModel();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the draw distance of this object.
     /// </summary>
-    public virtual float DrawDistance => Resource.GetDrawDistance();
+    public virtual float DrawDistance
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetDrawDistance();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets a value indicating whether this global object collides with players' cameras.
     /// </summary>
     public virtual bool HasCameraCollision
     {
-        get => Resource.GetCameraCollision();
-        set => Resource.SetCameraCollision(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetCameraCollision();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetCameraCollision(value);
+            }
+        }
     }
 
     /// <summary>
@@ -61,8 +100,11 @@ public class GlobalObject : WorldEntity
     {
         get
         {
-            var data = Resource.GetAttachmentData();
-            return data.Type == AttachmentType.Player ? _entityProvider.GetPlayer(data.Id) : null;
+            unsafe
+            {
+                var data = Resource.GetAttachmentData();
+                return data.Type == AttachmentType.Player ? _entityProvider.GetPlayer(data.Id) : null;
+            }
         }
     }
 
@@ -73,8 +115,11 @@ public class GlobalObject : WorldEntity
     {
         get
         {
-            var data = Resource.GetAttachmentData();
-            return data.Type == AttachmentType.Vehicle ? _entityProvider.GetVehicle(data.Id) : null;
+            unsafe
+            {
+                var data = Resource.GetAttachmentData();
+                return data.Type == AttachmentType.Vehicle ? _entityProvider.GetVehicle(data.Id) : null;
+            }
         }
     }
 
@@ -85,8 +130,11 @@ public class GlobalObject : WorldEntity
     {
         get
         {
-            var data = Resource.GetAttachmentData();
-            return data.Type == AttachmentType.Object ? _entityProvider.GetObject(data.Id) : null;
+            unsafe
+            {
+                var data = Resource.GetAttachmentData();
+                return data.Type == AttachmentType.Object ? _entityProvider.GetObject(data.Id) : null;
+            }
         }
     }
 
@@ -102,7 +150,10 @@ public class GlobalObject : WorldEntity
         var time = (position - Position).Length() / speed;
 
         var moveDat = new ObjectMoveData(position, rotation, speed);
-        Resource.Move(ref moveDat);
+        unsafe
+        {
+            Resource.Move(ref moveDat);
+        }
 
         return TimeSpan.FromSeconds((int)time);
     }
@@ -123,7 +174,10 @@ public class GlobalObject : WorldEntity
     /// </summary>
     public virtual void Stop()
     {
-        Resource.Stop();
+        unsafe
+        {
+            Resource.Stop();
+        }
     }
 
     /// <summary>
@@ -139,7 +193,10 @@ public class GlobalObject : WorldEntity
         ArgumentNullException.ThrowIfNull(txdName);
         ArgumentNullException.ThrowIfNull(textureName);
         
-        Resource.SetMaterial((uint)materialIndex, modelId, txdName, textureName, materialColor);
+        unsafe
+        {
+            Resource.SetMaterial((uint)materialIndex, modelId, txdName, textureName, materialColor);
+        }
     }
 
     /// <summary>
@@ -162,7 +219,10 @@ public class GlobalObject : WorldEntity
         ArgumentOutOfRangeException.ThrowIfGreaterThan(text.Length, 2048, nameof(text));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(fontSize, 255);
 
-        Resource.SetMaterialText((uint)materialIndex, text, (OpenMp.Core.Api.ObjectMaterialSize)materialSize, fontface, fontSize, bold, foreColor, backColor, (OpenMp.Core.Api.ObjectMaterialTextAlign)textAlignment);
+        unsafe
+        {
+            Resource.SetMaterialText((uint)materialIndex, text, (OpenMp.Core.Api.ObjectMaterialSize)materialSize, fontface, fontSize, bold, foreColor, backColor, (OpenMp.Core.Api.ObjectMaterialTextAlign)textAlignment);
+        }
     }
 
     /// <summary>
@@ -170,7 +230,10 @@ public class GlobalObject : WorldEntity
     /// </summary>
     public virtual void DisableCameraCollisions()
     {
-        Resource.SetCameraCollision(false);
+        unsafe
+        {
+            Resource.SetCameraCollision(false);
+        }
     }
 
     /// <summary>
@@ -179,7 +242,10 @@ public class GlobalObject : WorldEntity
     /// <returns>The <see cref="ObjectMoveData" /> describing the current move target.</returns>
     public virtual ObjectMoveData GetMovingData()
     {
-        return Resource.GetMovingData();
+        unsafe
+        {
+            return Resource.GetMovingData();
+        }
     }
 
     /// <summary>
@@ -187,7 +253,10 @@ public class GlobalObject : WorldEntity
     /// </summary>
     public virtual void ResetAttachment()
     {
-        Resource.ResetAttachment();
+        unsafe
+        {
+            Resource.ResetAttachment();
+        }
     }
 
     /// <summary>
@@ -197,7 +266,10 @@ public class GlobalObject : WorldEntity
     /// <returns>The material data, or <see langword="null" /> if no material has been set in that slot.</returns>
     public virtual ObjectMaterialData? GetMaterialData(int materialIndex)
     {
-        return Resource.GetMaterialData((uint)materialIndex, out var data) ? data : null;
+        unsafe
+        {
+            return Resource.GetMaterialData((uint)materialIndex, out var data) ? data : null;
+        }
     }
 
     /// <summary>
@@ -210,7 +282,10 @@ public class GlobalObject : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(target);
         
-        Resource.AttachToPlayer(target, offset, rotation);
+        unsafe
+        {
+            Resource.AttachToPlayer(target, offset, rotation);
+        }
     }
 
     /// <summary>
@@ -223,7 +298,10 @@ public class GlobalObject : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(target);
         
-        Resource.AttachToVehicle(target, offset, rotation);
+        unsafe
+        {
+            Resource.AttachToVehicle(target, offset, rotation);
+        }
     }
 
     /// <summary>
@@ -237,15 +315,21 @@ public class GlobalObject : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(target);
         
-        Resource.AttachToObject(target, offset, rotation, syncRotation);
+        unsafe
+        {
+            Resource.AttachToObject(target, offset, rotation, syncRotation);
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            _objects.AsPool().Release(Id);
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                _objects.AsPool().Release(Id);
+            }
         }
     }
 

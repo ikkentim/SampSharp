@@ -29,24 +29,27 @@ public class VisibleDialog(IDialog dialog, Action<DialogResult> handler) : Compo
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (ResponseReceived)
+        unsafe
         {
-            return;
-        }
+            if (ResponseReceived)
+            {
+                return;
+            }
 
-        var player = GetComponent<Player>();
+            var player = GetComponent<Player>();
 
-        if (player == null)
-        {
-            return;
-        }
-        ResponseReceived = true;
-        Handler(new DialogResult(DialogResponse.RightButtonOrCancel, 0, null));
+            if (player == null)
+            {
+                return;
+            }
+            ResponseReceived = true;
+            Handler(new DialogResult(DialogResponse.RightButtonOrCancel, 0, null));
 
-        IPlayer native = player;
-        if (native.TryQueryExtension<IPlayerDialogData>(out var dialogData))
-        {
-            dialogData.Hide(native);
+            IPlayer native = player;
+            if (native.TryQueryExtension<IPlayerDialogData>(out var dialogData))
+            {
+                dialogData.Hide(native);
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SampSharp.OpenMp.Core.Api;
 using Shouldly;
@@ -81,7 +82,7 @@ public class EventHandlerAbiTests
         return $"{char.ToLowerInvariant(method.Name[0])}{method.Name[1..]}";
     }
 
-    private static unsafe int Invoke<T>(string export, string callback, Action<MethodInfo, object?[]> record, bool answer, bool flag)
+    private static int Invoke<T>(string export, string callback, Action<MethodInfo, object?[]> record, bool answer, bool flag)
         where T : class, IEventHandler<T>
     {
         var library = NativeLibrary.Load("SampSharp", typeof(EventHandlerAbiTests).Assembly, null);
@@ -89,10 +90,7 @@ public class EventHandlerAbiTests
         NativeLibrary.TryGetExport(library, export, out var function)
             .ShouldBeTrue($"Export {export} is missing.");
 
-        var handler = DispatchProxy.Create<T, RecordingHandler>();
-        var recorder = (RecordingHandler)(object)handler;
-        recorder.Record = record;
-        recorder.Answer = answer;
+        var handler = CreateHandler<T>(record, answer);
 
         var reference = T.Marshaller.Marshal(handler);
         var native = reference.Create();
@@ -101,7 +99,12 @@ public class EventHandlerAbiTests
 
         try
         {
-            var result = ((delegate* unmanaged[Cdecl]<nint, nint, int, int>)function)(native, name, flag ? 1 : 0);
+            int result;
+            unsafe
+            {
+                result = ((delegate* unmanaged[Cdecl]<nint, nint, int, int>)function)(native, name, flag ? 1 : 0);
+            }
+
             result.ShouldNotBe(-1, $"The proxy behind {export} has no PROXY_EVENT for {callback}.");
             return result;
         }
@@ -109,6 +112,61 @@ public class EventHandlerAbiTests
         {
             Marshal.FreeCoTaskMem(name);
             reference.Free();
+        }
+    }
+
+    private static T CreateHandler<T>(Action<MethodInfo, object?[]> record, bool answer) where T : class
+    {
+        if (new NetworkRecordingHandler(record, answer) is T network)
+        {
+            return network;
+        }
+
+        var handler = DispatchProxy.Create<T, RecordingHandler>();
+        var recorder = (RecordingHandler)(object)handler;
+        recorder.Record = record;
+        recorder.Answer = answer;
+        return handler;
+    }
+
+    // A DispatchProxy cannot pass on a ref struct, such as the bit stream of the network handlers. Its handle is recorded.
+    private sealed class NetworkRecordingHandler(Action<MethodInfo, object?[]> record, bool answer)
+        : INetworkInEventHandler, INetworkOutEventHandler, ISingleNetworkInEventHandler, ISingleNetworkOutEventHandler
+    {
+        public bool OnReceivePacket(IPlayer peer, int id, NetworkBitStream bs)
+        {
+            return Record(typeof(INetworkInEventHandler), [peer, id, bs.Handle]);
+        }
+
+        public bool OnReceiveRPC(IPlayer peer, int id, NetworkBitStream bs)
+        {
+            return Record(typeof(INetworkInEventHandler), [peer, id, bs.Handle]);
+        }
+
+        public bool OnSendPacket(IPlayer peer, int id, NetworkBitStream bs)
+        {
+            return Record(typeof(INetworkOutEventHandler), [peer, id, bs.Handle]);
+        }
+
+        public bool OnSendRPC(IPlayer peer, int id, NetworkBitStream bs)
+        {
+            return Record(typeof(INetworkOutEventHandler), [peer, id, bs.Handle]);
+        }
+
+        public bool OnReceive(IPlayer peer, NetworkBitStream bs)
+        {
+            return Record(typeof(ISingleNetworkInEventHandler), [peer, bs.Handle]);
+        }
+
+        public bool OnSend(IPlayer peer, NetworkBitStream bs)
+        {
+            return Record(typeof(ISingleNetworkOutEventHandler), [peer, bs.Handle]);
+        }
+
+        private bool Record(Type handler, object?[] args, [CallerMemberName] string method = "")
+        {
+            record(handler.GetMethod(method)!, args);
+            return answer;
         }
     }
 

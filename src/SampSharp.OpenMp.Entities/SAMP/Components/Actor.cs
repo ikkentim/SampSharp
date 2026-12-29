@@ -33,7 +33,13 @@ public class Actor : WorldEntity
     /// </summary>
     public virtual float Angle
     {
-        get => float.RadiansToDegrees(MathHelper.GetZAngleFromRotationMatrix(Matrix4x4.CreateFromQuaternion(Resource.GetRotation())));
+        get
+        {
+            unsafe
+            {
+                return float.RadiansToDegrees(MathHelper.GetZAngleFromRotationMatrix(Matrix4x4.CreateFromQuaternion(Resource.GetRotation())));
+            }
+        }
         set => Rotation = Quaternion.CreateFromAxisAngle(GtaVector.Up, float.DegreesToRadians(value));
     }
 
@@ -42,8 +48,20 @@ public class Actor : WorldEntity
     /// </summary>
     public virtual int Skin
     {
-        get => Resource.GetSkin();
-        set => Resource.SetSkin(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetSkin();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetSkin(value);
+            }
+        }
     }
 
     /// <summary>
@@ -51,8 +69,20 @@ public class Actor : WorldEntity
     /// </summary>
     public virtual float Health
     {
-        get => Resource.GetHealth();
-        set => Resource.SetHealth(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetHealth();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetHealth(value);
+            }
+        }
     }
 
     /// <summary>
@@ -60,8 +90,20 @@ public class Actor : WorldEntity
     /// </summary>
     public virtual bool IsInvulnerable
     {
-        get => Resource.IsInvulnerable();
-        set => Resource.SetInvulnerable(value);
+        get
+        {
+            unsafe
+            {
+                return Resource.IsInvulnerable();
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetInvulnerable(value);
+            }
+        }
     }
 
     /// <summary>
@@ -73,7 +115,10 @@ public class Actor : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(player);
         
-        return Resource.IsStreamedInForPlayer(player);
+        unsafe
+        {
+            return Resource.IsStreamedInForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -92,7 +137,10 @@ public class Actor : WorldEntity
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(name);
-        Resource.ApplyAnimation(new AnimationData(fDelta, loop, lockX, lockY, freeze, (uint)time.TotalMilliseconds, library, name));
+        unsafe
+        {
+            Resource.ApplyAnimation(new AnimationData(fDelta, loop, lockX, lockY, freeze, (uint)time.TotalMilliseconds, library, name));
+        }
     }
 
     /// <inheritdoc cref="ApplyAnimation(string, string, float, bool, bool, bool, bool, TimeSpan)" />
@@ -105,15 +153,21 @@ public class Actor : WorldEntity
     /// </summary>
     public virtual void ClearAnimations()
     {
-        Resource.ClearAnimations();
+        unsafe
+        {
+            Resource.ClearAnimations();
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            _actors.AsPool().Release(Resource.GetID());
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                _actors.AsPool().Release(Resource.GetID());
+            }
         }
     }
 

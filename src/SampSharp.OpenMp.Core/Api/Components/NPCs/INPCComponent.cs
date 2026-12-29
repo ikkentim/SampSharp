@@ -6,7 +6,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="INPCComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IPool<INPC>), typeof(INetworkComponent))]
+[OpenMpApi(typeof(IPool<INPC>), typeof(INetworkComponent), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct INPCComponent
 {
     /// <inheritdoc />
@@ -27,7 +27,8 @@ public readonly partial struct INPCComponent
     /// <summary>
     /// Destroys the given NPC. Required because NPC removal is more than a pool release.
     /// </summary>
-    public partial void Destroy(INPC npc);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void Destroy(INPC npc);
 
     /// <summary>Creates a new (empty) path container.</summary>
     public partial int CreatePath();

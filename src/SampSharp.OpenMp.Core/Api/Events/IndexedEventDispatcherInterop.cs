@@ -1,31 +1,25 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using SampSharp.OpenMp.Core.Std;
 
 namespace SampSharp.OpenMp.Core.Api;
 
-internal static partial class IndexedEventDispatcherInterop
+internal static class IndexedEventDispatcherInterop
 {
-    [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_count")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial Size Count(nint dispatcherHandle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IIndexedEventDispatcher_count", ExactSpelling = true)]
+    public static unsafe extern Size Count(nint dispatcherHandle);
 
-    [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_count_index")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial Size Count(nint dispatcherHandle, Size index);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IIndexedEventDispatcher_count_index", ExactSpelling = true)]
+    public static unsafe extern Size Count(nint dispatcherHandle, Size index);
 
-    [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_addEventHandler")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IIndexedEventDispatcher_addEventHandler", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool AddEventHandler(nint dispatcherHandle, nint handlerHandle, Size index, EventPriority priority);
+    public static unsafe extern bool AddEventHandler(nint dispatcherHandle, nint handlerHandle, Size index, EventPriority priority);
 
-    [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_removeEventHandler")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IIndexedEventDispatcher_removeEventHandler", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool RemoveEventHandler(nint dispatcherHandle, nint handlerHandle, Size index);
+    public static unsafe extern bool RemoveEventHandler(nint dispatcherHandle, nint handlerHandle, Size index);
 
-    [LibraryImport("SampSharp", EntryPoint = "IIndexedEventDispatcher_hasEventHandler")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IIndexedEventDispatcher_hasEventHandler", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool HasEventHandler(nint dispatcherHandle, nint handlerHandle, Size index, out EventPriority priority);
+    public static unsafe extern bool HasEventHandler(nint dispatcherHandle, nint handlerHandle, Size index, out EventPriority priority);
 }

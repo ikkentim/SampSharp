@@ -10,7 +10,8 @@ public sealed record StructStubGenerationContext(
     EquatableArray<ImplementingType> ImplementingTypes,
     bool IsPartial,
     string Library,
-    EquatableArray<InterfaceMemberModel> InterfaceMembers)
+    EquatableArray<InterfaceMemberModel> InterfaceMembers,
+    bool IsServerLifetime)
 {
     public TypeSyntax Type => Declaration.SelfType;
 }

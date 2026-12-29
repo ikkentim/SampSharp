@@ -37,30 +37,78 @@ public class Menu : IdProvider
     /// <summary>
     /// Gets the number of columns in this menu.
     /// </summary>
-    public virtual int Columns => Resource.GetColumnCount();
+    public virtual int Columns
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetColumnCount();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the position of this menu.
     /// </summary>
-    public virtual Vector2 Position => Resource.GetPosition();
+    public virtual Vector2 Position
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPosition();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the width of the left column in this menu.
     /// </summary>
-    public virtual float Col0Width => Resource.GetColumnWidths().X;
+    public virtual float Col0Width
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetColumnWidths().X;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the width of the right column in this menu.
     /// </summary>
-    public virtual float Col1Width => Resource.GetColumnWidths().Y;
+    public virtual float Col1Width
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetColumnWidths().Y;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the header text of the left column in this menu.
     /// </summary>
     public virtual string Col0Header
     {
-        get => Resource.GetColumnHeader(0) ?? string.Empty;
-        set => Resource.SetColumnHeader(value, 0);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetColumnHeader(0) ?? string.Empty;
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetColumnHeader(value, 0);
+            }
+        }
     }
 
     /// <summary>
@@ -68,24 +116,63 @@ public class Menu : IdProvider
     /// </summary>
     public virtual string Col1Header
     {
-        get => Resource.GetColumnHeader(1) ?? string.Empty;
-        set => Resource.SetColumnHeader(value, 1);
+        get
+        {
+            unsafe
+            {
+                return Resource.GetColumnHeader(1) ?? string.Empty;
+            }
+        }
+        set
+        {
+            unsafe
+            {
+                Resource.SetColumnHeader(value, 1);
+            }
+        }
     }
 
     /// <summary>
     /// Gets a value indicating whether this menu accepts input.
     /// </summary>
-    public virtual bool IsEnabled => Resource.IsEnabled();
+    public virtual bool IsEnabled
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.IsEnabled();
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the number of rows in the left column of this menu.
     /// </summary>
-    public virtual int Col0RowCount => Resource.GetRowCount(0);
+    public virtual int Col0RowCount
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetRowCount(0);
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the number of rows in the right column of this menu.
     /// </summary>
-    public virtual int Col1RowCount => Resource.GetRowCount(1);
+    public virtual int Col1RowCount
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetRowCount(1);
+            }
+        }
+    }
 
     /// <summary>
     /// Adds an item to this menu.
@@ -98,21 +185,24 @@ public class Menu : IdProvider
     /// </remarks>
     public virtual int AddItem(string col0Text, string? col1Text = null)
     {
-        ArgumentNullException.ThrowIfNull(col0Text);
-
-        if (col1Text == null && Columns == 2)
+        unsafe
         {
-            throw new ArgumentNullException(nameof(col1Text), "The text for the right column may not be null because this menu has 2 columns.");
+            ArgumentNullException.ThrowIfNull(col0Text);
+
+            if (col1Text == null && Columns == 2)
+            {
+                throw new ArgumentNullException(nameof(col1Text), "The text for the right column may not be null because this menu has 2 columns.");
+            }
+
+            var result = Resource.AddCell(col0Text, 0);
+
+            if (Columns == 2)
+            {
+                Resource.AddCell(col1Text!, 1);
+            }
+
+            return result;
         }
-
-        var result = Resource.AddCell(col0Text, 0);
-
-        if (Columns == 2)
-        {
-            Resource.AddCell(col1Text!, 1);
-        }
-
-        return result;
     }
 
     /// <summary>
@@ -123,7 +213,10 @@ public class Menu : IdProvider
     {
         ArgumentNullException.ThrowIfNull(player);
         
-        Resource.ShowForPlayer(player);
+        unsafe
+        {
+            Resource.ShowForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -134,7 +227,10 @@ public class Menu : IdProvider
     {
         ArgumentNullException.ThrowIfNull(player);
         
-        Resource.HideForPlayer(player);
+        unsafe
+        {
+            Resource.HideForPlayer(player);
+        }
     }
 
     /// <summary>
@@ -142,7 +238,10 @@ public class Menu : IdProvider
     /// </summary>
     public virtual void Disable()
     {
-        Resource.Disable();
+        unsafe
+        {
+            Resource.Disable();
+        }
     }
 
     /// <summary>
@@ -151,7 +250,10 @@ public class Menu : IdProvider
     /// <param name="row">The index of the row to disable.</param>
     public virtual void DisableRow(int row)
     {
-        Resource.DisableRow((byte)row);
+        unsafe
+        {
+            Resource.DisableRow((byte)row);
+        }
     }
 
     /// <summary>
@@ -161,7 +263,10 @@ public class Menu : IdProvider
     /// <returns><see langword="true" /> if enabled; otherwise <see langword="false" />.</returns>
     public virtual bool IsRowEnabled(int row)
     {
-        return Resource.IsRowEnabled((byte)row);
+        unsafe
+        {
+            return Resource.IsRowEnabled((byte)row);
+        }
     }
 
     /// <summary>
@@ -172,15 +277,21 @@ public class Menu : IdProvider
     /// <returns>The cell text, or <see langword="null" /> if no cell exists at the given coordinates.</returns>
     public virtual string? GetCell(int row, int column)
     {
-        return Resource.GetCell((byte)column, (byte)row);
+        unsafe
+        {
+            return Resource.GetCell((byte)column, (byte)row);
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            _menus.AsPool().Release(Id);
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                _menus.AsPool().Release(Id);
+            }
         }
     }
 

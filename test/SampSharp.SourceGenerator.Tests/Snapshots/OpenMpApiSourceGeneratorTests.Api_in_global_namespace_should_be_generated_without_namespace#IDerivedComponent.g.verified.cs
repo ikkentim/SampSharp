@@ -3,12 +3,13 @@
 #nullable enable
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
 [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-public readonly unsafe partial struct IDerivedComponent : global::System.IEquatable<IDerivedComponent>, global::IDerivedComponent.IManagedInterface, global::IMyComponent.IManagedInterface, global::SampSharp.OpenMp.Core.Api.IComponent.IManagedInterface
+public readonly partial struct IDerivedComponent : global::System.IEquatable<IDerivedComponent>, global::IDerivedComponent.IManagedInterface, global::IMyComponent.IManagedInterface, global::SampSharp.OpenMp.Core.Api.IComponent.IManagedInterface
 {
     private readonly nint _handle;
     /// <summary>Initializes a new instance of the <see cref = "IDerivedComponent"/> struct.</summary>
     /// <param name="handle">A pointer to the unmanaged interface.</param>
-    public IDerivedComponent(nint handle)
+    /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+    public unsafe IDerivedComponent(nint handle)
     {
         _handle = handle;
     }
@@ -21,15 +22,21 @@ public readonly unsafe partial struct IDerivedComponent : global::System.IEquata
     /// <returns>The converted <see cref = "global::IMyComponent"/>.</returns>
     public static explicit operator global::IMyComponent(IDerivedComponent value)
     {
-        return new global::IMyComponent(value.Handle);
+        unsafe
+        {
+            return new global::IMyComponent(value.Handle);
+        }
     }
 
     /// <summary>Casts the <see cref = "global::IMyComponent"/> to a <see cref = "IDerivedComponent"/>.</summary>
     /// <param name="value">The <see cref = "global::IMyComponent"/> to cast.</param>
     /// <returns>The converted <see cref = "IDerivedComponent"/>.</returns>
-    public static explicit operator IDerivedComponent(global::IMyComponent value)
+    public static unsafe explicit operator IDerivedComponent(global::IMyComponent value)
     {
-        return new IDerivedComponent(value.Handle);
+        unsafe
+        {
+            return new IDerivedComponent(value.Handle);
+        }
     }
 
     /// <summary>Casts the <see cref = "IDerivedComponent"/> to a <see cref = "global::SampSharp.OpenMp.Core.Api.IComponent"/>.</summary>
@@ -37,21 +44,30 @@ public readonly unsafe partial struct IDerivedComponent : global::System.IEquata
     /// <returns>The converted <see cref = "global::SampSharp.OpenMp.Core.Api.IComponent"/>.</returns>
     public static explicit operator global::SampSharp.OpenMp.Core.Api.IComponent(IDerivedComponent value)
     {
-        return (global::SampSharp.OpenMp.Core.Api.IComponent)(global::IMyComponent)value;
+        unsafe
+        {
+            return (global::SampSharp.OpenMp.Core.Api.IComponent)(global::IMyComponent)value;
+        }
     }
 
     /// <summary>Casts the <see cref = "global::SampSharp.OpenMp.Core.Api.IComponent"/> to a <see cref = "IDerivedComponent"/>.</summary>
     /// <param name="value">The <see cref = "global::SampSharp.OpenMp.Core.Api.IComponent"/> to cast.</param>
     /// <returns>The converted <see cref = "IDerivedComponent"/>.</returns>
-    public static explicit operator IDerivedComponent(global::SampSharp.OpenMp.Core.Api.IComponent value)
+    public static unsafe explicit operator IDerivedComponent(global::SampSharp.OpenMp.Core.Api.IComponent value)
     {
-        return (IDerivedComponent)(global::IMyComponent)(global::SampSharp.OpenMp.Core.Api.IComponent)value;
+        unsafe
+        {
+            return (IDerivedComponent)(global::IMyComponent)(global::SampSharp.OpenMp.Core.Api.IComponent)value;
+        }
     }
 
     /// <inheritdoc/>
-    public static nint FromComponentHandle(nint handle)
+    public static unsafe nint FromComponentHandle(nint handle)
     {
-        return ((IDerivedComponent)new global::SampSharp.OpenMp.Core.Api.IComponent(handle)).Handle;
+        unsafe
+        {
+            return ((IDerivedComponent)new global::SampSharp.OpenMp.Core.Api.IComponent(handle)).Handle;
+        }
     }
 
     /// <inheritdoc/>

@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IComponentList" /> interface.
 /// </summary>
-[OpenMpApi]
+[OpenMpApi(Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IComponentList
 {
     /// <summary>
@@ -24,11 +24,20 @@ public readonly partial struct IComponentList
     [Pure]
     public T QueryComponent<T>() where T : unmanaged, IComponent.IManagedInterface
     {
-        var component = QueryComponent(T.ComponentId);
+        HandleGuard.ThrowIfEmpty(_handle, "IComponentList.QueryComponent");
+        HandleGuard.ThrowIfFreed(_handle, "IComponentList.QueryComponent");
 
-        var componentHandle = component.Handle;
+        {
+            var component = QueryComponent(T.ComponentId);
 
-        componentHandle = T.FromComponentHandle(componentHandle);
-        return StructPointer.AsStruct<T>(componentHandle);
+            var componentHandle = component.Handle;
+
+            unsafe
+            {
+                componentHandle = T.FromComponentHandle(componentHandle);
+            }
+
+            return StructPointer.AsStruct<T>(componentHandle);
+        }
     }
 }

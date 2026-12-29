@@ -10,7 +10,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="IPlayerPool" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IExtensible), typeof(IReadOnlyPool<IPlayer>))]
+[OpenMpApi(typeof(IExtensible), typeof(IReadOnlyPool<IPlayer>), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct IPlayerPool
 {
     /// <summary>
@@ -89,7 +89,21 @@ public readonly partial struct IPlayerPool
     /// <param name="name">The name to check.</param>
     /// <param name="skip">The player to exclude from the check.</param>
     /// <returns><c>true</c> if the name is taken; otherwise, <c>false</c>.</returns>
-    public partial bool IsNameTaken(string name, IPlayer skip);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial bool IsNameTaken(string name, IPlayer skip);
+
+    /// <summary>
+    /// Checks if a name is taken by any player.
+    /// </summary>
+    /// <param name="name">The name to check.</param>
+    /// <returns><c>true</c> if the name is taken; otherwise, <c>false</c>.</returns>
+    public bool IsNameTaken(string name)
+    {
+        unsafe
+        {
+            return IsNameTaken(name, default);
+        }
+    }
 
     /// <summary>
     /// Sends a client message to all players.
@@ -103,7 +117,8 @@ public readonly partial struct IPlayerPool
     /// </summary>
     /// <param name="from">The player sending the message.</param>
     /// <param name="message">The message to send.</param>
-    public partial void SendChatMessageToAll(IPlayer from, string message);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void SendChatMessageToAll(IPlayer from, string message);
 
     /// <summary>
     /// Sends a game text message to all players.
@@ -117,7 +132,22 @@ public readonly partial struct IPlayerPool
     /// Hides a game text message for all players.
     /// </summary>
     /// <param name="style">The style of the message to hide.</param>
-    public partial void HideGameTextForAll(int style);
+    /// <remarks>open.mp has 16 game text styles (0 to 15). Other styles are ignored.</remarks>
+    public void HideGameTextForAll(int style)
+    {
+        if (!OpenMpLimits.IsGameTextStyle(style))
+        {
+            return;
+        }
+
+        unsafe
+        {
+            HideGameTextForAllUnchecked(style);
+        }
+    }
+
+    [OpenMpApiFunction("hideGameTextForAll")]
+    private unsafe partial void HideGameTextForAllUnchecked(int style);
 
     /// <summary>
     /// Sends a death message to all players.
@@ -125,7 +155,8 @@ public readonly partial struct IPlayerPool
     /// <param name="killer">The player who killed.</param>
     /// <param name="killee">The player who was killed.</param>
     /// <param name="weapon">The weapon used.</param>
-    public partial void SendDeathMessageToAll(IPlayer killer, IPlayer killee, int weapon);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void SendDeathMessageToAll(IPlayer killer, IPlayer killee, int weapon);
 
     /// <summary>
     /// Sends an empty death message to all players.
@@ -146,10 +177,14 @@ public readonly partial struct IPlayerPool
     /// <param name="netData">The network data for the player.</param>
     /// <param name="parms">The request parameters.</param>
     /// <returns>A tuple containing the result of the connection and the player instance.</returns>
-    public (NewConnectionResult, IPlayer) RequestPlayer(ref PeerNetworkData netData, ref PeerRequestParams parms)
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe (NewConnectionResult, IPlayer) RequestPlayer(ref PeerNetworkData netData, ref PeerRequestParams parms)
     {
-        var result = RequestPlayerNative(ref netData, ref parms);
-        return result;
+        unsafe
+        {
+            var result = RequestPlayerNative(ref netData, ref parms);
+            return result;
+        }
     }
 
     /// <summary>
@@ -159,7 +194,8 @@ public readonly partial struct IPlayerPool
     /// <param name="channel">The channel to use.</param>
     /// <param name="skipFrom">The player to exclude from the broadcast.</param>
     /// <param name="dispatchEvents">Whether to dispatch packet-related events.</param>
-    public partial void BroadcastPacket(SpanLite<byte> data, int channel, IPlayer skipFrom = default, bool dispatchEvents = true);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void BroadcastPacket(SpanLite<byte> data, int channel, IPlayer skipFrom = default, bool dispatchEvents = true);
 
     /// <summary>
     /// Broadcasts an RPC to all players.
@@ -169,7 +205,8 @@ public readonly partial struct IPlayerPool
     /// <param name="channel">The channel to use.</param>
     /// <param name="skipFrom">The player to exclude from the broadcast.</param>
     /// <param name="dispatchEvents">Whether to dispatch RPC-related events.</param>
-    public partial void BroadcastRPC(int id, SpanLite<byte> data, int channel, IPlayer skipFrom = default, bool dispatchEvents = true);
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
+    public unsafe partial void BroadcastRPC(int id, SpanLite<byte> data, int channel, IPlayer skipFrom = default, bool dispatchEvents = true);
 
     /// <summary>
     /// Checks if a player name is valid.
@@ -208,6 +245,110 @@ public readonly partial struct IPlayerPool
         return (IReadOnlyPool<IPlayer>)this;
     }
 
+    /// <summary>
+    /// Broadcasts a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    public void BroadcastPacket(ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                BroadcastPacket(new SpanLite<byte>(pointer, buffer.Length * 8), channel, default, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="skipFrom">The player to exclude.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe void BroadcastPacket(ReadOnlySpan<byte> data, int channel, IPlayer skipFrom, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                BroadcastPacket(new SpanLite<byte>(pointer, buffer.Length * 8), channel, skipFrom, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a RPC with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="id">The RPC ID.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    public void BroadcastRPC(int id, ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                BroadcastRPC(id, new SpanLite<byte>(pointer, buffer.Length * 8), channel, default, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a RPC with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="id">The RPC ID.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="skipFrom">The player to exclude.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe void BroadcastRPC(int id, ReadOnlySpan<byte> data, int channel, IPlayer skipFrom, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                BroadcastRPC(id, new SpanLite<byte>(pointer, buffer.Length * 8), channel, skipFrom, dispatchEvents);
+            }
+        }
+    }
+
     [OpenMpApiFunction("requestPlayer")]
-    private partial Pair<NewConnectionResult, IPlayer> RequestPlayerNative(ref PeerNetworkData netData, ref PeerRequestParams parms);
+    private unsafe partial Pair<NewConnectionResult, IPlayer> RequestPlayerNative(ref PeerNetworkData netData, ref PeerRequestParams parms);
 }

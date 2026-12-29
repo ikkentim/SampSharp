@@ -5,7 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="ITextLabelsComponent" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IPoolComponent<ITextLabel>))]
+[OpenMpApi(typeof(IPoolComponent<ITextLabel>), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct ITextLabelsComponent
 {
     /// <inheritdoc />
@@ -34,8 +34,9 @@ public readonly partial struct ITextLabelsComponent
     /// <param name="los">A value indicating whether the text label requires line of sight to be visible.</param>
     /// <param name="attach">The player to which the text label is attached.</param>
     /// <returns>The created text label.</returns>
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
     [OpenMpApiOverload("_player")]
-    public partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IPlayer attach);
+    public unsafe partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IPlayer attach);
 
     /// <summary>
     /// Creates a new text label attached to a vehicle with the specified properties.
@@ -48,6 +49,7 @@ public readonly partial struct ITextLabelsComponent
     /// <param name="los">A value indicating whether the text label requires line of sight to be visible.</param>
     /// <param name="attach">The vehicle to which the text label is attached.</param>
     /// <returns>The created text label.</returns>
+    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
     [OpenMpApiOverload("_vehicle")]
-    public partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IVehicle attach);
+    public unsafe partial ITextLabel Create(string text, Colour colour, Vector3 pos, float drawDist, int vw, bool los, IVehicle attach);
 }

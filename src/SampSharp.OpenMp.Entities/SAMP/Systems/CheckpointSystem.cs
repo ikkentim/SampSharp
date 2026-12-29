@@ -16,15 +16,35 @@ internal sealed class CheckpointSystem : DisposableSystem, IPlayerCheckpointEven
         AddDisposable(environment.TryAddEventHandler<ICheckpointsComponent, IPlayerCheckpointEventHandler>(x => x.GetEventDispatcher(), this));
     }
 
-    public void OnPlayerEnterCheckpoint(IPlayer player) =>
-        _eventDispatcher.Invoke("OnPlayerEnterCheckpoint", _entityProvider.GetEntity(player));
+    public void OnPlayerEnterCheckpoint(IPlayer player)
+    {
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerEnterCheckpoint", _entityProvider.GetEntity(player));
+        }
+    }
 
-    public void OnPlayerLeaveCheckpoint(IPlayer player) =>
-        _eventDispatcher.Invoke("OnPlayerLeaveCheckpoint", _entityProvider.GetEntity(player));
+    public void OnPlayerLeaveCheckpoint(IPlayer player)
+    {
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerLeaveCheckpoint", _entityProvider.GetEntity(player));
+        }
+    }
 
-    public void OnPlayerEnterRaceCheckpoint(IPlayer player) =>
-        _eventDispatcher.Invoke("OnPlayerEnterRaceCheckpoint", _entityProvider.GetEntity(player));
+    public void OnPlayerEnterRaceCheckpoint(IPlayer player)
+    {
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerEnterRaceCheckpoint", _entityProvider.GetEntity(player));
+        }
+    }
 
-    public void OnPlayerLeaveRaceCheckpoint(IPlayer player) =>
-        _eventDispatcher.Invoke("OnPlayerLeaveRaceCheckpoint", _entityProvider.GetEntity(player));
+    public void OnPlayerLeaveRaceCheckpoint(IPlayer player)
+    {
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerLeaveRaceCheckpoint", _entityProvider.GetEntity(player));
+        }
+    }
 }

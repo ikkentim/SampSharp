@@ -11,30 +11,35 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <param name="id">The identifier of the extension type.</param>
     /// <returns>The extension or <see langword="null" /> if the extension could not be found.</returns>
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     // workaround for the fact that the SDK doesn't expose the miscExtensions field
     // ref: https://github.com/openmultiplayer/open.mp-sdk/issues/44
     [OpenMpApiOverload("_workaround")]
-    public partial IExtension GetExtension(UID id);
+    public unsafe partial IExtension GetExtension(UID id);
 
-    private partial bool AddExtension(IExtension extension, bool autoDeleteExt);
+    private unsafe partial bool AddExtension(IExtension extension, bool autoDeleteExt);
 
     [OpenMpApiOverload("_uid")]
     [OpenMpApiFunction("removeExtension")]
-    private partial bool RemoveExtensionInternal(UID id);
+    private unsafe partial bool RemoveExtensionInternal(UID id);
 
     [OpenMpApiFunction("removeExtension")]
-    private partial bool RemoveExtensionInternal(IExtension extension);
+    private unsafe partial bool RemoveExtensionInternal(IExtension extension);
 
     /// <summary>
     /// Removes the extension with the specified <paramref name="id" /> from this extensible.
     /// </summary>
     /// <param name="id">The identifier of the extension.</param>
     /// <exception cref="ArgumentException">Thrown if the extension could not be found.</exception>
-    public void RemoveExtension(UID id)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void RemoveExtension(UID id)
     {
-        if (!RemoveExtensionInternal(id))
+        unsafe
         {
-            throw new ArgumentException($"Failed to remove extension with id '{id}'.", nameof(id));
+            if (!RemoveExtensionInternal(id))
+            {
+                throw new ArgumentException($"Failed to remove extension with id '{id}'.", nameof(id));
+            }
         }
     }
 
@@ -43,7 +48,8 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <param name="extension">The extension to remove.</param>
     /// <exception cref="ArgumentException">Thrown if the extension could not be found.</exception>
-    public void RemoveExtension(IExtension extension)
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void RemoveExtension(IExtension extension)
     {
         if (extension == null)
         {
@@ -51,9 +57,12 @@ public readonly partial struct IExtensible
             throw new ArgumentNullException(nameof(extension));
         }
 
-        if (!RemoveExtensionInternal(extension))
+        unsafe
         {
-            throw new ArgumentException("Failed to remove extension", nameof(extension));
+            if (!RemoveExtensionInternal(extension))
+            {
+                throw new ArgumentException("Failed to remove extension", nameof(extension));
+            }
         }
     }
 
@@ -64,7 +73,8 @@ public readonly partial struct IExtensible
     /// <param name="extension">The managed extension to remove.</param>
     /// <exception cref="ArgumentException">Thrown if this instance of the extension was not added to this extensible.</exception>
     /// <exception cref="InvalidOperationException">Thrown if the extension is already being removed, such as when called from its own <c>Cleanup</c> method.</exception>
-    public void RemoveExtension<T>(T extension) where T : Extension
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void RemoveExtension<T>(T extension) where T : Extension
     {
         ArgumentNullException.ThrowIfNull(extension);
 
@@ -82,7 +92,10 @@ public readonly partial struct IExtensible
             throw new ArgumentException("The extension was not added to this extensible.", nameof(extension));
         }
 
-        RemoveExtension(unmanaged);
+        unsafe
+        {
+            RemoveExtension(unmanaged);
+        }
     }
 
     /// <summary>
@@ -93,7 +106,8 @@ public readonly partial struct IExtensible
     /// <remarks>A managed extension can only be added to one extensible.</remarks>
     /// <exception cref="ArgumentException">Thrown if an instance of the extension type was already added to this extensible.</exception>
     /// <exception cref="InvalidOperationException">Thrown if <paramref name="extension" /> was already added to an extensible.</exception>
-    public void AddExtension<T>(T extension) where T : Extension
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe void AddExtension<T>(T extension) where T : Extension
     {
         ArgumentNullException.ThrowIfNull(extension);
 
@@ -105,17 +119,20 @@ public readonly partial struct IExtensible
 
         var unmanaged = extension.GetUnmanaged();
 
-        try
+        unsafe
         {
-            if (!AddExtension(unmanaged, true))
+            try
             {
-                throw new ArgumentException("Failed to add extension", nameof(extension));
+                if (!AddExtension(unmanaged, true))
+                {
+                    throw new ArgumentException("Failed to add extension", nameof(extension));
+                }
             }
-        }
-        catch
-        {
-            extension.Dispose();
-            throw;
+            catch
+            {
+                extension.Dispose();
+                throw;
+            }
         }
 
         // Lets Dispose remove the extension from this extensible before freeing it.
@@ -128,11 +145,15 @@ public readonly partial struct IExtensible
     /// <typeparam name="T">The type of the managed extension.</typeparam>
     /// <returns>An instance of the extension with type <typeparamref name="T" />.</returns>
     /// <exception cref="ArgumentException">Thrown if the extension could not be found.</exception>
-    public T GetExtension<T>() where T : Extension
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe T GetExtension<T>() where T : Extension
     {
-        var result = TryGetExtension<T>();
+        unsafe
+        {
+            var result = TryGetExtension<T>();
 
-        return result ?? throw new ArgumentException($"Extension of type '{typeof(T).Name}' not found.", nameof(T));
+            return result ?? throw new ArgumentException($"Extension of type '{typeof(T).Name}' not found.", nameof(T));
+        }
     }
 
     /// <summary>
@@ -140,22 +161,26 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <typeparam name="T">The type of the managed extension.</typeparam>
     /// <returns>An instance of the extension with type <typeparamref name="T" /> or <see langword="null" /> if no extension with the specified type could be found.</returns>
-    public T? TryGetExtension<T>() where T : Extension
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe T? TryGetExtension<T>() where T : Extension
     {
-        if (!HasValue)
+        unsafe
         {
-            return null;
+            if (!HasValue)
+            {
+                return null;
+            }
+
+            var ext = GetExtension(ExtensionIdProvider<T>.Id);
+
+            if (ext == null)
+            {
+                return null;
+            }
+
+
+            return Extension.Get(ext) as T;
         }
-
-        var ext = GetExtension(ExtensionIdProvider<T>.Id);
-
-        if (ext == null)
-        {
-            return null;
-        }
-
-
-        return Extension.Get(ext) as T;
     }
 
     /// <summary>
@@ -163,16 +188,20 @@ public readonly partial struct IExtensible
     /// </summary>
     /// <typeparam name="T">The type of the unmanaged extension.</typeparam>
     /// <returns>The unmanaged extension or <see langword="null" /> if the extension could not be found.</returns>
-    public T QueryExtension<T>() where T : unmanaged, IExtension.IManagedInterface
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe T QueryExtension<T>() where T : unmanaged, IExtension.IManagedInterface
     {
-        if (!HasValue)
+        unsafe
         {
-            return default;
+            if (!HasValue)
+            {
+                return default;
+            }
+
+            var extension = GetExtension(T.ExtensionId).Handle;
+
+            return StructPointer.AsStruct<T>(extension);
         }
-
-        var extension = GetExtension(T.ExtensionId).Handle;
-
-        return StructPointer.AsStruct<T>(extension);
     }
 
     /// <summary>
@@ -181,9 +210,13 @@ public readonly partial struct IExtensible
     /// <typeparam name="T">The type of the unmanaged extension.</typeparam>
     /// <param name="extension">The extension if found, otherwise <see langword="null" />.</param>
     /// <returns><see langword="true" /> if the extension was found; <see langword="false" /> otherwise.</returns>
-    public bool TryQueryExtension<T>(out T extension) where T : unmanaged, IExtension.IManagedInterface
+    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    public unsafe bool TryQueryExtension<T>(out T extension) where T : unmanaged, IExtension.IManagedInterface
     {
-        extension = QueryExtension<T>();
+        unsafe
+        {
+            extension = QueryExtension<T>();
+        }
         return extension.HasValue;
     }
 }

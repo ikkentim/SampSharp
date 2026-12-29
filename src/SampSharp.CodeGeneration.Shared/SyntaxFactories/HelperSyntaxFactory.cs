@@ -14,6 +14,15 @@ namespace SampSharp.CodeGeneration.Shared.SyntaxFactories;
 /// </summary>
 public static class HelperSyntaxFactory
 {
+    /// <summary>
+    /// Wraps a method body in an <c>unsafe</c> block. Under the updated memory safety rules an <c>unsafe</c> modifier on
+    /// a type or member no longer provides an unsafe context, and calling an <c>unsafe extern</c> function requires one.
+    /// </summary>
+    public static BlockSyntax UnsafeBody(BlockSyntax block)
+    {
+        return Block(UnsafeStatement(block));
+    }
+
     public static LocalFunctionStatementSyntax GenerateExternFunction(
         string library,
         string externName,

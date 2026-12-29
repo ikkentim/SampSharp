@@ -17,11 +17,17 @@ internal sealed class PlayerClickSystem : DisposableSystem, IPlayerClickEventHan
 
     public void OnPlayerClickMap(IPlayer player, Vector3 pos)
     {
-        _eventDispatcher.Invoke("OnPlayerClickMap", _entityProvider.GetEntity(player), pos);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerClickMap", _entityProvider.GetEntity(player), pos);
+        }
     }
 
     public void OnPlayerClickPlayer(IPlayer player, IPlayer clicked, OpenMp.Core.Api.PlayerClickSource source)
     {
-        _eventDispatcher.Invoke("OnPlayerClickPlayer", _entityProvider.GetEntity(player), _entityProvider.GetEntity(clicked), source);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerClickPlayer", _entityProvider.GetEntity(player), _entityProvider.GetEntity(clicked), source);
+        }
     }
 }

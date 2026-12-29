@@ -59,35 +59,54 @@ public readonly struct HybridString16
     public void CopyTo(Span<byte> dest)
     {
         MemoryMarshal.Cast<byte, Size>(dest)[0] = Length;
+
         AsSpan().CopyTo(dest[Std.Size.Length..]);
     }
 
     /// <summary>
     /// Gets a value indicating whether the string is dynamic (heap allocated).
     /// </summary>
-    public bool IsDynamic => (_lenDynamic.Value.ToInt64() & 1) != 0;
+    public bool IsDynamic
+    {
+        get
+        {
+            return (_lenDynamic.Value.ToInt64() & 1) != 0;
+        }
+    }
 
     /// <summary>
     /// Gets the length of the string.
     /// </summary>
-    public int Length => (int)(_lenDynamic.Value.ToInt64() >> 1);
+    public int Length
+    {
+        get
+        {
+            return (int)(_lenDynamic.Value.ToInt64() >> 1);
+        }
+    }
 
     /// <summary>
     /// Gets a span representing this string.
     /// </summary>
     /// <returns>The span representing this string.</returns>
-    public unsafe Span<byte> AsSpan()
+    public Span<byte> AsSpan()
     {
-        return IsDynamic 
-            ? new Span<byte>(GetDynamicStorage().Data, Length) 
-            : new Span<byte>(_static, 0, Length);
+        unsafe
+        {
+            return IsDynamic
+                ? new Span<byte>(GetDynamicStorage().Data, Length)
+                : new Span<byte>(_static, 0, Length);
+        }
     }
     
-    private unsafe HybridStringDynamicStorage GetDynamicStorage()
+    private HybridStringDynamicStorage GetDynamicStorage()
     {
-        fixed (byte* ptr = _static)
+        unsafe
         {
-            return *(HybridStringDynamicStorage*)ptr;
+            fixed (byte* ptr = _static)
+            {
+                return *(HybridStringDynamicStorage*)ptr;
+            }
         }
     }
 

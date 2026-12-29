@@ -32,4 +32,9 @@ public class OpenMpApiAttribute(params Type[] baseTypeList) : Attribute
     /// Gets or sets the name of the open.mp API interface. Defaults to the struct name.
     /// </summary>
     public string? NativeTypeName { get; set; }
+
+    /// <summary>
+    /// Gets or sets how long the native object lives. Defaults to <see cref="OpenMpApiLifetime.Untracked" />.
+    /// </summary>
+    public OpenMpApiLifetime Lifetime { get; set; }
 }

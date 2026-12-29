@@ -1,28 +1,21 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.Marshalling;
+﻿using System.Runtime.InteropServices;
 using SampSharp.OpenMp.Core.Std;
 
 namespace SampSharp.OpenMp.Core.Api;
 
-internal static unsafe partial class NetworkBitStreamInterop
+internal static class NetworkBitStreamInterop
 {
-    [LibraryImport("SampSharp", EntryPoint = "NetworkBitStream_create")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial nint NetworkBitStream_create();
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_create", ExactSpelling = true)]
+    public static unsafe extern nint NetworkBitStream_create();
 
-    [LibraryImport("SampSharp", EntryPoint = "NetworkBitStream_delete")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void NetworkBitStream_delete(nint handle);
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_delete", ExactSpelling = true)]
+    public static unsafe extern void NetworkBitStream_delete(nint handle);
 
-    [LibraryImport("SampSharp", EntryPoint = "NetworkBitStream_writeCompressedString")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_writeCompressedString", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool NetworkBitStream_writeCompressedString(nint handle,
-        [MarshalUsing(typeof(StringViewMarshaller))] string value);
+    public static unsafe extern bool NetworkBitStream_writeCompressedString(nint handle, StringView value);
 
-    [LibraryImport("SampSharp", EntryPoint = "NetworkBitStream_readCompressedString")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "NetworkBitStream_readCompressedString", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool NetworkBitStream_readCompressedString(nint handle, byte* buffer, int size);
+    public static unsafe extern bool NetworkBitStream_readCompressedString(nint handle, byte* buffer, int size);
 }

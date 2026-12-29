@@ -19,7 +19,10 @@ internal sealed class ClassSystem : DisposableSystem, IClassEventHandler
 
     public bool OnPlayerRequestClass(IPlayer player, uint classId)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerRequestClass", true,
-            _entityProvider.GetEntity(player), _entityProvider.GetEntity(_classes.Value.AsPool().Get((int)classId)));
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerRequestClass", true,
+                _entityProvider.GetEntity(player), _entityProvider.GetEntity(_classes.Value.AsPool().Get((int)classId)));
+        }
     }
 }

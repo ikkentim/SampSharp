@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using SampSharp.OpenMp.Core.Api;
+using SampSharp.OpenMp.Core.RobinHood;
 
 namespace SampSharp.Entities.SAMP;
 
@@ -34,12 +35,30 @@ public abstract class BaseGangZone : IdProvider
     /// <summary>
     /// Gets the minimum position of this gang zone as a <see cref="Vector2" />.
     /// </summary>
-    public virtual Vector2 Min => Resource.GetPosition().Min;
+    public virtual Vector2 Min
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPosition().Min;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the maximum position of this gang zone as a <see cref="Vector2" />.
     /// </summary>
-    public virtual Vector2 Max => Resource.GetPosition().Max;
+    public virtual Vector2 Max
+    {
+        get
+        {
+            unsafe
+            {
+                return Resource.GetPosition().Max;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the minimum x coordinate of this gang zone.
@@ -72,9 +91,20 @@ public abstract class BaseGangZone : IdProvider
     /// <returns>A lazy sequence of <see cref="Player" /> components.</returns>
     public virtual IEnumerable<Player> GetShownFor()
     {
-        foreach (var raw in Resource.GetShownFor())
+        FlatPtrHashSet<IPlayer> players;
+        unsafe
         {
-            var component = _entityProvider.GetComponent(raw);
+            players = Resource.GetShownFor();
+        }
+
+        foreach (var raw in players)
+        {
+            Player? component;
+            unsafe
+            {
+                component = _entityProvider.GetComponent(raw);
+            }
+
             if (component != null)
             {
                 yield return component;
@@ -90,15 +120,21 @@ public abstract class BaseGangZone : IdProvider
     public virtual void SetPosition(Vector2 min, Vector2 max)
     {
         var pos = new GangZonePos(min, max);
-        Resource.SetPosition(ref pos);
+        unsafe
+        {
+            Resource.SetPosition(ref pos);
+        }
     }
 
     /// <inheritdoc />
     protected override void OnDestroyComponent()
     {
-        if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+        unsafe
         {
-            _gangZones.AsPool().Release(Id);
+            if (!Resource.GetExtension<ComponentExtension>().IsOmpEntityDestroyed)
+            {
+                _gangZones.AsPool().Release(Id);
+            }
         }
     }
 

@@ -16,16 +16,25 @@ internal sealed class PlayerDamageSystem : DisposableSystem, IPlayerDamageEventH
 
     public void OnPlayerDeath(IPlayer player, IPlayer killer, int reason)
     {
-        _eventDispatcher.Invoke("OnPlayerDeath", _entityProvider.GetEntity(player), _entityProvider.GetEntity(killer), reason);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerDeath", _entityProvider.GetEntity(player), _entityProvider.GetEntity(killer), reason);
+        }
     }
 
     public void OnPlayerTakeDamage(IPlayer player, IPlayer from, float amount, uint weapon, OpenMp.Core.Api.BodyPart part)
     {
-        _eventDispatcher.Invoke("OnPlayerTakeDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(from), amount, weapon, part);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerTakeDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(from), amount, weapon, part);
+        }
     }
 
     public void OnPlayerGiveDamage(IPlayer player, IPlayer to, float amount, uint weapon, OpenMp.Core.Api.BodyPart part)
     {
-        _eventDispatcher.Invoke("OnPlayerGiveDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(to), amount, weapon, part);
+        unsafe
+        {
+            _eventDispatcher.Invoke("OnPlayerGiveDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(to), amount, weapon, part);
+        }
     }
 }

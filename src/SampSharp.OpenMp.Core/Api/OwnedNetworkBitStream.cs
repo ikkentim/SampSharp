@@ -5,23 +5,23 @@
 /// </summary>
 public sealed class OwnedNetworkBitStream : IDisposable
 {
-    private NetworkBitStream _stream;
-
-    internal OwnedNetworkBitStream(NetworkBitStream stream)
+    internal OwnedNetworkBitStream(nint handle)
     {
-        _stream = stream;
+        Handle = handle;
     }
 
+    internal nint Handle { get; private set; }
+
     /// <summary>
-    /// Gets the bit stream. It must not be used after this object has been disposed.
+    /// Gets the bit stream. Using it after this object has been disposed throws.
     /// </summary>
     /// <exception cref="ObjectDisposedException">This object has been disposed.</exception>
     public NetworkBitStream Stream
     {
         get
         {
-            ObjectDisposedException.ThrowIf(!_stream.HasValue, this);
-            return _stream;
+            ObjectDisposedException.ThrowIf(Handle == 0, this);
+            return new NetworkBitStream(this);
         }
     }
 
@@ -30,10 +30,14 @@ public sealed class OwnedNetworkBitStream : IDisposable
     /// </summary>
     public void Dispose()
     {
-        if (_stream.HasValue)
+        if (Handle != 0)
         {
-            NetworkBitStreamInterop.NetworkBitStream_delete(_stream.Handle);
-            _stream = default;
+            unsafe
+            {
+                NetworkBitStreamInterop.NetworkBitStream_delete(Handle);
+            }
+
+            Handle = 0;
         }
     }
 }

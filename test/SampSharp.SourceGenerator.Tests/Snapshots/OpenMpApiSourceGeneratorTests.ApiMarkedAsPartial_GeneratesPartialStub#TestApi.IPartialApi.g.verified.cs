@@ -5,12 +5,13 @@ namespace TestApi
 {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
     [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-    public readonly unsafe partial struct IPartialApi : global::System.IEquatable<IPartialApi>, global::SampSharp.OpenMp.Core.IUnmanagedInterface
+    public readonly partial struct IPartialApi : global::System.IEquatable<IPartialApi>, global::SampSharp.OpenMp.Core.IUnmanagedInterface
     {
         private readonly nint _handle;
         /// <summary>Initializes a new instance of the <see cref = "IPartialApi"/> struct.</summary>
         /// <param name="handle">A pointer to the unmanaged interface.</param>
-        public IPartialApi(nint handle)
+        /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+        public unsafe IPartialApi(nint handle)
         {
             _handle = handle;
         }
@@ -67,28 +68,34 @@ namespace TestApi
         public static bool operator !=(IPartialApi lhs, object? rhs) => !(lhs == rhs);
         public partial int GetComponentType()
         {
-            global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IPartialApi.GetComponentType");
-            return __PInvoke(_handle);
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IPartialApi_getComponentType", ExactSpelling = true)]
-            static unsafe extern int __PInvoke(nint handle_);
+            unsafe
+            {
+                global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IPartialApi.GetComponentType");
+                return __PInvoke(_handle);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IPartialApi_getComponentType", ExactSpelling = true)]
+                static unsafe extern int __PInvoke(nint handle_);
+            }
         }
 
         public partial string GetName()
         {
-            global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IPartialApi.GetName");
-            string __retVal = default;
-            global::SampSharp.OpenMp.Core.Std.StringView __retVal_native = default;
+            unsafe
             {
-                __retVal_native = __PInvoke(_handle);
-            }
+                global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IPartialApi.GetName");
+                string __retVal = default;
+                global::SampSharp.OpenMp.Core.Std.StringView __retVal_native = default;
+                {
+                    __retVal_native = __PInvoke(_handle);
+                }
 
-            // Unmarshal - Convert native data to managed data.
-            __retVal = global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.NativeToManaged.ConvertToManaged(__retVal_native);
-            return __retVal;
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IPartialApi_getName", ExactSpelling = true)]
-            static unsafe extern global::SampSharp.OpenMp.Core.Std.StringView __PInvoke(nint handle_);
+                // Unmarshal - Convert native data to managed data.
+                __retVal = global::SampSharp.OpenMp.Core.Std.StringViewMarshaller.NativeToManaged.ConvertToManaged(__retVal_native);
+                return __retVal;
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IPartialApi_getName", ExactSpelling = true)]
+                static unsafe extern global::SampSharp.OpenMp.Core.Std.StringView __PInvoke(nint handle_);
+            }
         }
 
         /// <summary>Represents the managed interface implemented by its unmanaged counterpart.</summary>

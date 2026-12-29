@@ -6,7 +6,13 @@ namespace SampSharp.OpenMp.Core.Tests;
 
 public class EmptyHandleTests
 {
-    public static TheoryData<string, Action> Calls => new()
+    public static TheoryData<string, Action> Calls
+    {
+        get
+        {
+            unsafe
+            {
+                return new()
     {
         { "IPlayer.GetName", () => default(IPlayer).GetName() },
         { "IPlayer.GetPosition", () => default(IPlayer).GetPosition() },
@@ -17,6 +23,9 @@ public class EmptyHandleTests
         { "IEventDispatcher.Count", () => default(IEventDispatcher<ICoreEventHandler>).Count() },
         { "IIndexedEventDispatcher.Count", () => default(IIndexedEventDispatcher<ISingleNetworkInEventHandler>).Count(0) }
     };
+            }
+        }
+    }
 
     [Theory]
     [MemberData(nameof(Calls))]
@@ -36,6 +45,9 @@ public class EmptyHandleTests
         player.Handle.ShouldBe(0);
         (player == null).ShouldBeTrue();
         player.Equals(default(IPlayer)).ShouldBeTrue();
-        default(IExtensible).TryGetExtension<Extension>().ShouldBeNull();
+        unsafe
+        {
+            default(IExtensible).TryGetExtension<Extension>().ShouldBeNull();
+        }
     }
 }

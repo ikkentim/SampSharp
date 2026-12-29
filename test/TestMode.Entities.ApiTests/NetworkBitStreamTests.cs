@@ -102,6 +102,19 @@ public class NetworkBitStreamTests : TestBase
         handler.Calls.ShouldBe(1);
     }
 
+    [Fact]
+    public void Copy_of_a_disposed_bit_stream_should_throw()
+    {
+        var owner = NetworkBitStream.Create();
+
+        Should.Throw<InvalidOperationException>(() =>
+        {
+            var copy = owner.Stream;
+            owner.Dispose();
+            copy.Write(1);
+        });
+    }
+
     private void Broadcast(RpcHandler handler, NetworkBitStream data)
     {
         var dispatcher = Network.GetPerRPCOutEventDispatcher();

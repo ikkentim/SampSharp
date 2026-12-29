@@ -76,7 +76,10 @@ public class MenuTest : TestBase
     {
         _menu.Disable();
 
-        ((IMenu)_menu).IsEnabled().ShouldBeFalse();
+        unsafe
+        {
+            ((IMenu)_menu).IsEnabled().ShouldBeFalse();
+        }
     }
 
     [Fact]
@@ -86,8 +89,28 @@ public class MenuTest : TestBase
         _menu.AddItem("c", "d");
         _menu.DisableRow(0);
 
-        ((IMenu)_menu).IsRowEnabled(0).ShouldBeFalse();
-        ((IMenu)_menu).IsRowEnabled(1).ShouldBeTrue();
+        unsafe
+        {
+            ((IMenu)_menu).IsRowEnabled(0).ShouldBeFalse();
+            ((IMenu)_menu).IsRowEnabled(1).ShouldBeTrue();
+        }
+    }
+
+    [Fact]
+    public void Column_out_of_range_should_be_ignored()
+    {
+        _menu.AddItem("a", "b");
+
+        unsafe
+        {
+            var menu = (IMenu)_menu;
+
+            menu.SetColumnHeader("header", 2);
+            menu.AddCell("cell", 2).ShouldBe(-1);
+            menu.GetRowCount(2).ShouldBe(0);
+            menu.GetColumnHeader(2).ShouldBeNull();
+            menu.GetCell(2, 0).ShouldBeNull();
+        }
     }
 
     [Fact]

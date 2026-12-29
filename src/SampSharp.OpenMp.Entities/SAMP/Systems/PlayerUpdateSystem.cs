@@ -17,6 +17,9 @@ internal sealed class PlayerUpdateSystem : DisposableSystem, IPlayerUpdateEventH
 
     public bool OnPlayerUpdate(IPlayer player, TimePoint now)
     {
-        return _eventDispatcher.InvokeAs("OnPlayerUpdate", true, _entityProvider.GetEntity(player), now);
+        unsafe
+        {
+            return _eventDispatcher.InvokeAs("OnPlayerUpdate", true, _entityProvider.GetEntity(player), now);
+        }
     }
 }

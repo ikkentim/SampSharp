@@ -5,12 +5,13 @@ namespace TestApi
 {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SampSharp.SourceGenerator", "1.0.0.0")]
     [global::System.Runtime.CompilerServices.SkipLocalsInitAttribute]
-    public readonly unsafe partial struct IOverloadApi : global::System.IEquatable<IOverloadApi>, global::TestApi.IOverloadApi.IManagedInterface
+    public readonly partial struct IOverloadApi : global::System.IEquatable<IOverloadApi>, global::TestApi.IOverloadApi.IManagedInterface
     {
         private readonly nint _handle;
         /// <summary>Initializes a new instance of the <see cref = "IOverloadApi"/> struct.</summary>
         /// <param name="handle">A pointer to the unmanaged interface.</param>
-        public IOverloadApi(nint handle)
+        /// <safety>The handle must be zero or point to an instance of this interface which stays alive for as long as this value is used.</safety>
+        public unsafe IOverloadApi(nint handle)
         {
             _handle = handle;
         }
@@ -67,20 +68,26 @@ namespace TestApi
         public static bool operator !=(IOverloadApi lhs, object? rhs) => !(lhs == rhs);
         public partial int GetValue(int x, int y)
         {
-            global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IOverloadApi.GetValue");
-            return __PInvoke(_handle, x, y);
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IOverloadApi_getValue2", ExactSpelling = true)]
-            static unsafe extern int __PInvoke(nint handle_, int x, int y);
+            unsafe
+            {
+                global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IOverloadApi.GetValue");
+                return __PInvoke(_handle, x, y);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IOverloadApi_getValue2", ExactSpelling = true)]
+                static unsafe extern int __PInvoke(nint handle_, int x, int y);
+            }
         }
 
         public partial int GetValue(int x)
         {
-            global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IOverloadApi.GetValue");
-            return __PInvoke(_handle, x);
-            // Local P/Invoke
-            [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IOverloadApi_getValue", ExactSpelling = true)]
-            static unsafe extern int __PInvoke(nint handle_, int x);
+            unsafe
+            {
+                global::SampSharp.OpenMp.Core.HandleGuard.ThrowIfEmpty(_handle, "IOverloadApi.GetValue");
+                return __PInvoke(_handle, x);
+                // Local P/Invoke
+                [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "IOverloadApi_getValue", ExactSpelling = true)]
+                static unsafe extern int __PInvoke(nint handle_, int x);
+            }
         }
 
         /// <summary>Represents the managed interface implemented by its unmanaged counterpart.</summary>

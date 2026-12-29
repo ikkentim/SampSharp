@@ -19,14 +19,21 @@ public class ApiMethodMarshallingGenerator() : MarshallingGeneratorBase(MarshalD
         return MethodDeclaration(returnType, ParseToken(ctx.Identifier))
             .WithModifiers(TokenModel.ToTokenList(ctx.Modifiers))
             .WithParameterList(HelperSyntaxFactory.ToParameterListSyntax(ctx.DeclaredParameters))
-            .WithBody(AddHandleGuard(ctx, GetMarshallingBlock(ctx)));
+            .WithBody(HelperSyntaxFactory.UnsafeBody(AddHandleGuard(ctx, GetMarshallingBlock(ctx))));
     }
 
     private static BlockSyntax AddHandleGuard(ApiMethodStubGenerationContext ctx, BlockSyntax block)
     {
         var guard = HandleGuardFactory.ThrowIfEmpty(ctx.ContainingTypeName, ctx.Name);
 
-        return block.WithStatements(block.Statements.Insert(0, guard));
+        var statements = block.Statements.Insert(0, guard);
+
+        if (ctx.IsServerLifetime)
+        {
+            statements = statements.Insert(1, HandleGuardFactory.ThrowIfFreed(ctx.ContainingTypeName, ctx.Name));
+        }
+
+        return block.WithStatements(statements);
     }
 
     protected override BlockSyntax GetMarshallingBlock(MarshallingStubGenerationContext ctx)

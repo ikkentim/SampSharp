@@ -26,8 +26,11 @@ public static class ObjectMaterialDataMarshaller
 
         private static ObjectMaterialData FromNative(NativeObjMat native)
         {
-            return new ObjectMaterialData(native.Data.Model, native.Data.MaterialSize, native.Data.FontSize, native.Data.Alignment, native.Data.Bold, native.MaterialColour, native.BackgroundColour,
-                native.TextOrTXD.ToString(), native.FontOrTexture.ToString(), native.Type, native.Used);
+            unsafe
+            {
+                return new ObjectMaterialData(native.Data.Model, native.Data.MaterialSize, native.Data.FontSize, native.Data.Alignment, native.Data.Bold, native.MaterialColour, native.BackgroundColour,
+                    native.TextOrTXD.ToString(), native.FontOrTexture.ToString(), native.Type, native.Used);
+            }
         }
     }
 
@@ -46,11 +49,11 @@ public static class ObjectMaterialDataMarshaller
     [StructLayout(LayoutKind.Explicit)]
     public readonly struct NativeObjMatUnion
     {
-        [FieldOffset(0)] public readonly int Model;
-        [FieldOffset(0)] public readonly byte MaterialSize;
-        [FieldOffset(1)] public readonly byte FontSize;
-        [FieldOffset(2)] public readonly byte Alignment;
-        [FieldOffset(3)] public readonly BlittableBoolean Bold;
+        [FieldOffset(0)] public readonly unsafe int Model;
+        [FieldOffset(0)] public readonly unsafe byte MaterialSize;
+        [FieldOffset(1)] public readonly unsafe byte FontSize;
+        [FieldOffset(2)] public readonly unsafe byte Alignment;
+        [FieldOffset(3)] public readonly unsafe BlittableBoolean Bold;
     }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
 }

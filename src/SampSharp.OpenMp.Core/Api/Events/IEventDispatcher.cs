@@ -14,7 +14,8 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     /// Initializes a new instance of the <see cref="IEventDispatcher{T}" /> struct.
     /// </summary>
     /// <param name="handle">The pointer handle.</param>
-    public IEventDispatcher(nint handle)
+    /// <safety><paramref name="handle" /> must be zero or point to an event dispatcher for <typeparamref name="T" />.</safety>
+    public unsafe IEventDispatcher(nint handle)
     {
         _handle = handle;
     }
@@ -34,9 +35,13 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     public bool AddEventHandler(T handler, EventPriority priority = EventPriority.Default)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.AddEventHandler");
+        HandleGuard.ThrowIfFreed(_handle, "IEventDispatcher.AddEventHandler");
 
         var dispatcher = _handle;
-        return T.Marshaller.Marshal(handler).Register(handle => EventDispatcherInterop.AddEventHandler(dispatcher, handle, priority));
+        unsafe
+        {
+            return T.Marshaller.Marshal(handler).Register(handle => EventDispatcherInterop.AddEventHandler(dispatcher, handle, priority));
+        }
     }
 
     /// <summary>
@@ -47,6 +52,7 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     public bool RemoveEventHandler(T handler)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.RemoveEventHandler");
+        HandleGuard.ThrowIfFreed(_handle, "IEventDispatcher.RemoveEventHandler");
 
         var reference = T.Marshaller.Marshal(handler);
         var handlerHandle = reference.Handle;
@@ -56,13 +62,16 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
             return false;
         }
 
-        if (EventDispatcherInterop.RemoveEventHandler(_handle, handlerHandle.Value))
+        unsafe
         {
-            reference.Free();
-            return true;
+            if (!EventDispatcherInterop.RemoveEventHandler(_handle, handlerHandle.Value))
+            {
+                return false;
+            }
         }
 
-        return false;
+        reference.Free();
+        return true;
     }
 
     /// <summary>
@@ -74,11 +83,15 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     public bool HasEventHandler(T handler, out EventPriority priority)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.HasEventHandler");
+        HandleGuard.ThrowIfFreed(_handle, "IEventDispatcher.HasEventHandler");
 
         var handlerHandle = T.Marshaller.Marshal(handler).Handle;
         priority = default;
 
-        return handlerHandle.HasValue && EventDispatcherInterop.HasEventHandler(_handle, handlerHandle.Value, out priority);
+        unsafe
+        {
+            return handlerHandle.HasValue && EventDispatcherInterop.HasEventHandler(_handle, handlerHandle.Value, out priority);
+        }
     }
 
     /// <summary>
@@ -88,7 +101,11 @@ public readonly struct IEventDispatcher<T> : IUnmanagedInterface where T : class
     public int Count()
     {
         HandleGuard.ThrowIfEmpty(_handle, "IEventDispatcher.Count");
+        HandleGuard.ThrowIfFreed(_handle, "IEventDispatcher.Count");
 
-        return (int)EventDispatcherInterop.Count(_handle);
+        unsafe
+        {
+            return (int)EventDispatcherInterop.Count(_handle);
+        }
     }
 }
