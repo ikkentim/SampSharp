@@ -30,12 +30,15 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux-x64
+            server-dir: build/openmp-server
             cmake-args: -DCMAKE_BUILD_TYPE=RelWithDebInfo
           - os: windows-latest
             platform: win-x64
+            server-dir: build/openmp-server
             cmake-args: -T ClangCL
           - os: windows-latest
             platform: win-x86
+            server-dir: build/openmp-server-x86
             cmake-args: -A Win32 -T ClangCL
             dotnet-arch: x86
     runs-on: ${{ matrix.os }}
@@ -85,15 +88,22 @@ jobs:
         shell: cmd
         run: .\build.cmd component publish ${{ matrix.platform == 'win-x86' && '--x86' || '' }}
 
-      - name: Download open.mp server
-        run: bash .github/scripts/download-openmp-server.sh openmp ${{ matrix.platform }}
+      # The commands which developers use, so that they are tested too
+      - name: Download open.mp server (Linux)
+        if: runner.os == 'Linux'
+        run: ./build.sh server
+
+      - name: Download open.mp server (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: .\build.cmd server ${{ matrix.platform == 'win-x86' && '--x86' || '' }}
 
       - name: Run integration tests
-        run: bash test/run-integration-tests.sh openmp/${{ matrix.platform }} build/artifacts/sampsharp-component${{ matrix.platform == 'win-x86' && '-x86' || '' }}
+        run: bash test/run-integration-tests.sh ${{ matrix.server-dir }} build/artifacts/sampsharp-component${{ matrix.platform == 'win-x86' && '-x86' || '' }}
 
       - name: Run a new project from the template
         if: ${{ !cancelled() }}
-        run: bash test/run-template-test.sh openmp/${{ matrix.platform }} ${{ matrix.dotnet-arch }}
+        run: bash test/run-template-test.sh ${{ matrix.server-dir }} ${{ matrix.dotnet-arch }}
 
       - name: Publish test results (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
