@@ -47,6 +47,9 @@ jobs:
   release:
     needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v6
 
@@ -90,11 +93,19 @@ jobs:
       - name: Pack NuGet packages
         run: ./build.sh legacy-libraries publish --version="${{ env.VERSION }}"
 
+      # Trusted Publishing: exchanges the OIDC token for a key which is valid for one hour. The policy on nuget.org names
+      # this workflow file.
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ikkentim
+
       - name: Publish to NuGet
         run: |
           for nupkg in build/artifacts/packages/*.nupkg; do
             dotnet nuget push "$nupkg" \
               --source https://api.nuget.org/v3/index.json \
-              --api-key ${{ secrets.NUGET_API_KEY }} \
+              --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} \
               --skip-duplicate
           done
