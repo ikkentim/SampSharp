@@ -15,7 +15,7 @@ jobs:
         uses: lukka/get-cmake@latest
 
       - name: Build legacy plugin
-        run: .\build.cmd legacy-plugin
+        run: .\build.cmd legacy-plugin publish
 
       - name: Upload Windows plugin
         uses: actions/upload-artifact@v7
@@ -35,7 +35,7 @@ jobs:
           sudo apt-get install -y gcc g++ cmake gcc-multilib g++-multilib
 
       - name: Build legacy plugin
-        run: ./build.sh legacy-plugin
+        run: ./build.sh legacy-plugin publish
 
       - name: Upload Linux plugin
         uses: actions/upload-artifact@v7
@@ -74,7 +74,7 @@ jobs:
         run: |
           mkdir -p SampSharp-${{ env.VERSION }}/plugins
           cp plugin-windows/SampSharp.dll SampSharp-${{ env.VERSION }}/plugins/
-          cp plugin-linux/SampSharp.so SampSharp-${{ env.VERSION }}/plugins/libSampSharp.so
+          cp plugin-linux/libSampSharp.so SampSharp-${{ env.VERSION }}/plugins/libSampSharp.so
           zip -r SampSharp-${{ env.VERSION }}.zip SampSharp-${{ env.VERSION }}/
 
       - name: Create Release

@@ -3,7 +3,7 @@ name: CI - Plugin Legacy (Windows)
 on:
   push:
     branches:
-      - master
+      - main
       - release/0.*
     paths:
       - .github/workflows/plugin-legacy-win32.yml
@@ -14,7 +14,7 @@ on:
     
   pull_request:
     branches:
-      - master
+      - main
       - release/0.*
     paths:
       - .github/workflows/plugin-legacy-win32.yml
