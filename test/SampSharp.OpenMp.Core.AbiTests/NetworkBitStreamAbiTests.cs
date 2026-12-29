@@ -132,7 +132,7 @@ public class NetworkBitStreamAbiTests
         using var owner = NetworkBitStream.Create();
         var sut = owner.Stream;
 
-        Should.Throw<ArgumentException>(() => sut.WriteCompressedString(new string('~', 20000)));
+        Should.Throw<ArgumentException>(() => owner.Stream.WriteCompressedString(new string('~', 20000)));
 
         sut.GetNumberOfBitsUsed().ShouldBe(0);
     }
@@ -175,19 +175,17 @@ public class NetworkBitStreamAbiTests
         var sut = owner.Stream;
         sut.Write((ushort)1);
 
-        Should.Throw<ArgumentOutOfRangeException>(() => sut.SetReadOffset(17));
-        Should.Throw<ArgumentOutOfRangeException>(() => sut.SetWriteOffset(24));
-        Should.Throw<ArgumentException>(() => sut.SetWriteOffset(3));
+        Should.Throw<ArgumentOutOfRangeException>(() => owner.Stream.SetReadOffset(17));
+        Should.Throw<ArgumentOutOfRangeException>(() => owner.Stream.SetWriteOffset(24));
+        Should.Throw<ArgumentException>(() => owner.Stream.SetWriteOffset(3));
     }
 
     [Fact]
     public void Default_bit_stream_should_throw()
     {
-        var sut = default(NetworkBitStream);
-
-        Should.Throw<InvalidOperationException>(() => sut.Write(1));
-        Should.Throw<InvalidOperationException>(() => sut.WriteCompressedString("value"));
-        Should.Throw<InvalidOperationException>(() => sut.ReadCompressedString(out _));
+        Should.Throw<InvalidOperationException>(() => default(NetworkBitStream).Write(1));
+        Should.Throw<InvalidOperationException>(() => default(NetworkBitStream).WriteCompressedString("value"));
+        Should.Throw<InvalidOperationException>(() => default(NetworkBitStream).ReadCompressedString(out _));
     }
 
     [Fact]
@@ -198,7 +196,7 @@ public class NetworkBitStreamAbiTests
         sut.Dispose();
         sut.Dispose();
 
-        Should.Throw<ObjectDisposedException>(() => sut.Stream);
+        Should.Throw<ObjectDisposedException>(() => { _ = sut.Stream; });
     }
 
     [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl)]
