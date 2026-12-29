@@ -16,6 +16,18 @@ Files in an `openmp` folder of your project are copied over the server on every 
 
 To use a server you installed yourself, set the `OpenMpServerDir` property. See [The Development Server](https://sampsharp.net/docs/getting-started/development-server.html).
 
+## Environment
+
+The server runs your gamemode in the `Development` environment. Set `OpenMpEnvironment` to use another one:
+
+```xml
+<PropertyGroup>
+  <OpenMpEnvironment>Staging</OpenMpEnvironment>
+</PropertyGroup>
+```
+
+A `sampsharp.environment` in your `openmp/config.json` is used instead of the default.
+
 ## Network address
 
 The server only listens on `127.0.0.1`, so you can join from your own computer and Windows does not ask for a firewall exception. To let others join, listen on all addresses:

@@ -13,6 +13,8 @@
         "-c", "sampsharp.directory=${workspaceFolder}/build/bin/TestMode.OpenMp.Entities/Debug/net10.0",
         "-c", "sampsharp.assembly=TestMode.OpenMp.Entities"
       ],
+      // The environment if config.json has no sampsharp.environment
+      "env": { "DOTNET_ENVIRONMENT": "Development" },
       "console": "integratedTerminal"
     },
     {
@@ -27,6 +29,8 @@
         "-c", "sampsharp.directory=${workspaceFolder}/build/bin/TestMode.OpenMp.Core/Debug/net10.0",
         "-c", "sampsharp.assembly=TestMode.OpenMp.Core"
       ],
+      // The environment if config.json has no sampsharp.environment
+      "env": { "DOTNET_ENVIRONMENT": "Development" },
       "console": "integratedTerminal"
     }
   ]
