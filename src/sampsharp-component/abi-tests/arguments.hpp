@@ -152,11 +152,4 @@ namespace abi
     }
 } // namespace abi
 
-// Exports a function which invokes one callback of an event handler proxy.
-#define ABI_EVENT(handler, method)                                                                                     \
-    extern "C" SDK_EXPORT int __CDECL AbiTest_##handler##_##method(handler##Impl* target, int flag)                    \
-    {                                                                                                                  \
-        return abi::invoke(target, &handler##Impl::method, flag != 0);                                                 \
-    }
-
 #endif
