@@ -8,19 +8,19 @@ internal class PlayerCommandService : IPlayerCommandService
     private readonly CommandDispatcher _dispatcher = new();
     private readonly IEntityManager _entityManager;
     private readonly CommandExecutor _executor;
-    private readonly IPermissionChecker _permissionChecker;
+    private readonly IPermissionChecker[] _permissionCheckers;
     private readonly CommandRegistry _registry;
     private readonly IUnhandledExceptionHandler _unhandledExceptionHandler;
     private readonly IPlayerCommandMessageService _messageService;
 
     public PlayerCommandService(IEntityManager entityManager, ISystemRegistry systemRegistry, IPlayerCommandMessageService messageService,
-        IPermissionChecker permissionChecker, IUnhandledExceptionHandler unhandledExceptionHandler, ICommandParameterParserFactory parserFactory,
+        IEnumerable<IPermissionChecker> permissionCheckers, IUnhandledExceptionHandler unhandledExceptionHandler, ICommandParameterParserFactory parserFactory,
         IOptions<PlayerCommandServiceOptions> options, ILoggerFactory loggerFactory)
     {
         _entityManager = entityManager;
         _unhandledExceptionHandler = unhandledExceptionHandler;
         _messageService = messageService;
-        _permissionChecker = permissionChecker;
+        _permissionCheckers = permissionCheckers.ToArray();
 
         _registry = new CommandRegistry(options.Value.StringComparison);
         _executor = new CommandExecutor(entityManager);
@@ -62,7 +62,7 @@ internal class PlayerCommandService : IPlayerCommandService
         }
 
         // Dispatch the command to find matching overload
-        var dispatchResult = _dispatcher.Dispatch(_registry, services, span, [player], _permissionChecker);
+        var dispatchResult = _dispatcher.Dispatch(_registry, services, span, [player], _permissionCheckers);
 
         // Handle the dispatch result
         switch (dispatchResult.Response)
