@@ -35,20 +35,14 @@ public class NetworkBitStreamTests : TestBase
     {
         var handler = new RpcHandler(stream =>
         {
-            unsafe
-            {
-                stream.Read(out int number).ShouldBeTrue();
-                stream.ReadString8(out var text).ShouldBeTrue();
-                (number, text).ShouldBe((1234, "hello"));
-            }
+            stream.Read(out int number).ShouldBeTrue();
+            stream.ReadString8(out var text).ShouldBeTrue();
+            (number, text).ShouldBe((1234, "hello"));
         });
 
         using var data = NetworkBitStream.Create();
-        unsafe
-        {
-            data.Stream.Write(1234);
-            data.Stream.WriteString8("hello");
-        }
+        data.Stream.Write(1234);
+        data.Stream.WriteString8("hello");
 
         Broadcast(handler, data.Stream);
 
@@ -63,25 +57,16 @@ public class NetworkBitStreamTests : TestBase
 
         var handler = new RpcHandler(stream =>
         {
-            unsafe
-            {
-                stream.ResetWritePointer();
-                stream.WriteBytes(bytes);
-            }
+            stream.ResetWritePointer();
+            stream.WriteBytes(bytes);
 
             var result = new byte[bytes.Length];
-            unsafe
-            {
-                stream.ReadBytes(result).ShouldBeTrue();
-            }
+            stream.ReadBytes(result).ShouldBeTrue();
             result.ShouldBe(bytes);
         });
 
         using var data = NetworkBitStream.Create();
-        unsafe
-        {
-            data.Stream.Write(1);
-        }
+        data.Stream.Write(1);
 
         Broadcast(handler, data.Stream);
 
@@ -93,29 +78,20 @@ public class NetworkBitStreamTests : TestBase
     {
         var handler = new PacketHandler(stream =>
         {
-            unsafe
-            {
-                stream.Read(out ushort value).ShouldBeTrue();
-                value.ShouldBe((ushort)4321);
-            }
+            stream.Read(out ushort value).ShouldBeTrue();
+            value.ShouldBe((ushort)4321);
         });
 
         using var data = NetworkBitStream.Create();
-        unsafe
-        {
-            data.Stream.Write(TestPacketId);
-            data.Stream.Write((ushort)4321);
-        }
+        data.Stream.Write(TestPacketId);
+        data.Stream.Write((ushort)4321);
 
         var dispatcher = Network.GetPerPacketOutEventDispatcher();
         dispatcher.AddEventHandler(handler, TestPacketId).ShouldBeTrue();
 
         try
         {
-            unsafe
-            {
-                Network.BroadcastPacket(data.Stream, 0);
-            }
+            Network.BroadcastPacket(data.Stream, 0);
         }
         finally
         {
@@ -126,6 +102,19 @@ public class NetworkBitStreamTests : TestBase
         handler.Calls.ShouldBe(1);
     }
 
+    [Fact]
+    public void Copy_of_a_disposed_bit_stream_should_throw()
+    {
+        var owner = NetworkBitStream.Create();
+
+        Should.Throw<InvalidOperationException>(() =>
+        {
+            var copy = owner.Stream;
+            owner.Dispose();
+            copy.Write(1);
+        });
+    }
+
     private void Broadcast(RpcHandler handler, NetworkBitStream data)
     {
         var dispatcher = Network.GetPerRPCOutEventDispatcher();
@@ -133,10 +122,7 @@ public class NetworkBitStreamTests : TestBase
 
         try
         {
-            unsafe
-            {
-                Network.BroadcastRPC(TestRpcId, data, 0);
-            }
+            Network.BroadcastRPC(TestRpcId, data, 0);
         }
         finally
         {

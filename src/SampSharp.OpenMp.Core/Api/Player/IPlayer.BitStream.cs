@@ -5,8 +5,7 @@ namespace SampSharp.OpenMp.Core.Api;
 public readonly partial struct IPlayer
 {
     /// <inheritdoc cref="SendPacket(SpanLite{byte}, int, bool)" />
-    /// <safety>The bit stream, and the players which are passed in or which the method is called on, must still
-    /// exist.</safety>
+    /// <safety>The player the method is called on must not have been destroyed by open.mp.</safety>
     public unsafe bool SendPacket(NetworkBitStream data, int channel, bool dispatchEvents = true)
     {
         unsafe
@@ -16,8 +15,7 @@ public readonly partial struct IPlayer
     }
 
     /// <inheritdoc cref="SendRPC(int, SpanLite{byte}, int, bool)" />
-    /// <safety>The bit stream, and the players which are passed in or which the method is called on, must still
-    /// exist.</safety>
+    /// <safety>The player the method is called on must not have been destroyed by open.mp.</safety>
     public unsafe bool SendRPC(int id, NetworkBitStream data, int channel, bool dispatchEvents = true)
     {
         unsafe
@@ -27,8 +25,7 @@ public readonly partial struct IPlayer
     }
 
     /// <inheritdoc cref="BroadcastRPCToStreamed(int, SpanLite{byte}, int, bool)" />
-    /// <safety>The bit stream, and the players which are passed in or which the method is called on, must still
-    /// exist.</safety>
+    /// <safety>The player the method is called on must not have been destroyed by open.mp.</safety>
     public unsafe void BroadcastRPCToStreamed(int id, NetworkBitStream data, int channel, bool skipFrom = false)
     {
         unsafe
@@ -38,8 +35,7 @@ public readonly partial struct IPlayer
     }
 
     /// <inheritdoc cref="BroadcastPacketToStreamed(SpanLite{byte}, int, bool)" />
-    /// <safety>The bit stream, and the players which are passed in or which the method is called on, must still
-    /// exist.</safety>
+    /// <safety>The player the method is called on must not have been destroyed by open.mp.</safety>
     public unsafe void BroadcastPacketToStreamed(NetworkBitStream data, int channel, bool skipFrom = true)
     {
         unsafe
