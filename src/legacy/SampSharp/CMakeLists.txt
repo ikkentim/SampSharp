@@ -39,8 +39,9 @@ file(GLOB_RECURSE plugin_source_list CONFIGURE_DEPENDS
 
 # Create the DLL/SO
 if(WIN32)
-    add_library(SampSharp SHARED ${plugin_source_list})
-    set_target_properties(SampSharp PROPERTIES 
+    # The .def file lists the exports. Without it the server cannot load the plugin.
+    add_library(SampSharp SHARED ${plugin_source_list} SampSharp.def)
+    set_target_properties(SampSharp PROPERTIES
         SUFFIX ".dll"
         PREFIX ""
     )

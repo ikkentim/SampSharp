@@ -524,10 +524,8 @@ int coreclr_app::release()
     host_->Stop();
     retval = (int)host_->Release();
 
-    if(module_) {
-        FreeLibrary(module_);
-        module_ = nullptr;
-    }
+    // coreclr.dll stays loaded: the runtime does not support being unloaded, and freeing it crashes the server on
+    // shutdown with .NET 10 and newer.
 #endif
 
     return retval;

@@ -143,7 +143,7 @@ dotnet test SampSharp.slnx
 | `release.yml` | tags `1.*` | draft GitHub release, push to NuGet, publish the Docker base image |
 | `docker.yml` | called by `release.yml`, manual, pull requests | build, smoke test and push the Docker base image (pull requests: no push) |
 | `dotnet-legacy.yml` | `main`, `release/0.*` | legacy libraries |
-| `plugin-legacy-*.yml` | `main`, `release/0.*`, tags `0.*` | legacy plugin |
+| `plugin-legacy.yml` | `main`, `release/0.*`, tags `0.*` | legacy plugin for Linux and Windows |
 | `release-legacy.yml` | tags `0.*` | legacy release |
 
 Most workflows are path-filtered.
