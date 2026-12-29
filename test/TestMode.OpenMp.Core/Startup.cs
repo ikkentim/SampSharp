@@ -100,7 +100,7 @@ public class Startup : IStartup,
         var announce = cfg.GetBool("announce");
         var lanMode = cfg.GetBool("network.use_lan_mode");
         var inputFilter = cfg.GetBool("chat_input_filter");
-        Console.WriteLine($"name: {name} announce: {announce} use_lan_mode: {lanMode} chat_input_filter: {inputFilter}");
+        Console.WriteLine($"name: {name} announce: {announce.Value} use_lan_mode: {lanMode.Value} chat_input_filter: {inputFilter.Value}");
 
         // test bans
 
