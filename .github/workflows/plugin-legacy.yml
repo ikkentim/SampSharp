@@ -1,0 +1,62 @@
+name: CI - Plugin Legacy
+
+on:
+  push:
+    branches:
+      - main
+      - release/0.*
+    paths: &paths
+      - .github/workflows/plugin-legacy.yml
+      - src/legacy/SampSharp/**
+      - build.cmd
+      - build.sh
+    tags:
+      - '0.*'
+
+  pull_request:
+    branches:
+      - main
+      - release/0.*
+    paths: *paths
+
+jobs:
+  build:
+    name: build (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            os: ubuntu-latest
+          - platform: windows
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y gcc g++ cmake gcc-multilib g++-multilib
+
+      - name: Setup CMake
+        if: runner.os == 'Windows'
+        uses: lukka/get-cmake@latest
+
+      - name: Build legacy plugin (Linux)
+        if: runner.os == 'Linux'
+        run: ./build.sh legacy-plugin publish
+
+      - name: Build legacy plugin (Windows)
+        if: runner.os == 'Windows'
+        run: .\build.cmd legacy-plugin publish
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: sampsharp-legacy-plugin-${{ matrix.platform }}
+          path: build/artifacts/sampsharp-legacy/
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'pull_request' && 14 || 90 }}
