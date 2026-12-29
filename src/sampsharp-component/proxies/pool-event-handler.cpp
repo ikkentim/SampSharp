@@ -12,7 +12,7 @@ class PoolEventHandlerImpl final : PoolEventHandler<void*>
     handle_fn onPoolEntryDestroyed_;
 
 public:
-    PoolEventHandlerImpl(void** onPoolEntryCreated, void** onPoolEntryDestroyed) :
+    PoolEventHandlerImpl(void* onPoolEntryCreated, void* onPoolEntryDestroyed) :
         onPoolEntryCreated_(reinterpret_cast<handle_fn>(onPoolEntryCreated)),
         onPoolEntryDestroyed_(reinterpret_cast<handle_fn>(onPoolEntryDestroyed))
     {
@@ -22,9 +22,15 @@ public:
     void onPoolEntryDestroyed(void*& entry) override { onPoolEntryDestroyed_(entry); }
 };
 
-extern "C" SDK_EXPORT PoolEventHandlerImpl* __CDECL PoolEventHandlerImpl_create(void** a, void** b)
+extern "C" SDK_EXPORT PoolEventHandlerImpl* __CDECL PoolEventHandlerImpl_create(void** callbacks, int count)
 {
-    return new PoolEventHandlerImpl(a, b);
+    if (count != 2)
+    {
+        std::fprintf(stderr, "sampsharp: PoolEventHandler expects 2 callbacks, but got %d.\n", count);
+        return nullptr;
+    }
+
+    return new PoolEventHandlerImpl(callbacks[0], callbacks[1]);
 }
 
 extern "C" SDK_EXPORT void __CDECL PoolEventHandlerImpl_delete(const PoolEventHandlerImpl* handler)

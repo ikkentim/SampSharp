@@ -25,13 +25,14 @@ namespace SampSharp.SourceGenerator.Generators;
 /// default implementation for IncreaseReference/DecreaseReference methods, which are used to creating an unmanaged
 /// event handler for the managed event handler. The implementation invokes the native function
 /// `{EventHandlerName}Impl_create`/_delete to create the unmanaged event handler. The create call will include native
-/// handles of delegate functions for every event method in the interface.
+/// handles of delegate functions for every event method in the interface, as an array in the order of those methods.
 /// </summary>
 [Generator]
 public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
 {
     private const string ClassEventHandlerMarshaller = "EventHandlerMarshaller";
     private const string LocalHandle = "handle";
+    private const string LocalCallbacks = "callbacks";
     private const string ParamHandle = "handle";
     private const string MethodPInvoke = "__PInvoke";
     private static readonly SyntaxToken _idToken = Identifier("Marshaller");
@@ -274,7 +275,24 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                                                                 IdentifierName($"__{method.Name}_delegate")))
                                                     ))))))),
 
-                    // nint handle = __PInvoke(__x_ptr, ...);
+                    // nint[] callbacks = [ __x_ptr, ... ];
+                    LocalDeclarationStatement(
+                        VariableDeclaration(
+                                IntPtrArrayType())
+                            .WithVariables(
+                                SingletonSeparatedList(
+                                    VariableDeclarator(
+                                            Identifier(LocalCallbacks))
+                                        .WithInitializer(
+                                            EqualsValueClause(
+                                                CollectionExpression(
+                                                    SeparatedList<CollectionElementSyntax>(
+                                                        ctx.Methods.Select(method =>
+                                                            ExpressionElement(
+                                                                IdentifierName($"__{method.Name}_ptr")))
+                                                    ))))))),
+
+                    // nint handle = __PInvoke(callbacks, callbacks.Length);
                     LocalDeclarationStatement(
                         VariableDeclaration(
                                 IntPtrType)
@@ -288,9 +306,14 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
                                                         IdentifierName(MethodPInvoke))
                                                     .WithArgumentList(
                                                         ArgumentList(
-                                                            SeparatedList(ctx.Methods.Select(method =>
+                                                            SeparatedList([
+                                                                Argument(IdentifierName(LocalCallbacks)),
                                                                 Argument(
-                                                                    IdentifierName($"__{method.Name}_ptr"))))))))))),
+                                                                    MemberAccessExpression(
+                                                                        SyntaxKind.SimpleMemberAccessExpression,
+                                                                        IdentifierName(LocalCallbacks),
+                                                                        IdentifierName("Length")))
+                                                            ])))))))),
 
                     // return (handle, data);
                     ReturnStatement(
@@ -363,13 +386,27 @@ public class OpenMpEventHandlerSourceGenerator : IIncrementalGenerator
 
     private static LocalFunctionStatementSyntax GenerateExternFunctionCreate(EventInterfaceStubGenerationContext ctx)
     {
-        var parameters = ctx.Methods.Select(x => new ParamForwardInfo($"_{x.Name}", IntPtrType, RefKind.None));
+        ParamForwardInfo[] parameters =
+        [
+            new("callbacks", IntPtrArrayType(), RefKind.None),
+            new("count", PredefinedType(Token(SyntaxKind.IntKeyword)), RefKind.None)
+        ];
 
         return GenerateExternFunction(
             library: ctx.Library, 
             externName: $"{ctx.NativeTypeName}Impl_create",
             externReturnType: IntPtrType, 
             parameters: parameters);
+    }
+
+    private static ArrayTypeSyntax IntPtrArrayType()
+    {
+        return ArrayType(IntPtrType)
+            .WithRankSpecifiers(
+                SingletonList(
+                    ArrayRankSpecifier(
+                        SingletonSeparatedList<ExpressionSyntax>(
+                            OmittedArraySizeExpression()))));
     }
 
     private static LocalFunctionStatementSyntax GenerateExternFunctionDelete(EventInterfaceStubGenerationContext ctx)

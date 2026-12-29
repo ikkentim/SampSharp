@@ -3,6 +3,7 @@
 #include <type_traits>
 #include <exception>
 #include <cstdio>
+#include <vector>
 #include <types.hpp>
 #include <values.hpp>
 #include <player.hpp>
@@ -212,24 +213,64 @@ namespace sampsharp
             return proxy_return<T>::from(call());
         }
     }
+
+    //
+    // Event handlers. PROXY_EVENT registers a slot for its callback while the handler is constructed, so the slots are
+    // in the order of the events. C# passes the callbacks in the same order.
+    //
+
+    struct event_handler_base
+    {
+        std::vector<void**> slots;
+
+        bool add_slot(void*& slot)
+        {
+            slots.push_back(&slot);
+            return true;
+        }
+    };
+
+    // Creates a handler with the given callbacks. Returns nullptr if their number does not match that of the events.
+    // The array is only read during this call.
+    template <typename T>
+    T* create_handler(void** callbacks, int count, const char* name)
+    {
+        T* handler = new T();
+        const int expected = static_cast<int>(handler->slots.size());
+
+        if (count != expected)
+        {
+            std::fprintf(stderr, "sampsharp: %s expects %d callbacks, but got %d.\n", name, expected, count);
+            delete handler;
+            return nullptr;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            *handler->slots[i] = callbacks[i];
+        }
+
+        return handler;
+    }
+
+    template <typename T>
+    void delete_handler(T* handler)
+    {
+        delete handler;
+    }
 } // namespace sampsharp
 
 //
 // internal macros
 //
 
-// Applies a macro to every variadic argument, separated by commas. __VA_OPT__ ends the recursion; a macro cannot call
-// itself, so the next step is named without arguments and SAMPSHARP_EXPAND rescans the result, up to 256 times.
+// __VA_OPT__ ends the recursion of the macros below; a macro cannot call itself, so the next step is named without
+// arguments and SAMPSHARP_EXPAND rescans the result, up to 256 times.
 #define SAMPSHARP_PARENS ()
 #define SAMPSHARP_EXPAND(...) SAMPSHARP_EXPAND3(SAMPSHARP_EXPAND3(SAMPSHARP_EXPAND3(SAMPSHARP_EXPAND3(__VA_ARGS__))))
 #define SAMPSHARP_EXPAND3(...) SAMPSHARP_EXPAND2(SAMPSHARP_EXPAND2(SAMPSHARP_EXPAND2(SAMPSHARP_EXPAND2(__VA_ARGS__))))
 #define SAMPSHARP_EXPAND2(...) SAMPSHARP_EXPAND1(SAMPSHARP_EXPAND1(SAMPSHARP_EXPAND1(SAMPSHARP_EXPAND1(__VA_ARGS__))))
 #define SAMPSHARP_EXPAND1(...) __VA_ARGS__
-
-#define SAMPSHARP_EACH(macro, ...) __VA_OPT__(SAMPSHARP_EXPAND(SAMPSHARP_EACH_STEP(macro, __VA_ARGS__)))
-#define SAMPSHARP_EACH_STEP(macro, x, ...)                                                                             \
-    macro(x) __VA_OPT__(, SAMPSHARP_EACH_NEXT SAMPSHARP_PARENS(macro, __VA_ARGS__))
-#define SAMPSHARP_EACH_NEXT() SAMPSHARP_EACH_STEP
 
 // Parameters for a list of types. The names grow by one character per parameter, which keeps them unique:
 // SAMPSHARP_DECL(int, float) -> int p, float p_
@@ -269,6 +310,14 @@ namespace sampsharp
 #define PROXY(type_subject, type_return, method, ...)                                                                  \
     PROXY_AS(type_subject##_##method, type_subject, type_return, method __VA_OPT__(, __VA_ARGS__))
 
+/// PROXY for an overload of a method: the suffix is appended to the export name, e.g. subj_fooById
+#define PROXY_OVERLOAD(type_subject, type_return, method, suffix, ...)                                                 \
+    PROXY_AS(type_subject##_##method##suffix, type_subject, type_return, method __VA_OPT__(, __VA_ARGS__))
+
+/// PROXY for a method of a template, called on its void* instantiation, e.g. IPool_count calls IPool<void*>::count
+#define PROXY_GENERIC(type_subject, type_return, method, ...)                                                          \
+    PROXY_AS(type_subject##_##method, type_subject<void*>, type_return, method __VA_OPT__(, __VA_ARGS__))
+
 #define SAMPSHARP_CAST(type_from, type_from_name, type_to, type_to_name)                                               \
     extern "C" SDK_EXPORT type_to* __CDECL cast_##type_from_name##_to_##type_to_name(type_from* from)                  \
     {                                                                                                                  \
@@ -293,44 +342,32 @@ namespace sampsharp
 #define PROXY_INDEXED_EVENT_DISPATCHER(type_subject, type_handler, method)                                             \
     PROXY(type_subject, IIndexedEventDispatcher<type_handler>&, method);
 
-#define SAMPSHARP_CALLBACK_PARAM(name) void** name##_ptr
-#define SAMPSHARP_CALLBACK_ARG(name) name##_ptr
-#define SAMPSHARP_CALLBACK_INIT(name) name##_(name##_ptr)
-
-/// start of event handler proxy class
-#define PROXY_EVENT_HANDLER_BEGIN(handler_type)                                                                        \
-    class handler_type##Impl final : handler_type                                                                      \
-    {
-
-/// end of event handler proxy class + functions for creating/destroying proxy
-#define PROXY_EVENT_HANDLER_END(handler_type, ...)                                                                     \
-public:                                                                                                                \
-    handler_type##Impl(SAMPSHARP_EACH(SAMPSHARP_CALLBACK_PARAM, __VA_ARGS__)) :                                        \
-        SAMPSHARP_EACH(SAMPSHARP_CALLBACK_INIT, __VA_ARGS__)                                                           \
+/// event handler proxy class and the functions for creating and destroying it. Followed by the class body with a
+/// PROXY_EVENT for every event, in the order of the C# interface, and a semicolon. The class is incomplete where the
+/// functions use it, which is why they go through a template: it is instantiated after the class.
+#define PROXY_EVENT_HANDLER(handler_type)                                                                              \
+    class handler_type##Impl;                                                                                          \
+    extern "C" SDK_EXPORT handler_type##Impl* __CDECL handler_type##Impl_create(void** callbacks, int count)           \
     {                                                                                                                  \
-    }                                                                                                                  \
-    }                                                                                                                  \
-    ;                                                                                                                  \
-    extern "C" SDK_EXPORT handler_type##Impl* __CDECL handler_type##Impl_create(                                       \
-        SAMPSHARP_EACH(SAMPSHARP_CALLBACK_PARAM, __VA_ARGS__))                                                         \
-    {                                                                                                                  \
-        return new handler_type##Impl(SAMPSHARP_EACH(SAMPSHARP_CALLBACK_ARG, __VA_ARGS__));                            \
+        return ::sampsharp::create_handler<handler_type##Impl>(callbacks, count, #handler_type);                       \
     }                                                                                                                  \
     extern "C" SDK_EXPORT void __CDECL handler_type##Impl_delete(handler_type##Impl* handler)                          \
     {                                                                                                                  \
-        delete handler;                                                                                                \
+        ::sampsharp::delete_handler(handler);                                                                          \
     }                                                                                                                  \
     ABI_SIGNATURE(handler_type##Impl_create)                                                                           \
-    ABI_SIGNATURE(handler_type##Impl_delete)
+    ABI_SIGNATURE(handler_type##Impl_delete)                                                                           \
+    class handler_type##Impl final : public ::sampsharp::event_handler_base, handler_type
 
 /// event handler function in event handler proxy class
-#define PROXY_EVENT_HANDLER_EVENT(type_return, name, ...)                                                              \
+#define PROXY_EVENT(type_return, name, ...)                                                                            \
 private:                                                                                                               \
     typedef type_return(API_CALLTYPE* name##_fn)(SAMPSHARP_DECL(__VA_ARGS__));                                         \
-    void** name##_ = nullptr;                                                                                          \
+    void* name##_ = nullptr;                                                                                           \
+    bool name##_added_ = add_slot(name##_);                                                                            \
                                                                                                                        \
 public:                                                                                                                \
     type_return name(SAMPSHARP_DECL(__VA_ARGS__)) override                                                             \
     {                                                                                                                  \
-        return ((name##_fn)name##_)(SAMPSHARP_ARGS(__VA_ARGS__));                                                      \
+        return reinterpret_cast<name##_fn>(name##_)(SAMPSHARP_ARGS(__VA_ARGS__));                                      \
     }

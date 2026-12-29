@@ -32,11 +32,12 @@ namespace TestEvents
                 });
                 nint __OnToggle_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnToggle_delegate);
                 object[] data = [__OnToggle_delegate];
-                nint handle = __PInvoke(__OnToggle_ptr);
+                nint[] callbacks = [__OnToggle_ptr];
+                nint handle = __PInvoke(callbacks, callbacks.Length);
                 return (handle, data);
                 // Local P/Invoke
                 [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "BoolEventHandlerImpl_create", ExactSpelling = true)]
-                static unsafe extern nint __PInvoke(nint _OnToggle);
+                static unsafe extern nint __PInvoke(nint[] callbacks, int count);
             }
 
             /// <inheritdoc/>
