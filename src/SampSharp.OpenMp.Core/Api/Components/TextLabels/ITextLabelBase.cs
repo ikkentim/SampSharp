@@ -36,21 +36,20 @@ public readonly partial struct ITextLabelBase
     /// </summary>
     /// <param name="colour">When the method returns, contains the colour of the text label.</param>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void GetColour(out Colour colour);
+    public unsafe void GetColour(out Colour colour)
+    {
+        unsafe
+        {
+            colour = GetColour();
+        }
+    }
 
     /// <summary>
     /// Gets the colour of the text label.
     /// </summary>
     /// <returns>The colour of the text label.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Colour GetColour()
-    {
-        unsafe
-        {
-            GetColour(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Colour GetColour();
 
     /// <summary>
     /// Sets the draw distance for the text label.

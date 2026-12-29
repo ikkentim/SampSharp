@@ -76,24 +76,11 @@ public readonly partial struct IMenu
     public unsafe partial int GetColumnCount();
 
     /// <summary>
-    /// Gets the widths of menu columns.
-    /// </summary>
-    /// <param name="widths">When the method returns, contains the column widths.</param>
-    private unsafe partial void GetColumnWidths(out Vector2 widths);
-
-    /// <summary>
     /// Gets the widths of the menu columns.
     /// </summary>
     /// <returns>A <see cref="System.Numerics.Vector2" /> containing the widths of the columns.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Vector2 GetColumnWidths()
-    {
-        unsafe
-        {
-            GetColumnWidths(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Vector2 GetColumnWidths();
 
     /// <summary>
     /// Gets the header text of a menu column.

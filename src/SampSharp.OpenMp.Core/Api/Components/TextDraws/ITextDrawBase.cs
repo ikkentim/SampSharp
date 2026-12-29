@@ -9,21 +9,12 @@ namespace SampSharp.OpenMp.Core.Api;
 [OpenMpApi(typeof(IExtensible), typeof(IIDProvider))]
 public readonly partial struct ITextDrawBase
 {
-    private unsafe partial void GetPosition(out Vector2 position);
-
     /// <summary>
     /// Gets the position of the textdraw.
     /// </summary>
     /// <returns>The position of the textdraw.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Vector2 GetPosition()
-    {
-        unsafe
-        {
-            GetPosition(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Vector2 GetPosition();
 
     /// <summary>
     /// Sets the position of the textdraw.
@@ -54,21 +45,13 @@ public readonly partial struct ITextDrawBase
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial ITextDrawBase SetLetterSize(Vector2 size);
-    private unsafe partial void GetLetterSize(out Vector2 size);
 
     /// <summary>
     /// Gets the size of the textdraw's letters.
     /// </summary>
     /// <returns>The size of the textdraw's letters.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Vector2 GetLetterSize()
-    {
-        unsafe
-        {
-            GetLetterSize(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Vector2 GetLetterSize();
 
     /// <summary>
     /// Sets the size of the textdraw area.
@@ -77,21 +60,13 @@ public readonly partial struct ITextDrawBase
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial ITextDrawBase SetTextSize(Vector2 size);
-    private unsafe partial void GetTextSize(out Vector2 size);
 
     /// <summary>
     /// Gets the size of the textdraw area.
     /// </summary>
     /// <returns>The size of the textdraw area.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Vector2 GetTextSize()
-    {
-        unsafe
-        {
-            GetTextSize(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Vector2 GetTextSize();
 
     /// <summary>
     /// Sets the alignment of the textdraw's text.
@@ -115,21 +90,13 @@ public readonly partial struct ITextDrawBase
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial ITextDrawBase SetColour(Colour colour);
-    private unsafe partial void GetLetterColour(out Colour colour);
 
     /// <summary>
     /// Gets the colour of the textdraw's letters.
     /// </summary>
     /// <returns>The colour of the textdraw's letters.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Colour GetLetterColour()
-    {
-        unsafe
-        {
-            GetLetterColour(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Colour GetLetterColour();
 
     /// <summary>
     /// Sets whether the textdraw uses a box.
@@ -159,21 +126,20 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <param name="colour">The box colour.</param>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void GetBoxColour(out Colour colour);
+    public unsafe void GetBoxColour(out Colour colour)
+    {
+        unsafe
+        {
+            colour = GetBoxColour();
+        }
+    }
 
     /// <summary>
     /// Gets the colour of the textdraw's box.
     /// </summary>
     /// <returns>The colour of the textdraw's box.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Colour GetBoxColour()
-    {
-        unsafe
-        {
-            GetBoxColour(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Colour GetBoxColour();
 
     /// <summary>
     /// Sets the shadow strength of the textdraw.
@@ -212,21 +178,13 @@ public readonly partial struct ITextDrawBase
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial ITextDrawBase SetBackgroundColour(Colour colour);
-    private unsafe partial void GetBackgroundColour(out Colour colour);
 
     /// <summary>
     /// Gets the background colour of the textdraw.
     /// </summary>
     /// <returns>The background colour.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Colour GetBackgroundColour()
-    {
-        unsafe
-        {
-            GetBackgroundColour(out var result);
-            return result;
-        }
-    }
+    public unsafe partial Colour GetBackgroundColour();
 
     /// <summary>
     /// Sets the drawing style of the textdraw.
@@ -311,7 +269,6 @@ public readonly partial struct ITextDrawBase
     /// <returns>This instance for chaining.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial ITextDrawBase SetPreviewVehicleColour(int colour1, int colour2);
-    private unsafe partial void GetPreviewVehicleColour(out Pair<int, int> result);
 
     /// <summary>
     /// Gets the preview vehicle colours for the textdraw.
@@ -322,7 +279,7 @@ public readonly partial struct ITextDrawBase
     {
         unsafe
         {
-            GetPreviewVehicleColour(out var result);
+            var result = GetPreviewVehicleColourNative();
             return result;
         }
     }
@@ -347,4 +304,7 @@ public readonly partial struct ITextDrawBase
     /// </summary>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial void Restream();
+
+    [OpenMpApiFunction("getPreviewVehicleColour")]
+    private unsafe partial Pair<int, int> GetPreviewVehicleColourNative();
 }

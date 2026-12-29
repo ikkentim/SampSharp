@@ -2,7 +2,7 @@
 
 // Version of the API between this component and the SampSharp.OpenMp.Core package. Keep in sync with
 // StartupContext.SupportedApiVersion.
-#define VERSION_API 2
+#define VERSION_API 3
 
 // Minimum version of the open.mp server. The component is built against the SDK in external/sdk; an older server has a
 // different vtable layout and lacks functions which the SDK declares. Raise this when updating the SDK submodule.

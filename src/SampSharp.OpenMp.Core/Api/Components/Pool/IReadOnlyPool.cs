@@ -36,7 +36,7 @@ public readonly partial struct IReadOnlyPool<T> where T : unmanaged, IUnmanagedI
 
         unsafe
         {
-            IReadOnlyPoolInterop.IReadOnlyPool_bounds(_handle, out bounds);
+            bounds = IReadOnlyPoolInterop.IReadOnlyPool_bounds(_handle);
         }
     }
 }

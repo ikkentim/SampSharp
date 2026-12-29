@@ -20,24 +20,11 @@ public readonly partial struct IVehicle
     public unsafe partial void SetSpawnData(ref VehicleSpawnData data);
 
     /// <summary>
-    /// Retrieves the spawn data for the vehicle.
-    /// </summary>
-    /// <param name="data">The output parameter to store the spawn data.</param>
-    private unsafe partial void GetSpawnData(out VehicleSpawnData data);
-
-    /// <summary>
     /// Gets the spawn data for the vehicle.
     /// </summary>
     /// <returns>The spawn data of the vehicle.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe VehicleSpawnData GetSpawnData()
-    {
-        unsafe
-        {
-            GetSpawnData(out var data);
-            return data;
-        }
-    }
+    public unsafe partial VehicleSpawnData GetSpawnData();
 
     /// <summary>
     /// Checks if the vehicle is streamed in for a specific player.
@@ -74,7 +61,13 @@ public readonly partial struct IVehicle
     /// </summary>
     /// <param name="result">The output parameter to store the colors.</param>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void GetColour(out Pair<int, int> result);
+    public unsafe void GetColour(out Pair<int, int> result)
+    {
+        unsafe
+        {
+            result = GetColourNative();
+        }
+    }
 
     /// <summary>
     /// Gets the primary and secondary colors of the vehicle.
@@ -85,7 +78,7 @@ public readonly partial struct IVehicle
     {
         unsafe
         {
-            GetColour(out var result);
+            var result = GetColourNative();
             return result;
         }
     }
@@ -269,21 +262,12 @@ public readonly partial struct IVehicle
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial void SetParamsForPlayer(IPlayer player, ref VehicleParams parameters);
 
-    private unsafe partial void GetParams(out VehicleParams parameters);
-
     /// <summary>
     /// Gets the parameters of the vehicle.
     /// </summary>
     /// <returns>The parameters of the vehicle.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe VehicleParams GetParams()
-    {
-        unsafe
-        {
-            GetParams(out var parameters);
-            return parameters;
-        }
-    }
+    public unsafe partial VehicleParams GetParams();
 
     /// <summary>
     /// Checks if the vehicle is dead.
@@ -307,12 +291,10 @@ public readonly partial struct IVehicle
     {
         unsafe
         {
-            GetRespawnDelay(out var result);
+            var result = GetRespawnDelayNative();
             return SecondsMarshaller.NativeToManaged.ConvertToManaged(result);
         }
     }
-
-    private unsafe partial void GetRespawnDelay(out Seconds result);
 
     /// <summary>
     /// Sets the respawn delay of the vehicle.
@@ -509,4 +491,10 @@ public readonly partial struct IVehicle
     /// <returns>The pool ID of the last driver.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial int GetLastDriverPoolID();
+
+    [OpenMpApiFunction("getColour")]
+    private unsafe partial Pair<int, int> GetColourNative();
+
+    [OpenMpApiFunction("getRespawnDelay")]
+    private unsafe partial Seconds GetRespawnDelayNative();
 }

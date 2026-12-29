@@ -23,11 +23,12 @@ namespace TestEvents
                     global::System.Delegate __OnEvent_delegate = (OnEvent_)handler.OnEvent;
                     nint __OnEvent_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnEvent_delegate);
                     object[] data = [__OnEvent_delegate];
-                    nint handle = __PInvoke(__OnEvent_ptr);
+                    nint[] callbacks = [__OnEvent_ptr];
+                    nint handle = __PInvoke(callbacks, callbacks.Length);
                     return (handle, data);
                     // Local P/Invoke
                     [global::System.Runtime.InteropServices.DllImportAttribute("MyLib", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyEventHandlerImpl_create", ExactSpelling = true)]
-                    static unsafe extern nint __PInvoke(nint _OnEvent);
+                    static unsafe extern nint __PInvoke(nint[] callbacks, int count);
                 }
             }
 

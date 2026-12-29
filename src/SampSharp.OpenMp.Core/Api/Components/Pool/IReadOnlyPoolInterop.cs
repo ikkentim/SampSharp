@@ -9,5 +9,5 @@ internal static class IReadOnlyPoolInterop
     public static unsafe extern nint IReadOnlyPool_get(nint handle_, int index);
 
     [DllImport("SampSharp", CallingConvention = CallingConvention.Cdecl, EntryPoint = "IReadOnlyPool_bounds", ExactSpelling = true)]
-    public static unsafe extern void IReadOnlyPool_bounds(nint handle_, out Pair<Size, Size> bounds);
+    public static unsafe extern Pair<Size, Size> IReadOnlyPool_bounds(nint handle_);
 }

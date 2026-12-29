@@ -36,11 +36,12 @@ namespace TestEvents
                     }), __OnOtherEvent_delegate = (OnOtherEvent_)handler.OnOtherEvent;
                     nint __OnSomeEvent_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnSomeEvent_delegate), __OnOtherEvent_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnOtherEvent_delegate);
                     object[] data = [__OnSomeEvent_delegate, __OnOtherEvent_delegate];
-                    nint handle = __PInvoke(__OnSomeEvent_ptr, __OnOtherEvent_ptr);
+                    nint[] callbacks = [__OnSomeEvent_ptr, __OnOtherEvent_ptr];
+                    nint handle = __PInvoke(callbacks, callbacks.Length);
                     return (handle, data);
                     // Local P/Invoke
                     [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "MyEventHandlerImpl_create", ExactSpelling = true)]
-                    static unsafe extern nint __PInvoke(nint _OnSomeEvent, nint _OnOtherEvent);
+                    static unsafe extern nint __PInvoke(nint[] callbacks, int count);
                 }
             }
 

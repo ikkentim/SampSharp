@@ -84,24 +84,13 @@ public readonly partial struct IBaseGangZone
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial FlatPtrHashSet<IPlayer> GetShownFor();
 
-    private unsafe partial void GetFlashingColourForPlayer(IPlayer player, out Colour colour);
-
     /// <summary>
     /// Gets the flashing colour of the gangzone for the specified player.
     /// </summary>
     /// <param name="player">The player to get the flashing colour for.</param>
     /// <returns>The flashing colour of the gangzone for the player.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Colour GetFlashingColourForPlayer(IPlayer player)
-    {
-        unsafe
-        {
-            GetFlashingColourForPlayer(player, out var result);
-            return result;
-        }
-    }
-
-    private unsafe partial void GetColourForPlayer(IPlayer player, out Colour colour);
+    public unsafe partial Colour GetFlashingColourForPlayer(IPlayer player);
 
     /// <summary>
     /// Gets the colour of the gangzone for the specified player.
@@ -109,14 +98,7 @@ public readonly partial struct IBaseGangZone
     /// <param name="player">The player to get the colour for.</param>
     /// <returns>The colour of the gangzone for the player.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe Colour GetColourForPlayer(IPlayer player)
-    {
-        unsafe
-        {
-            GetColourForPlayer(player, out var result);
-            return result;
-        }
-    }
+    public unsafe partial Colour GetColourForPlayer(IPlayer player);
 
     /// <summary>
     /// Sets the legacy player for this gangzone, used for ID mapping in per-player gangzones.

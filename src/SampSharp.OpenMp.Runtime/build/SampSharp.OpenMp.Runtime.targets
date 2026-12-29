@@ -28,10 +28,33 @@
         <RunArguments>-c "sampsharp.directory=$(TargetDir)." -c "sampsharp.assembly=$(AssemblyName)"</RunArguments>
     </PropertyGroup>
 
+    <!--
+        The bundled server only listens on localhost, so Windows does not ask for a firewall exception. Set OpenMpBind to
+        listen elsewhere. A network.bind in openmp\config.json is left alone. OpenMpPort changes the port; without it the
+        server uses the port of its config.json, 7777 by default.
+    -->
+    <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpBind)' == '' And '$(OpenMpServerDir)' == ''">
+        <OpenMpBind>127.0.0.1</OpenMpBind>
+        <OpenMpBind Condition="Exists('$(OpenMpOverlayDir)config.json') And $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(OpenMpOverlayDir)config.json')), '&quot;bind&quot;\s*:\s*&quot;[^&quot;]'))"></OpenMpBind>
+    </PropertyGroup>
+
+    <!-- The command line wins over config.json -->
+    <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpBind)' != ''">
+        <RunArguments>$(RunArguments) -c "network.bind=$(OpenMpBind)"</RunArguments>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpPort)' != ''">
+        <RunArguments>$(RunArguments) -c "network.port=$(OpenMpPort)"</RunArguments>
+    </PropertyGroup>
+
     <Target Name="PrepareOpenMpServer" AfterTargets="Build" Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpServerDir)' == ''">
         <ItemGroup>
             <_OpenMpFile Include="$(OpenMpPackageDir)**\*" Exclude="$(OpenMpPackageDir)config.json" />
             <_OpenMpOverlayFile Include="$(OpenMpOverlayDir)**\*" />
+
+            <!-- Files which the project replaces are not copied from the package, or every build would write them twice -->
+            <_OpenMpBundledFile Include="@(_OpenMpFile->'%(RecursiveDir)%(Filename)%(Extension)')" />
+            <_OpenMpBundledFile Remove="@(_OpenMpOverlayFile->'%(RecursiveDir)%(Filename)%(Extension)')" />
+            <_OpenMpBundledFile Remove="@(OpenMpComponent->'components\%(Filename)%(Extension)')" />
 
             <!-- Components that are not provided (anymore) -->
             <_OpenMpStaleComponent Include="$(OpenMpRunDir)components\*" />
@@ -42,8 +65,8 @@
 
         <Delete Files="@(_OpenMpStaleComponent)" />
 
-        <Copy SourceFiles="@(_OpenMpFile)"
-              DestinationFiles="@(_OpenMpFile->'$(OpenMpRunDir)%(RecursiveDir)%(Filename)%(Extension)')"
+        <Copy SourceFiles="@(_OpenMpBundledFile->'$(OpenMpPackageDir)%(Identity)')"
+              DestinationFiles="@(_OpenMpBundledFile->'$(OpenMpRunDir)%(Identity)')"
               SkipUnchangedFiles="true" />
         <Copy SourceFiles="@(OpenMpComponent)" DestinationFolder="$(OpenMpRunDir)components" SkipUnchangedFiles="true" />
 
@@ -51,9 +74,12 @@
         <Exec Condition="$([MSBuild]::IsOSPlatform('Linux'))" Command="chmod +x &quot;$(OpenMpRunDir)$(_OpenMpExecutable)&quot;" />
 
         <!-- A development server: not on the public server list, and the Development environment for the gamemode -->
+        <PropertyGroup>
+            <_OpenMpPortSetting Condition="'$(OpenMpPort)' != ''">, "port": $(OpenMpPort)</_OpenMpPortSetting>
+        </PropertyGroup>
         <WriteLinesToFile Condition="!Exists('$(OpenMpOverlayDir)config.json')"
                           File="$(OpenMpRunDir)config.json"
-                          Lines="{ &quot;announce&quot;: false, &quot;sampsharp&quot;: { &quot;environment&quot;: &quot;Development&quot; } }"
+                          Lines="{ &quot;announce&quot;: false, &quot;network&quot;: { &quot;bind&quot;: &quot;$(OpenMpBind)&quot;$(_OpenMpPortSetting) }, &quot;sampsharp&quot;: { &quot;environment&quot;: &quot;Development&quot; } }"
                           Overwrite="true"
                           WriteOnlyWhenDifferent="true" />
 

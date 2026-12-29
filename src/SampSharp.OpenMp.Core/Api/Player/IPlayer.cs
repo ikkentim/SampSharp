@@ -241,22 +241,13 @@ public readonly partial struct IPlayer
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial BlittableStructRef<WeaponSlots> GetWeapons();
 
-    private unsafe partial void GetWeaponSlot(int slot, out WeaponSlotData data);
-
     /// <summary>
     /// Gets the weapon data for a specific weapon slot.
     /// </summary>
     /// <param name="slot">The weapon slot index.</param>
     /// <returns>The weapon slot data.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe WeaponSlotData GetWeaponSlot(int slot)
-    {
-        unsafe
-        {
-            GetWeaponSlot(slot, out var data);
-            return data;
-        }
-    }
+    public unsafe partial WeaponSlotData GetWeaponSlot(int slot);
 
     /// <summary>
     /// Resets all weapons for the player.
@@ -535,8 +526,6 @@ public readonly partial struct IPlayer
         [MarshalUsing(typeof(HoursMarshaller))] TimeSpan hr,
         [MarshalUsing(typeof(MinutesMarshaller))] TimeSpan min);
 
-    private unsafe partial void GetTime(out Pair<Hours, Minutes> result);
-
     /// <summary>
     /// Gets the in-game time for the player.
     /// </summary>
@@ -546,7 +535,7 @@ public readonly partial struct IPlayer
     {
         unsafe
         {
-            GetTime(out var result);
+            var result = GetTimeNative();
             return ((int)((TimeSpan)result.First).TotalHours, (int)((TimeSpan)result.Second).TotalMinutes);
         }
     }
@@ -1247,4 +1236,7 @@ public readonly partial struct IPlayer
             }
         }
     }
+
+    [OpenMpApiFunction("getTime")]
+    private unsafe partial Pair<Hours, Minutes> GetTimeNative();
 }

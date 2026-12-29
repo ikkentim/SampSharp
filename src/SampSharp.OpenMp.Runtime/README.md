@@ -2,6 +2,44 @@
 
 The open.mp server (win-x64, win-x86 and linux-x64) with the SampSharp component, so a gamemode can be run with `dotnet run` or F5.
 
+This package is a dependency of `SampSharp.Sdk`; you do not have to reference it yourself. A build copies the server to `bin/openmp`.
+
+## Your own files and components
+
+Files in an `openmp` folder of your project are copied over the server on every build. Components from elsewhere can be added with `OpenMpComponent` items:
+
+```xml
+<ItemGroup>
+  <OpenMpComponent Include="..\libs\MyComponent.dll" />
+</ItemGroup>
+```
+
+To use a server you installed yourself, set the `OpenMpServerDir` property. See [The Development Server](https://sampsharp.net/docs/getting-started/development-server.html).
+
+## Network address
+
+The server only listens on `127.0.0.1`, so you can join from your own computer and Windows does not ask for a firewall exception. To let others join, listen on all addresses:
+
+```xml
+<PropertyGroup>
+  <OpenMpBind>0.0.0.0</OpenMpBind>
+</PropertyGroup>
+```
+
+A `network.bind` in your `openmp/config.json` is used instead of the default. You also need `OpenMpBind` when you join from outside a container or WSL in which the server runs.
+
+## Port
+
+The server listens on port `7777`. Set `OpenMpPort` to use another port, for example to run two servers next to each other:
+
+```xml
+<PropertyGroup>
+  <OpenMpPort>7778</OpenMpPort>
+</PropertyGroup>
+```
+
+It takes precedence over `network.port` in `config.json`.
+
 ## 32-bit server on Windows
 
 The 64-bit server is used by default. To use the 32-bit server, install the x86 .NET runtime and set the platform in your project file:
