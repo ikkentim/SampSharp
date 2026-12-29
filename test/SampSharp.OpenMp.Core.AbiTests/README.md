@@ -34,6 +34,11 @@ On Windows it also finds a small struct with constructors, such as `Colour`, as 
 hidden pointer, while C# expects it in a register. Add a `proxy_return` specialization in `proxy-api.hpp`, which returns a plain
 struct instead; the component does not build without one.
 
+## Bit streams
+
+`NetworkBitStreamAbiTests` compares the C# readers and writers of `NetworkBitStream` with those of open.mp, using
+`abi-tests/network-bitstream.inl`. A new encoding needs a line there and in the tests.
+
 ## Return values
 
 Sizes do not show whether both sides use the same calling convention. `ReturnValueAbiTests` calls a test export for every

@@ -3,6 +3,10 @@
 /// <summary>
 /// Provides the events for <see cref="INetwork.GetPerPacketInEventDispatcher" /> and <see cref="INetwork.GetPerRPCInEventDispatcher" />.
 /// </summary>
+/// <remarks>
+/// The bit stream is only valid until the handler returns. Changes to its data are seen by the handlers which follow and
+/// by the server.
+/// </remarks>
 [OpenMpEventHandler]
 public partial interface ISingleNetworkInEventHandler
 {

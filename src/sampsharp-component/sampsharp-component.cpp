@@ -2,6 +2,8 @@
 #include "crash-handler.hpp"
 #include "version.hpp"
 
+#include <bitstream.hpp>
+
 #define CFG_DIRECTORY "sampsharp.directory"
 #define CFG_ASSEMBLY "sampsharp.assembly"
 #define CFG_ENTRY_POINT_TYPE "sampsharp.entry_point_type"
@@ -81,6 +83,17 @@ void SampSharpComponent::onInit(IComponentList* components)
                      "SampSharp requires open.mp %d.%d.%d or newer, but this server is running %d.%d.%d. The game mode "
                      "has not been loaded. Update your server: https://sampsharp.net/download.html",
                      minimum.major, minimum.minor, minimum.patch, server.major, server.minor, server.patch);
+        return;
+    }
+
+    // The game mode reads and writes bit streams owned by the server, which requires both to agree on their layout.
+    if (core_->getNetworkBitStreamVersion() != NetworkBitStream::Version)
+    {
+        core_->logLn(
+            Error,
+            "SampSharp requires a server with NetworkBitStream version %d, but this server has version %d. The "
+            "game mode has not been loaded. Update SampSharp or your server: https://sampsharp.net/download.html",
+            NetworkBitStream::Version, core_->getNetworkBitStreamVersion());
         return;
     }
 
