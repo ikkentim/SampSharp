@@ -86,7 +86,7 @@ public static class SymbolExtensions
             return IsUnsafeToPass(array.ElementType, depth + 1);
         }
 
-        if (type is not INamedTypeSymbol named)
+        if (type is not INamedTypeSymbol named || named.IsSame(Constants.SizeFQN))
         {
             return false;
         }

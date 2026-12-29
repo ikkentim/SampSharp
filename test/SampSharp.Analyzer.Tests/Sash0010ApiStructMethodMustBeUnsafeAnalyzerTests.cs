@@ -69,6 +69,26 @@ public class Sash0010ApiStructMethodMustBeUnsafeAnalyzerTests
     }
 
     [Fact]
+    public async Task Sash0010_should_not_report_a_size_parameter_of_a_server_lifetime_struct()
+    {
+        const string source = """
+            using SampSharp.OpenMp.Core;
+            using SampSharp.OpenMp.Core.Std;
+
+            [OpenMpApi(Lifetime = OpenMpApiLifetime.Server)]
+            public readonly partial struct MyApi
+            {
+                public partial bool Remove(Size index);
+            }
+            """;
+
+        var diags = await AnalyzerTestHelper.GetDiagnosticsAsync(
+            new Sash0010ApiStructMethodMustBeUnsafeAnalyzer(), source);
+
+        diags.Count(d => d.Id == AnalyzerIds.Sash0010ApiStructMethodMustBeUnsafe.Id).ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Sash0010_should_not_report_when_method_is_static()
     {
         const string source = """

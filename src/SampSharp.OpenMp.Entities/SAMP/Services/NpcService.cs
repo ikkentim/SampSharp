@@ -37,10 +37,7 @@ internal sealed class NpcService(SampSharpEnvironment environment) : INpcService
 
     public bool RemovePointFromPath(int pathId, Size pointIndex)
     {
-        unsafe
-        {
-            return Npcs.RemovePointFromPath(pathId, pointIndex);
-        }
+        return Npcs.RemovePointFromPath(pathId, pointIndex);
     }
 
     public bool ClearPath(int pathId)
@@ -55,10 +52,7 @@ internal sealed class NpcService(SampSharpEnvironment environment) : INpcService
 
     public bool GetPathPoint(int pathId, Size pointIndex, out Vector3 position, out float stopRange)
     {
-        unsafe
-        {
-            return Npcs.GetPathPoint(pathId, pointIndex, out position, out stopRange);
-        }
+        return Npcs.GetPathPoint(pathId, pointIndex, out position, out stopRange);
     }
 
     public bool HasPathPointInRange(int pathId, Vector3 position, float radius)

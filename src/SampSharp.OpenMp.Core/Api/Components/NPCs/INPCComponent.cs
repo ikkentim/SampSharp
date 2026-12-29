@@ -46,8 +46,7 @@ public readonly partial struct INPCComponent
     public partial bool AddPointToPath(int pathId, Vector3 position, float stopRange);
 
     /// <summary>Removes a waypoint at the specified index from a path container.</summary>
-    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
-    public unsafe partial bool RemovePointFromPath(int pathId, Size pointIndex);
+    public partial bool RemovePointFromPath(int pathId, Size pointIndex);
 
     /// <summary>Removes all waypoints from a path container.</summary>
     public partial bool ClearPath(int pathId);
@@ -56,8 +55,7 @@ public readonly partial struct INPCComponent
     public partial Size GetPathPointCount(int pathId);
 
     /// <summary>Gets the position and stop range of a waypoint at the specified index in a path.</summary>
-    /// <safety>The handles and pointers which are passed in must refer to objects which open.mp has not destroyed.</safety>
-    public unsafe partial bool GetPathPoint(int pathId, Size pointIndex, out Vector3 position, out float stopRange);
+    public partial bool GetPathPoint(int pathId, Size pointIndex, out Vector3 position, out float stopRange);
 
     /// <summary>Checks whether any waypoint in the path is within the given radius of the position.</summary>
     public partial bool HasPathPointInRange(int pathId, Vector3 position, float radius);

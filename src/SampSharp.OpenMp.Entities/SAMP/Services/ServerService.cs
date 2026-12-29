@@ -480,10 +480,7 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
     public Color GetDefaultColor(int playerId)
     {
-        unsafe
-        {
-            return Players.GetDefaultColour(playerId);
-        }
+        return Players.GetDefaultColour(playerId);
     }
 
     [LoggerMessage(LogLevel.Warning, "Deprecated console variable \"{Old}\", use \"{New}\" instead.")]

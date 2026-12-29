@@ -112,13 +112,7 @@ public class Startup : IStartup,
 
         for (nint i = 0; i < cfg.GetBansCount().Value; i++)
         {
-            BanEntry b;
-
-            // SAFETY: open.mp does not check the index, which is below the number of bans.
-            unsafe
-            {
-                b = cfg.GetBan(new Size(i))!;
-            }
+            var b = cfg.GetBan(new Size(i))!;
 
             Console.WriteLine($"ban: {b.Name} {b.Address} {b.Reason} {b.Time}");
         }
@@ -225,10 +219,6 @@ public class Startup : IStartup,
 
         // default color test
         Console.WriteLine($"sizeof(Colour) = {Marshal.SizeOf<Colour>()}");
-        // SAFETY: open.mp does not check the player ID, which is a valid one.
-        unsafe
-        {
-            Console.WriteLine(context.Core.GetPlayers().GetDefaultColour(15));
-        }
+        Console.WriteLine(context.Core.GetPlayers().GetDefaultColour(15));
     }
 }

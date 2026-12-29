@@ -100,8 +100,16 @@ public readonly partial struct IConfig
     /// </summary>
     /// <param name="index">The index of the ban.</param>
     /// <returns>The ban entry.</returns>
-    /// <safety>The index must be lower than <see cref="GetBansCount" />, as open.mp does not check it.</safety>
-    public unsafe partial BanEntry? GetBan(Size index);
+    /// <exception cref="ArgumentOutOfRangeException">There is no ban at the index.</exception>
+    public BanEntry? GetBan(Size index)
+    {
+        ThrowIfNoBanAt(index);
+
+        unsafe
+        {
+            return GetBanUnchecked(index);
+        }
+    }
 
     /// <summary>
     /// Adds a ban.
@@ -113,9 +121,16 @@ public readonly partial struct IConfig
     /// Removes a ban.
     /// </summary>
     /// <param name="index">The index of the ban to remove.</param>
-    /// <safety>The index must be lower than <see cref="GetBansCount" />, as open.mp does not check it.</safety>
-    [OpenMpApiOverload("_index")]
-    public unsafe partial void RemoveBan(Size index);
+    /// <exception cref="ArgumentOutOfRangeException">There is no ban at the index.</exception>
+    public void RemoveBan(Size index)
+    {
+        ThrowIfNoBanAt(index);
+
+        unsafe
+        {
+            RemoveBanUnchecked(index);
+        }
+    }
 
     /// <summary>
     /// Removes a ban.
@@ -156,6 +171,23 @@ public readonly partial struct IConfig
         {
             var pair = GetNameFromAliasNative(alias);
             return (pair.First, pair.Second);
+        }
+    }
+
+    // open.mp does not check the index of these
+    [OpenMpApiFunction("getBan")]
+    private unsafe partial BanEntry? GetBanUnchecked(Size index);
+
+    [OpenMpApiFunction("removeBan")]
+    [OpenMpApiOverload("_index")]
+    private unsafe partial void RemoveBanUnchecked(Size index);
+
+    private void ThrowIfNoBanAt(Size index)
+    {
+        // unsigned, so a negative index is out of range too
+        if ((nuint)index.Value >= (nuint)GetBansCount().Value)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index), index.Value, "There is no ban at this index.");
         }
     }
 

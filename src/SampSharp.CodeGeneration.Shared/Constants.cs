@@ -116,6 +116,11 @@ public static class Constants
     public const string IComponentFQN = "SampSharp.OpenMp.Core.Api.IComponent";
 
     /// <summary>
+    /// The fully qualified name of the type of a <c>size_t</c>, which is a number and not an address.
+    /// </summary>
+    public const string SizeFQN = "SampSharp.OpenMp.Core.Std.Size";
+
+    /// <summary>
     /// SampSharp.OpenMp.Core.Api.IEventHandler{TEventHandler}
     /// </summary>
     public const string EventHandlerFQN = "SampSharp.OpenMp.Core.Api.IEventHandler";

@@ -219,8 +219,7 @@ public readonly partial struct IPlayerPool
     /// </summary>
     /// <param name="pid">The player ID.</param>
     /// <returns>The default colour.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial Colour GetDefaultColour(int pid);
+    public partial Colour GetDefaultColour(int pid);
 
     /// <summary>
     /// Converts this instance to a read-only player pool.
