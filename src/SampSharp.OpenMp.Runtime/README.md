@@ -28,6 +28,18 @@ The server only listens on `127.0.0.1`, so you can join from your own computer a
 
 A `network.bind` in your `openmp/config.json` is used instead of the default. You also need `OpenMpBind` when you join from outside a container or WSL in which the server runs.
 
+## Port
+
+The server listens on port `7777`. Set `OpenMpPort` to use another port, for example to run two servers next to each other:
+
+```xml
+<PropertyGroup>
+  <OpenMpPort>7778</OpenMpPort>
+</PropertyGroup>
+```
+
+It takes precedence over `network.port` in `config.json`.
+
 ## 32-bit server on Windows
 
 The 64-bit server is used by default. To use the 32-bit server, install the x86 .NET runtime and set the platform in your project file:

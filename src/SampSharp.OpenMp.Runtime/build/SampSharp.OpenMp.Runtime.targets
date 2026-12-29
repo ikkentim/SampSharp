@@ -30,7 +30,8 @@
 
     <!--
         The bundled server only listens on localhost, so Windows does not ask for a firewall exception. Set OpenMpBind to
-        listen elsewhere. A network.bind in openmp\config.json is left alone.
+        listen elsewhere. A network.bind in openmp\config.json is left alone. OpenMpPort changes the port; without it the
+        server uses the port of its config.json, 7777 by default.
     -->
     <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpBind)' == '' And '$(OpenMpServerDir)' == ''">
         <OpenMpBind>127.0.0.1</OpenMpBind>
@@ -40,6 +41,9 @@
     <!-- The command line wins over config.json -->
     <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpBind)' != ''">
         <RunArguments>$(RunArguments) -c "network.bind=$(OpenMpBind)"</RunArguments>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpPort)' != ''">
+        <RunArguments>$(RunArguments) -c "network.port=$(OpenMpPort)"</RunArguments>
     </PropertyGroup>
 
     <Target Name="PrepareOpenMpServer" AfterTargets="Build" Condition="'$(_OpenMpEnabled)' == 'true' And '$(OpenMpServerDir)' == ''">
@@ -70,9 +74,12 @@
         <Exec Condition="$([MSBuild]::IsOSPlatform('Linux'))" Command="chmod +x &quot;$(OpenMpRunDir)$(_OpenMpExecutable)&quot;" />
 
         <!-- A development server: not on the public server list, and the Development environment for the gamemode -->
+        <PropertyGroup>
+            <_OpenMpPortSetting Condition="'$(OpenMpPort)' != ''">, "port": $(OpenMpPort)</_OpenMpPortSetting>
+        </PropertyGroup>
         <WriteLinesToFile Condition="!Exists('$(OpenMpOverlayDir)config.json')"
                           File="$(OpenMpRunDir)config.json"
-                          Lines="{ &quot;announce&quot;: false, &quot;network&quot;: { &quot;bind&quot;: &quot;$(OpenMpBind)&quot; }, &quot;sampsharp&quot;: { &quot;environment&quot;: &quot;Development&quot; } }"
+                          Lines="{ &quot;announce&quot;: false, &quot;network&quot;: { &quot;bind&quot;: &quot;$(OpenMpBind)&quot;$(_OpenMpPortSetting) }, &quot;sampsharp&quot;: { &quot;environment&quot;: &quot;Development&quot; } }"
                           Overwrite="true"
                           WriteOnlyWhenDifferent="true" />
 
