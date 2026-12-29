@@ -32,17 +32,16 @@ public readonly partial struct ITextLabelBase
     /// Gets the colour of the text label.
     /// </summary>
     /// <param name="colour">When the method returns, contains the colour of the text label.</param>
-    public partial void GetColour(out Colour colour);
+    public void GetColour(out Colour colour)
+    {
+        colour = GetColour();
+    }
 
     /// <summary>
     /// Gets the colour of the text label.
     /// </summary>
     /// <returns>The colour of the text label.</returns>
-    public Colour GetColour()
-    {
-        GetColour(out var result);
-        return result;
-    }
+    public partial Colour GetColour();
 
     /// <summary>
     /// Sets the draw distance for the text label.

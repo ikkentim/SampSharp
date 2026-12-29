@@ -22,25 +22,19 @@ extern "C" SDK_EXPORT void vehicles_getRandomVehicleColour(int modelid, int& col
 {
     return Impl::getRandomVehicleColour(modelid, colour1, colour2, colour3, colour4);
 }
-// Colour has constructors, so MSVC would not return it in a register, which C# expects.
-struct ColourValue
+extern "C" SDK_EXPORT ::sampsharp::ColourResult vehicles_carColourIndexToColour(int index, uint32_t alpha = 0xFF)
 {
-    uint8_t r, g, b, a;
-};
-
-extern "C" SDK_EXPORT ColourValue vehicles_carColourIndexToColour(int index, uint32_t alpha = 0xFF)
-{
-    // The SDK returns 0xRRGGBBAA as an integer, of which the bytes in memory are in the reverse order of Colour. It also
-    // ignores its alpha argument.
+    // The SDK returns 0xRRGGBBAA as an integer, of which the bytes in memory are in the reverse order of Colour. It
+    // also ignores its alpha argument.
     if (index < 0 || index > 255)
     {
-        return ColourValue { 0, 0, 0, 0 };
+        return ::sampsharp::ColourResult{0, 0, 0, 0};
     }
 
     const uint32_t rgba = Impl::carColourIndexToColour(index);
 
-    return ColourValue { static_cast<uint8_t>(rgba >> 24), static_cast<uint8_t>(rgba >> 16), static_cast<uint8_t>(rgba >> 8),
-                         static_cast<uint8_t>(alpha) };
+    return ::sampsharp::ColourResult{static_cast<uint8_t>(rgba >> 24), static_cast<uint8_t>(rgba >> 16),
+                                     static_cast<uint8_t>(rgba >> 8), static_cast<uint8_t>(alpha)};
 }
 
 extern "C" SDK_EXPORT uint8_t vehicles_getVehiclePassengerSeats(int model)

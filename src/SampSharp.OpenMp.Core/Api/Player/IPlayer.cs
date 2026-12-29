@@ -211,18 +211,12 @@ public readonly partial struct IPlayer
     /// <returns>A reference to the player's weapon slots.</returns>
     public partial BlittableStructRef<WeaponSlots> GetWeapons();
 
-    private partial void GetWeaponSlot(int slot, out WeaponSlotData data);
-
     /// <summary>
     /// Gets the weapon data for a specific weapon slot.
     /// </summary>
     /// <param name="slot">The weapon slot index.</param>
     /// <returns>The weapon slot data.</returns>
-    public WeaponSlotData GetWeaponSlot(int slot)
-    {
-        GetWeaponSlot(slot, out var data);
-        return data;
-    }
+    public partial WeaponSlotData GetWeaponSlot(int slot);
 
     /// <summary>
     /// Resets all weapons for the player.
@@ -464,15 +458,13 @@ public readonly partial struct IPlayer
         [MarshalUsing(typeof(HoursMarshaller))] TimeSpan hr,
         [MarshalUsing(typeof(MinutesMarshaller))] TimeSpan min);
 
-    private partial void GetTime(out Pair<Hours, Minutes> result);
-
     /// <summary>
     /// Gets the in-game time for the player.
     /// </summary>
     /// <returns>A tuple containing the hour and minute.</returns>
     public (int hour, int minutes) GetTime()
     {
-        GetTime(out var result);
+        var result = GetTimeNative();
         return ((int)((TimeSpan)result.First).TotalHours, (int)((TimeSpan)result.Second).TotalMinutes);
     }
 
@@ -962,4 +954,7 @@ public readonly partial struct IPlayer
     /// </summary>
     /// <returns><see langword="true" /> if the player is leaving spectator mode; otherwise, <see langword="false" />.</returns>
     public partial bool IsLeavingSpectatorMode();
+
+    [OpenMpApiFunction("getTime")]
+    private partial Pair<Hours, Minutes> GetTimeNative();
 }

@@ -19,20 +19,10 @@ public readonly partial struct IVehicle
     public partial void SetSpawnData(ref VehicleSpawnData data);
 
     /// <summary>
-    /// Retrieves the spawn data for the vehicle.
-    /// </summary>
-    /// <param name="data">The output parameter to store the spawn data.</param>
-    private partial void GetSpawnData(out VehicleSpawnData data);
-
-    /// <summary>
     /// Gets the spawn data for the vehicle.
     /// </summary>
     /// <returns>The spawn data of the vehicle.</returns>
-    public VehicleSpawnData GetSpawnData()
-    {
-        GetSpawnData(out var data);
-        return data;
-    }
+    public partial VehicleSpawnData GetSpawnData();
 
     /// <summary>
     /// Checks if the vehicle is streamed in for a specific player.
@@ -64,7 +54,10 @@ public readonly partial struct IVehicle
     /// Gets the primary and secondary colors of the vehicle.
     /// </summary>
     /// <param name="result">The output parameter to store the colors.</param>
-    public partial void GetColour(out Pair<int, int> result);
+    public void GetColour(out Pair<int, int> result)
+    {
+        result = GetColourNative();
+    }
 
     /// <summary>
     /// Gets the primary and secondary colors of the vehicle.
@@ -72,7 +65,7 @@ public readonly partial struct IVehicle
     /// <returns>A tuple containing the primary and secondary colors.</returns>
     public (int, int) GetColour()
     {
-        GetColour(out var result);
+        var result = GetColourNative();
         return result;
     }
 
@@ -232,17 +225,11 @@ public readonly partial struct IVehicle
     /// <param name="parameters">The parameters to set.</param>
     public partial void SetParamsForPlayer(IPlayer player, ref VehicleParams parameters);
 
-    private partial void GetParams(out VehicleParams parameters);
-
     /// <summary>
     /// Gets the parameters of the vehicle.
     /// </summary>
     /// <returns>The parameters of the vehicle.</returns>
-    public VehicleParams GetParams()
-    {
-        GetParams(out var parameters);
-        return parameters;
-    }
+    public partial VehicleParams GetParams();
 
     /// <summary>
     /// Checks if the vehicle is dead.
@@ -261,11 +248,9 @@ public readonly partial struct IVehicle
     /// <returns>The respawn delay of the vehicle.</returns>
     public TimeSpan GetRespawnDelay()
     {
-        GetRespawnDelay(out var result);
+        var result = GetRespawnDelayNative();
         return SecondsMarshaller.NativeToManaged.ConvertToManaged(result);
     }
-
-    private partial void GetRespawnDelay(out Seconds result);
 
     /// <summary>
     /// Sets the respawn delay of the vehicle.
@@ -434,4 +419,10 @@ public readonly partial struct IVehicle
     /// </summary>
     /// <returns>The pool ID of the last driver.</returns>
     public partial int GetLastDriverPoolID();
+
+    [OpenMpApiFunction("getColour")]
+    private partial Pair<int, int> GetColourNative();
+
+    [OpenMpApiFunction("getRespawnDelay")]
+    private partial Seconds GetRespawnDelayNative();
 }
