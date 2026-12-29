@@ -1012,10 +1012,10 @@ public struct Color : IEquatable<Color>
     /// <returns>The gamma corrected version of this color.</returns>
     public Color AddGammaCorrection()
     {
-        float r = R / (float)byte.MaxValue;
-        float g = G / (float)byte.MaxValue;
-        float b = B / (float)byte.MaxValue;
-        float a = A / (float)byte.MaxValue;
+        var r = R / (float)byte.MaxValue;
+        var g = G / (float)byte.MaxValue;
+        var b = B / (float)byte.MaxValue;
+        var a = A / (float)byte.MaxValue;
         const float power = 1.0f / 2.4f;
 
         return new Color(r <= 0.0031308f
@@ -1033,10 +1033,10 @@ public struct Color : IEquatable<Color>
     /// <returns>The non-gamma corrected version of this color.</returns>
     public Color RemoveGammaCorrection()
     {
-        float r = R / (float)byte.MaxValue;
-        float g = G / (float)byte.MaxValue;
-        float b = B / (float)byte.MaxValue;
-        float a = A / (float)byte.MaxValue;
+        var r = R / (float)byte.MaxValue;
+        var g = G / (float)byte.MaxValue;
+        var b = B / (float)byte.MaxValue;
+        var a = A / (float)byte.MaxValue;
 
         return new Color(r <= 0.04045f
             ? r / 12.92f

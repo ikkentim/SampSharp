@@ -95,7 +95,8 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsLibrary)' == 'True'">
+  <!-- Source Link is part of the .NET 8 SDK and later. The package is older and warns about submodules which are not checked out -->
+  <ItemGroup Condition="'$(IsLibrary)' == 'True' And $([MSBuild]::VersionLessThan('$(NETCoreSdkVersion)', '8.0'))">
     <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
   </ItemGroup>
 
