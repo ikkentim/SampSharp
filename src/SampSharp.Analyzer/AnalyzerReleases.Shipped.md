@@ -15,3 +15,5 @@ SASH0005 | Correctness | Error |
 SASH0006 | Correctness | Error |
 SASH0007 | Correctness | Error |
 SASH0008 | Correctness | Error |
+SASH0009 | Correctness | Error |
+SASH0010 | Correctness | Error |
