@@ -2,3 +2,6 @@
 	path = external/sdk
 	url = https://github.com/openmultiplayer/open.mp-sdk
 	branch = master
+[submodule "external/network"]
+	path = external/network
+	url = https://github.com/openmultiplayer/open.mp-network

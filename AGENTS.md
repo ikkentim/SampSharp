@@ -35,14 +35,14 @@ SampSharp is a C# framework for writing game modes for open.mp and SA-MP servers
 ### Other
 
 - `test/` - unit tests and test game modes (see [Testing](#testing))
-- `external/` - `sdk` (open.mp SDK, git submodule), `dotnet` (nethost/hostfxr), `jetbrains` annotations
+- `external/` - `sdk` (open.mp SDK, git submodule), `network` (open.mp `NetworkBitStream`, git submodule), `dotnet` (nethost/hostfxr), `jetbrains` annotations
 - `docker/` - Docker base image with the open.mp server and the component, without a .NET runtime (`docker/README.md`)
 - `build/` - build output only, gitignored
 - `env/` - runtime folder for the **legacy** SA-MP server; only `pawn.json` is tracked
 - `.devcontainer/` - Linux dev environment with a pre-built x64 open.mp server
 - `.github/workflows/` - CI and releases
 
-After cloning, fetch the submodule:
+After cloning, fetch the submodules:
 
 ```
 git submodule update --init --recursive
@@ -59,11 +59,12 @@ git submodule update --init --recursive
 
 `SampSharpInitParams` must have the same layout in C++ (`sampsharp-api.hpp`) and C#. `VERSION_API` in `version.hpp` must match `SupportedApiVersion` on the managed side; raise both when the proxy exports change.
 
-The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update `openmp-server.env`, which the devcontainer, the integration tests and the Docker image read.
+The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` in `version.hpp`. When updating the `external/sdk` submodule, set it to the server release built against that SDK, and update `openmp-server.env`, which the devcontainer, the integration tests and the Docker image read. Set the `external/network` submodule to the revision which that server release is built with.
 
 ### Core (interop)
 
 - open.mp C++ interfaces are `readonly partial struct`s with `[OpenMpApi]`; event handler interfaces use `[OpenMpEventHandler]`. The source generator emits the P/Invoke code.
+- `NetworkBitStream` is not part of the SDK: the component compiles it from `external/network` and checks at startup that the server has the same `NetworkBitStream::Version`, as bit streams in network events are owned by the server.
 - The native exports live in `src/sampsharp-component/proxies/` (macros in `proxy-api.hpp`). Binding a new API usually needs both the C++ proxy and the C# declaration.
 
 ### Entities

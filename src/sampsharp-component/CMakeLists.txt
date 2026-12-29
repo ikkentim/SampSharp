@@ -6,6 +6,11 @@ set(CMAKE_CXX_STANDARD 17)
 # The SDK bundles a glm which declares a minimum older than 3.5, which CMake 4 no longer accepts.
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 add_subdirectory("../../external/sdk" "${CMAKE_BINARY_DIR}/external/sdk")
+
+# NetworkBitStream. Pinned to the revision which the server release is built with, and linked against the same static
+# MSVC runtime as the component.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+add_subdirectory("../../external/network" "${CMAKE_BINARY_DIR}/external/network")
 include_directories(SYSTEM "../../external/dotnet")
 include_directories(SYSTEM "../../external/sdk/include")
 
@@ -71,6 +76,7 @@ target_compile_definitions(SampSharp PUBLIC
 if(WIN32)
 target_link_libraries(SampSharp PRIVATE
     OMP-SDK
+    OMP-Network
     dbghelp
     psapi
     $<$<CONFIG:Debug>:nethost>
@@ -80,9 +86,9 @@ target_link_libraries(SampSharp PRIVATE
 )
 else()
     if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-        target_link_libraries(SampSharp PRIVATE OMP-SDK nethost)
+        target_link_libraries(SampSharp PRIVATE OMP-SDK OMP-Network nethost)
     else()
-        target_link_libraries(SampSharp PRIVATE OMP-SDK ${LIBNETHOST})
+        target_link_libraries(SampSharp PRIVATE OMP-SDK OMP-Network ${LIBNETHOST})
     endif() 
 endif()
 
