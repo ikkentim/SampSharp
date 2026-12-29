@@ -96,7 +96,7 @@ download_server() {
         return
     fi
 
-    bash "$SCRIPTDIR/.github/scripts/download-openmp-server.sh" "$DOWNLOAD_DIR" "$PLATFORM"
+    bash "$SCRIPTDIR/scripts/download-openmp-server.sh" "$DOWNLOAD_DIR" "$PLATFORM"
 
     rm -rf "$SERVER_DIR"
     mv "$DOWNLOAD_DIR/$PLATFORM" "$SERVER_DIR"

@@ -7,7 +7,7 @@ on:
       - release/1.*
     paths: &paths
       - .github/workflows/integration-tests.yml
-      - .github/scripts/**
+      - scripts/**
       - src/SampSharp.*/**
       - src/sampsharp-component/**
       - external/**

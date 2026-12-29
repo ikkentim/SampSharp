@@ -178,7 +178,7 @@ echo   --version^=<version^>   - Set the CI package version
 exit /b 1
 
 :download_server
-:: The version and checksums are shared with .github\scripts\download-openmp-server.sh
+:: The version and checksums are shared with scripts\download-openmp-server.sh
 for /f "usebackq eol=# tokens=1,2 delims==" %%a in ("%SCRIPTDIR%openmp-server.env") do set "%%a=%%b"
 
 if "%COMPONENT_ARCH%"=="x86" (
