@@ -144,7 +144,7 @@ bool locator::detect_gamemode_recursive(fs::path& result, const std::string& sea
     }
 
     // If directory contains subdirectories for different runtime versions, pick the newest
-    std::regex const regex_version{R"(^net[coreapp]?([0-9])+\.([0-9])+$)"};
+    std::regex const regex_version{R"(^net(?:coreapp)?([0-9]+)\.([0-9]+)$)"};
 
     int best_version_number = 0;
     fs::path best_version;
