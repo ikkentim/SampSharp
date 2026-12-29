@@ -11,6 +11,7 @@
 #include "../proxy-api.hpp"
 
 #define ABI_RETURN(name, type, ...)                                                                                    \
+    SAMPSHARP_CHECK_RETURN(type);                                                                                      \
     extern "C" SDK_EXPORT ::sampsharp::proxy_return_t<type> __CDECL AbiReturn_##name()                                 \
     {                                                                                                                  \
         return ::sampsharp::proxy_invoke<type>([]() -> type { __VA_ARGS__ });                                          \

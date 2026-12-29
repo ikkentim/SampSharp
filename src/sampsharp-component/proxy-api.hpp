@@ -3,10 +3,14 @@
 #include <type_traits>
 #include <exception>
 #include <cstdio>
+#include <cstring>
+#include <memory>
 #include <vector>
 #include <types.hpp>
 #include <values.hpp>
 #include <player.hpp>
+#include <Server/Components/GangZones/gangzones.hpp>
+#include <Server/Components/Vehicles/vehicles.hpp>
 
 #include "platform.hpp"
 
@@ -51,9 +55,10 @@
 namespace sampsharp
 {
     //
-    // Return types. C# expects a small struct in a register, as C does. MSVC returns a class with constructors, such as
-    // StringView, Colour or Pair, through a hidden pointer instead. Those are returned as a plain struct with the same
-    // fields: the specialization of proxy_return converts to it.
+    // Return types. An export has C linkage, so it returns what C can: a pointer instead of a reference, and a plain
+    // struct instead of a class. The specialization of proxy_return converts to it. It matters for the calls too: MSVC
+    // returns a small class with constructors, such as StringView, Colour or Pair, through a hidden pointer, while C#
+    // expects it in a register.
     //
 
     template <typename T>
@@ -64,6 +69,72 @@ namespace sampsharp
 
     template <typename T>
     using proxy_return_t = typename proxy_return<T>::type;
+
+    // A reference is passed as a pointer anyway.
+    template <typename T>
+    struct proxy_return<T&>
+    {
+        using type = T*;
+        static type from(T& value) { return std::addressof(value); }
+    };
+
+    // For a class of which the plain struct has the same bytes. The fields of the struct must be of the same kind
+    // (integer or floating point) as those of the class, as that decides which registers return it on Linux.
+    template <typename T, typename Plain>
+    struct proxy_return_bytes
+    {
+        using type = Plain;
+
+        static type from(const T& value)
+        {
+            static_assert(sizeof(Plain) == sizeof(T) && alignof(Plain) == alignof(T), "The layout differs");
+
+            type result;
+            std::memcpy(&result, static_cast<const void*>(&value), sizeof(result));
+            return result;
+        }
+    };
+
+    struct QuatResult
+    {
+        float values[4];
+    };
+
+    template <>
+    struct proxy_return<GTAQuat> : proxy_return_bytes<GTAQuat, QuatResult>
+    {
+    };
+
+    struct GangZonePosResult
+    {
+        float values[4];
+    };
+
+    template <>
+    struct proxy_return<GangZonePos> : proxy_return_bytes<GangZonePos, GangZonePosResult>
+    {
+    };
+
+    struct VehicleParamsResult
+    {
+        int8_t values[sizeof(VehicleParams)];
+    };
+
+    template <>
+    struct proxy_return<VehicleParams> : proxy_return_bytes<VehicleParams, VehicleParamsResult>
+    {
+    };
+
+    struct SemanticVersionResult
+    {
+        uint8_t numbers[3];
+        uint16_t prerel;
+    };
+
+    template <>
+    struct proxy_return<SemanticVersion> : proxy_return_bytes<SemanticVersion, SemanticVersionResult>
+    {
+    };
 
     struct StringViewResult
     {
@@ -194,7 +265,7 @@ namespace sampsharp
         }
         else if constexpr (std::is_reference_v<T>)
         {
-            proxy_default_unsupported<T>(name);
+            proxy_default_unsupported<proxy_return_t<T>>(name);
         }
         else if constexpr (std::is_default_constructible_v<T>)
         {
@@ -296,14 +367,17 @@ namespace sampsharp
 // macros for definition of exported proxy functions
 //
 
+#define SAMPSHARP_CHECK_RETURN(type_return)                                                                            \
+    static_assert(::sampsharp::is_c_return<::sampsharp::proxy_return_t<type_return>>(),                                \
+                  "Add a proxy_return specialization for this return type")
+
 /// proxy function with the given export name, e.g. PROXY_AS(foo, subj, int, bar, bool) -> int foo(subj * subject,
 /// bool p) { return subject->bar(p); }
 #define PROXY_AS(proxy_name, type_subject, type_return, method, ...)                                                   \
+    SAMPSHARP_CHECK_RETURN(type_return);                                                                               \
     extern "C" SDK_EXPORT ::sampsharp::proxy_return_t<type_return> __CDECL proxy_name(                                 \
         type_subject* subject __VA_OPT__(, SAMPSHARP_DECL(__VA_ARGS__)))                                               \
     {                                                                                                                  \
-        static_assert(::sampsharp::is_c_return<::sampsharp::proxy_return_t<type_return>>(),                            \
-                      "Add a proxy_return specialization for this return type");                                       \
         if (!subject)                                                                                                  \
         {                                                                                                              \
             return ::sampsharp::proxy_default<type_return>(#proxy_name);                                               \
