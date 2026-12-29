@@ -15,9 +15,9 @@ internal class CommandDispatcher
     /// <param name="services">The service provider for DI and permission checking.</param>
     /// <param name="input">The input span to parse (without leading / for player commands).</param>
     /// <param name="prefixArgs">Prefix arguments (e.g., [EntityId] for player commands, [ConsoleCommandDispatchContext] for console commands).</param>
-    /// <param name="permissionChecker">Optional permission checker (for player commands only).</param>
+    /// <param name="permissionCheckers">Optional permission checkers, in order of precedence (for player commands only).</param>
     /// <returns>The dispatch result.</returns>
-    public DispatchResult Dispatch(CommandRegistry registry, IServiceProvider services, StringSpan input, object[] prefixArgs, IPermissionChecker? permissionChecker = null)
+    public DispatchResult Dispatch(CommandRegistry registry, IServiceProvider services, StringSpan input, object[] prefixArgs, IReadOnlyList<IPermissionChecker>? permissionCheckers = null)
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(services);
@@ -48,10 +48,10 @@ internal class CommandDispatcher
         // Try to match parameters for each overload
         var bestMatch = FindBestOverload(overloads, remainingArgs, services);
 
-        // Check permission if a permission checker is provided
+        // Check component requirements and permissions
         if (bestMatch.overload is not null &&
             prefixArgs is [EntityId entityId, ..] &&
-            !PermissionCheck(services, prefixArgs, permissionChecker, bestMatch.overload, bestMatch.parsedArguments, entityId))
+            !PermissionCheck(services, prefixArgs, permissionCheckers, bestMatch.overload, bestMatch.parsedArguments, entityId))
         {
             var result = DispatchResult.CreatePermissionDenied();
             result.CommandOverload = bestMatch.overload;
@@ -80,7 +80,7 @@ internal class CommandDispatcher
         }
     }
 
-    private static bool PermissionCheck(IServiceProvider services, object[] prefixArgs, IPermissionChecker? permissionChecker, CommandDefinition overload,
+    private static bool PermissionCheck(IServiceProvider services, object[] prefixArgs, IReadOnlyList<IPermissionChecker>? permissionCheckers, CommandDefinition overload,
         object?[]? parsedArguments, EntityId entityId)
     {
         var entityManager = services.GetRequiredService<IEntityManager>();
@@ -90,9 +90,20 @@ internal class CommandDispatcher
         }
 
         var playerComponent = entityManager.GetComponent<Player>(entityId);
-        return permissionChecker is null ||
-               playerComponent == null ||
-               permissionChecker.HasPermission(playerComponent, overload);
+        if (permissionCheckers is null || playerComponent == null)
+        {
+            return true;
+        }
+
+        foreach (var permissionChecker in permissionCheckers)
+        {
+            if (permissionChecker.HasPermission(playerComponent, overload) is { } allowed)
+            {
+                return allowed;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>
