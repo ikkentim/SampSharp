@@ -7,6 +7,7 @@
 #define CFG_ASSEMBLY "sampsharp.assembly"
 #define CFG_ENTRY_POINT_TYPE "sampsharp.entry_point_type"
 #define CFG_ENTRY_POINT_METHOD "sampsharp.entry_point_method"
+#define CFG_ENVIRONMENT "sampsharp.environment"
 
 static void __CDECL __setOnCleanup(void** cb)
 {
@@ -56,6 +57,10 @@ void SampSharpComponent::provideConfiguration(ILogger& logger, IEarlyConfig& con
     initConfigString(CFG_ASSEMBLY, "GameMode");
     initConfigString(CFG_ENTRY_POINT_TYPE, "SampSharp.Entrypoint");
     initConfigString(CFG_ENTRY_POINT_METHOD, "Initialize");
+
+    // Read by the managed side, which falls back to the environment variables when it is empty. It is registered here
+    // because the server only accepts "-c" for a key it knows.
+    initConfigString(CFG_ENVIRONMENT, "");
 }
 
 void SampSharpComponent::onInit(IComponentList* components)
