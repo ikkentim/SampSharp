@@ -99,7 +99,10 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
     /// Gets the event dispatcher for the pool.
     /// </summary>
     /// <returns>An <see cref="IEventDispatcher{T}" /> for handling pool events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
+    /// <safety>
+    /// The pool must not have been destroyed by open.mp. The dispatcher of a pool which belongs to a player is destroyed with
+    /// that player, which the members of the dispatcher do not detect: do not use it after that.
+    /// </safety>
     public unsafe IEventDispatcher<IPoolEventHandler<T>> GetPoolEventDispatcher()
     {
         unsafe

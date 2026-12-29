@@ -47,9 +47,9 @@ public static class HandleGuard
         }
     }
 
-    internal static void MarkFreed(nint handle)
+    internal static void MarkFreed(params ReadOnlySpan<nint> handles)
     {
-        _freed = [.. _freed ?? [], handle];
+        _freed = [.. _freed ?? [], .. handles];
     }
 
     internal static void MarkShutDown()

@@ -57,6 +57,33 @@ public class OpenMpApiSourceGeneratorTests : VerifyBase
     }
 
     [Fact]
+    public void forwarding_members_should_not_document_an_obligation_when_they_are_safe()
+    {
+        var source = """
+            using SampSharp.OpenMp.Core;
+
+            namespace TestApi;
+
+            [OpenMpApi]
+            public readonly partial struct IBase
+            {
+                /// <summary>Gets the identifier.</summary>
+                /// <safety>The object must not have been destroyed.</safety>
+                public unsafe partial int GetId();
+            }
+
+            [OpenMpApi(typeof(IBase), Lifetime = OpenMpApiLifetime.Server)]
+            public readonly partial struct IDerived;
+            """;
+
+        var driver = CompilationHelper.RunGenerator(source, new OpenMpApiSourceGenerator());
+
+        var derived = driver.GetRunResult().GeneratedTrees.Single(x => x.FilePath.Contains("IDerived")).ToString();
+        Assert.Contains("Gets the identifier.", derived);
+        Assert.DoesNotContain("The object must not have been destroyed.", derived);
+    }
+
+    [Fact]
     public void forwarding_members_should_compile_when_the_signature_has_pointers()
     {
         // The generated struct is not 'unsafe', so a forwarded pointer signature needs the modifier on the member.

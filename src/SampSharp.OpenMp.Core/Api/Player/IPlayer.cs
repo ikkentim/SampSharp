@@ -1114,4 +1114,137 @@ public readonly partial struct IPlayer
     /// <returns><see langword="true" /> if the player is leaving spectator mode; otherwise, <see langword="false" />.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
     public unsafe partial bool IsLeavingSpectatorMode();
+
+    /// <summary>
+    /// Sends a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe bool SendPacket(ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return SendPacket(new SpanLite<byte>(pointer, buffer.Length * 8), channel, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sends a RPC with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="id">The RPC ID.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe bool SendRPC(int id, ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return SendRPC(id, new SpanLite<byte>(pointer, buffer.Length * 8), channel, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a RPC with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="id">The RPC ID.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="skipFrom">The player to exclude.</param>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe void BroadcastRPCToStreamed(int id, ReadOnlySpan<byte> data, int channel, bool skipFrom = false)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                BroadcastRPCToStreamed(id, new SpanLite<byte>(pointer, buffer.Length * 8), channel, skipFrom);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="skipFrom">The player to exclude.</param>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe void BroadcastPacketToStreamed(ReadOnlySpan<byte> data, int channel, bool skipFrom = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                BroadcastPacketToStreamed(new SpanLite<byte>(pointer, buffer.Length * 8), channel, skipFrom);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe void BroadcastSyncPacket(ReadOnlySpan<byte> data, int channel)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                BroadcastSyncPacket(new SpanLite<byte>(pointer, buffer.Length * 8), channel);
+            }
+        }
+    }
 }

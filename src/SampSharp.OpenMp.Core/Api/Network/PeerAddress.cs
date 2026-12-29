@@ -24,8 +24,7 @@ public readonly struct PeerAddress
     /// <summary>
     /// Gets a value indicating whether this is an IPv6 address.
     /// </summary>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe bool Ipv6
+    public bool Ipv6
     {
         get
         {
@@ -39,8 +38,7 @@ public readonly struct PeerAddress
     /// <summary>
     /// Gets the IPv4 address. Only meaningful if <see cref="Ipv6" /> is <see langword="false" />.
     /// </summary>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe uint V4
+    public uint V4
     {
         get
         {
@@ -54,8 +52,7 @@ public readonly struct PeerAddress
     /// <summary>
     /// Gets the bytes of the IPv6 address. Only meaningful if <see cref="Ipv6" /> is <see langword="true" />.
     /// </summary>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe byte[] Bytes
+    public byte[] Bytes
     {
         get
         {
@@ -70,8 +67,7 @@ public readonly struct PeerAddress
     /// Converts this value to an <see cref="IPAddress" />.
     /// </summary>
     /// <returns>The IP address.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe IPAddress ToAddress()
+    public IPAddress ToAddress()
     {
         unsafe
         {

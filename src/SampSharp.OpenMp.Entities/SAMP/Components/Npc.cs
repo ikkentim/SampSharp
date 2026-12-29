@@ -1328,9 +1328,10 @@ public class Npc : IdProvider
     /// <summary>
     /// Instructs this NPC to enter a vehicle.
     /// </summary>
-    /// <safety>Native objects passed in must not have been destroyed by open.mp.</safety>
-    public virtual unsafe void EnterVehicle(IVehicle vehicle, byte seatId, NPCMoveType moveType)
+    public virtual void EnterVehicle(Vehicle vehicle, byte seatId, NPCMoveType moveType)
     {
+        ArgumentNullException.ThrowIfNull(vehicle);
+
         unsafe
         {
             Resource.EnterVehicle(vehicle, seatId, moveType);
@@ -1351,9 +1352,10 @@ public class Npc : IdProvider
     /// <summary>
     /// Teleports this NPC directly into a vehicle seat.
     /// </summary>
-    /// <safety>Native objects passed in must not have been destroyed by open.mp.</safety>
-    public virtual unsafe bool PutInVehicle(IVehicle vehicle, byte seat)
+    public virtual bool PutInVehicle(Vehicle vehicle, byte seat)
     {
+        ArgumentNullException.ThrowIfNull(vehicle);
+
         unsafe
         {
             return Resource.PutInVehicle(vehicle, seat);

@@ -7,36 +7,32 @@ namespace SampSharp.OpenMp.Core.Api;
 /// <summary>
 /// This type represents a pointer to an unmanaged open.mp <see cref="INetwork" /> interface.
 /// </summary>
-[OpenMpApi(typeof(IExtensible))]
+[OpenMpApi(typeof(IExtensible), Lifetime = OpenMpApiLifetime.Server)]
 public readonly partial struct INetwork
 {
     /// <summary>
     /// Gets the network type of the network.
     /// </summary>
     /// <returns>The network type of the network.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial ENetworkType GetNetworkType();
+    public partial ENetworkType GetNetworkType();
 
     /// <summary>
     /// Gets the dispatcher which dispatches network events.
     /// </summary>
     /// <returns>An event dispatcher for network events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IEventDispatcher<INetworkEventHandler> GetEventDispatcher();
+    public partial IEventDispatcher<INetworkEventHandler> GetEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches incoming network events.
     /// </summary>
     /// <returns>An event dispatcher for incoming network events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IEventDispatcher<INetworkInEventHandler> GetInEventDispatcher();
+    public partial IEventDispatcher<INetworkInEventHandler> GetInEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches outgoing network events.
     /// </summary>
     /// <returns>An event dispatcher for outgoing network events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IEventDispatcher<INetworkOutEventHandler> GetOutEventDispatcher();
+    public partial IEventDispatcher<INetworkOutEventHandler> GetOutEventDispatcher();
 
     /// <summary>
     /// Sends a packet to a network peer.
@@ -85,12 +81,24 @@ public readonly partial struct INetwork
     public unsafe partial bool BroadcastRPC(int id, SpanLite<byte> data, int channel, IPlayer exceptPeer = default, bool dispatchEvents = true);
 
     /// <summary>
-    /// Gets network statistics for a specific player or the entire network.
+    /// Gets network statistics for a specific player.
     /// </summary>
     /// <param name="player">The player to get statistics for, or <c>default</c> for the entire network.</param>
     /// <returns>The network statistics.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial NetworkStats GetStatistics(IPlayer player = default);
+    /// <safety>The player must not have been destroyed by open.mp.</safety>
+    public unsafe partial NetworkStats GetStatistics(IPlayer player);
+
+    /// <summary>
+    /// Gets statistics for the entire network.
+    /// </summary>
+    /// <returns>The network statistics.</returns>
+    public NetworkStats GetStatistics()
+    {
+        unsafe
+        {
+            return GetStatistics(default);
+        }
+    }
 
     /// <summary>
     /// Gets the last ping for a peer on this network.
@@ -112,47 +120,205 @@ public readonly partial struct INetwork
     /// </summary>
     /// <param name="entry">The ban entry containing details about the ban.</param>
     /// <param name="expire">The duration of the ban before it expires.</param>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void Ban(BanEntry entry, [MarshalUsing(typeof(MillisecondsMarshaller))] TimeSpan expire);
+    public partial void Ban(BanEntry entry, [MarshalUsing(typeof(MillisecondsMarshaller))] TimeSpan expire);
 
     /// <summary>
     /// Unbans a peer from the network.
     /// </summary>
     /// <param name="entry">The ban entry to remove.</param>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void Unban(BanEntry entry);
+    public partial void Unban(BanEntry entry);
 
     /// <summary>
     /// Updates server parameters.
     /// </summary>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void Update();
+    public partial void Update();
 
     /// <summary>
     /// Gets the dispatcher which dispatches incoming network events bound to a specific RPC ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for incoming RPC events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerRPCInEventDispatcher();
+    public partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerRPCInEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches incoming network events bound to a specific packet ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for incoming packet events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerPacketInEventDispatcher();
+    public partial IIndexedEventDispatcher<ISingleNetworkInEventHandler> GetPerPacketInEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches outgoing network events bound to a specific RPC ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for outgoing RPC events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerRPCOutEventDispatcher();
+    public partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerRPCOutEventDispatcher();
 
     /// <summary>
     /// Gets the dispatcher which dispatches outgoing network events bound to a specific packet ID.
     /// </summary>
     /// <returns>An indexed event dispatcher for outgoing packet events.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerPacketOutEventDispatcher();
+    public partial IIndexedEventDispatcher<ISingleNetworkOutEventHandler> GetPerPacketOutEventDispatcher();
+
+    /// <summary>
+    /// Sends a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="peer">The network peer to send to.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe bool SendPacket(IPlayer peer, ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return SendPacket(peer, new SpanLite<byte>(pointer, buffer.Length * 8), channel, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    public bool BroadcastPacket(ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return BroadcastPacket(new SpanLite<byte>(pointer, buffer.Length * 8), channel, default, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a packet with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="skipFrom">The player to exclude.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe bool BroadcastPacket(ReadOnlySpan<byte> data, int channel, IPlayer skipFrom, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return BroadcastPacket(new SpanLite<byte>(pointer, buffer.Length * 8), channel, skipFrom, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sends a RPC with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="peer">The network peer to send to.</param>
+    /// <param name="id">The RPC ID.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe bool SendRPC(IPlayer peer, int id, ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return SendRPC(peer, id, new SpanLite<byte>(pointer, buffer.Length * 8), channel, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a RPC with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="id">The RPC ID.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    public bool BroadcastRPC(int id, ReadOnlySpan<byte> data, int channel, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return BroadcastRPC(id, new SpanLite<byte>(pointer, buffer.Length * 8), channel, default, dispatchEvents);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Broadcasts a RPC with whole bytes of data.
+    /// </summary>
+    /// <remarks>
+    /// Sends a copy of <paramref name="data" />. Use the overload which takes a <c>SpanLite&lt;byte&gt;</c> to send a number
+    /// of bits.
+    /// </remarks>
+    /// <param name="id">The RPC ID.</param>
+    /// <param name="data">The data to send.</param>
+    /// <param name="channel">The channel to use, less than 32.</param>
+    /// <param name="skipFrom">The player to exclude.</param>
+    /// <param name="dispatchEvents">Whether to dispatch events.</param>
+    /// <returns><c>true</c> if the data was sent; otherwise, <c>false</c>.</returns>
+    /// <safety>The players which are passed in, and the player the method is called on, must not have been destroyed by
+    /// open.mp.</safety>
+    public unsafe bool BroadcastRPC(int id, ReadOnlySpan<byte> data, int channel, IPlayer skipFrom, bool dispatchEvents = true)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)channel, 32u, nameof(channel));
+
+        var buffer = data.ToArray();
+        unsafe
+        {
+            fixed (byte* pointer = buffer)
+            {
+                return BroadcastRPC(id, new SpanLite<byte>(pointer, buffer.Length * 8), channel, skipFrom, dispatchEvents);
+            }
+        }
+    }
 }

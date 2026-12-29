@@ -163,14 +163,8 @@ public sealed class StartupContext : IStartupContext
         // handlers may still use the component
         ComponentFreed?.Invoke(this, component);
 
-        // IComponent is not the first base of INPCComponent, so that component has a different handle
-        var npcs = ComponentList.QueryComponent<INPCComponent>();
-        if (npcs.HasValue && (IComponent)npcs == component)
-        {
-            HandleGuard.MarkFreed(npcs.Handle);
-        }
-
-        HandleGuard.MarkFreed(component.Handle);
+        // the component, its dispatchers and its network
+        HandleGuard.MarkFreed([component.Handle, .. ComponentOwnedHandles.Get(ComponentList, component)]);
     }
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

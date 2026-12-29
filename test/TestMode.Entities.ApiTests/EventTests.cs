@@ -179,10 +179,7 @@ public class EventTests : TestBase, IAsyncLifetime
     {
         var vehicle = CreateVehicle();
 
-        unsafe
-        {
-            _npc.PutInVehicle(vehicle, 0);
-        }
+        _npc.PutInVehicle(vehicle, 0);
         await WaitForState(PlayerState.Driving);
         await EventRecorder.WaitFor("OnVehicleStreamIn", vehicle, x => Equals(x[1], _player));
 
@@ -201,10 +198,7 @@ public class EventTests : TestBase, IAsyncLifetime
         // The server ignores entering a vehicle which is not streamed in for the NPC.
         await EventRecorder.WaitFor("OnVehicleStreamIn", vehicle, x => Equals(x[1], _player));
 
-        unsafe
-        {
-            _npc.EnterVehicle(vehicle, seat, NPCMoveType.Sprint);
-        }
+        _npc.EnterVehicle(vehicle, seat, NPCMoveType.Sprint);
         var entered = await EventRecorder.WaitFor("OnPlayerEnterVehicle", _player);
         await WaitForState(state);
 

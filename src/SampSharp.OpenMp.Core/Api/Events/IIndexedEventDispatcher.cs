@@ -20,10 +20,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// Gets the number of event handlers registered.
     /// </summary>
     /// <returns>The number of registered event handlers.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe int Count()
+    public int Count()
     {
         HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.Count");
+        HandleGuard.ThrowIfFreed(_handle, "IIndexedEventDispatcher.Count");
 
         unsafe
         {
@@ -36,10 +36,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// </summary>
     /// <param name="index">The index to get the number of event handlers for.</param>
     /// <returns>The number of registered event handlers.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe int Count(int index)
+    public int Count(int index)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.Count");
+        HandleGuard.ThrowIfFreed(_handle, "IIndexedEventDispatcher.Count");
 
         unsafe
         {
@@ -54,10 +54,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <param name="index">The index for which to add the handler.</param>
     /// <param name="priority">The priority at which the handler should receive the events.</param>
     /// <returns><see langword="true" /> if the event handler was added; otherwise, <see langword="false" />.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe bool AddEventHandler(T handler, int index, EventPriority priority = EventPriority.Default)
+    public bool AddEventHandler(T handler, int index, EventPriority priority = EventPriority.Default)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.AddEventHandler");
+        HandleGuard.ThrowIfFreed(_handle, "IIndexedEventDispatcher.AddEventHandler");
 
         var dispatcher = _handle;
         unsafe
@@ -72,10 +72,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <param name="handler">The event handler to remove.</param>
     /// <param name="index">The index from which to remove the handler.</param>
     /// <returns><see langword="true" /> if the event handler was removed; otherwise, <see langword="false" />.</returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe bool RemoveEventHandler(T handler, int index)
+    public bool RemoveEventHandler(T handler, int index)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.RemoveEventHandler");
+        HandleGuard.ThrowIfFreed(_handle, "IIndexedEventDispatcher.RemoveEventHandler");
 
         var reference = T.Marshaller.Marshal(handler);
         var handlerHandle = reference.Handle;
@@ -108,10 +108,10 @@ public readonly struct IIndexedEventDispatcher<T> : IUnmanagedInterface where T 
     /// <see langword="true" /> if handler is registered with this event dispatcher at the given index;
     /// otherwise <see langword="false" />.
     /// </returns>
-    /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe bool HasEventHandler(T handler, int index, out EventPriority priority)
+    public bool HasEventHandler(T handler, int index, out EventPriority priority)
     {
         HandleGuard.ThrowIfEmpty(_handle, "IIndexedEventDispatcher.HasEventHandler");
+        HandleGuard.ThrowIfFreed(_handle, "IIndexedEventDispatcher.HasEventHandler");
 
         var handlerHandle = T.Marshaller.Marshal(handler).Handle;
         priority = default;
