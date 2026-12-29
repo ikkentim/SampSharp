@@ -15,6 +15,7 @@
 
 #include "coreclr_app.h"
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <cstring>
 #include <string.h>
@@ -22,6 +23,8 @@
 #include <filesystem>
 #include <limits.h>
 #include <fstream>
+#include <map>
+#include <sstream>
 #include <vector>
 #include <set>
 #include <string>
@@ -102,8 +105,8 @@ int coreclr_app::initialize(const char *clr_dir_c, const char* exe_path,
     tpa_list = abs_exe_path_;
     tpa_list.append(TPA_DELIMITER);
 
+    add_deps_to_tpa(abs_exe_path_, clr_dir, tpa_list);
     construct_tpa(clr_dir.c_str(), tpa_list);
-    add_deps_to_tpa(abs_exe_path_, tpa_list);
 
     // Construct native search directory paths
     std::string plugins_dir = absolute(std::filesystem::path("plugins")).string();
@@ -418,90 +421,92 @@ int coreclr_app::construct_tpa(const char *directory, std::string &tpa_list) {
     return 0;
 }
 
-void coreclr_app::add_deps_to_tpa(std::string abs_exe_path,
-    std::string &tpa_list) {
-    if(std::filesystem::path(abs_exe_path).extension() != ".dll") {
-        return;
+namespace {
+    // Assembly and file version of an assembly, comparable with the < operator
+    using assembly_version = std::pair<std::array<int, 4>, std::array<int, 4>>;
+
+    std::array<int, 4> parse_version(const nlohmann::json &asset, const char *key) {
+        std::array<int, 4> result{};
+
+        const auto value = asset.find(key);
+        if(value != asset.end() && value->is_string()) {
+            std::istringstream stream(value->get<std::string>());
+            std::string part;
+            for(size_t i = 0; i < result.size() && std::getline(stream, part, '.'); i++) {
+                result[i] = std::atoi(part.c_str());
+            }
+        }
+
+        return result;
     }
 
-    std::filesystem::path runtimeconfig_path_p;
-    std::string runtimeconfig_path;
-    std::string deps_path;
+    // Reads the runtime assemblies listed in a .deps.json file, by file name
+    std::map<std::string, assembly_version> read_deps(const std::filesystem::path &path) {
+        std::map<std::string, assembly_version> result;
 
-    // Find runtime config
-    runtimeconfig_path_p = abs_exe_path;
-    runtimeconfig_path_p = runtimeconfig_path_p.replace_extension(".runtimeconfig.dev.json");
+        std::ifstream stream(path);
+        if(!stream) {
+            log_debug("deps file not found: %s", path.string().c_str());
+            return result;
+        }
 
-    if(!exists(runtimeconfig_path_p)) {
-    runtimeconfig_path_p = abs_exe_path;
-    runtimeconfig_path_p = runtimeconfig_path_p.replace_extension(".runtimeconfig.json");
+        const auto deps = nlohmann::json::parse(stream, nullptr, false);
+        if(!deps.is_object() || !deps.contains("targets") || !deps["targets"].is_object()) {
+            log_warning("Invalid deps file: %s", path.string().c_str());
+            return result;
+        }
+
+        for(const auto &target : deps["targets"]) {
+            for(const auto &library : target) {
+                if(!library.is_object() || !library.contains("runtime")) {
+                    continue;
+                }
+
+                for(const auto &asset : library["runtime"].items()) {
+                    if(!asset.value().is_object()) {
+                        continue;
+                    }
+
+                    const std::string name = std::filesystem::path(asset.key()).filename().string();
+
+                    result[name] = {
+                        parse_version(asset.value(), "assemblyVersion"),
+                        parse_version(asset.value(), "fileVersion")
+                    };
+                }
+            }
+        }
+
+        return result;
     }
-    
-    if(!exists(runtimeconfig_path_p)) {
-        return;
-    }
+}
 
-    runtimeconfig_path = runtimeconfig_path_p.string();
+// The runtime loads the first entry in the TPA list for every assembly name. This adds the assemblies of the game mode
+// which are newer than the ones shipped with the runtime, and must be called before the runtime directory is added.
+void coreclr_app::add_deps_to_tpa(const std::string &abs_exe_path, const std::string &clr_dir, std::string &tpa_list) {
+    std::filesystem::path deps_path(abs_exe_path);
+    deps_path.replace_extension(".deps.json");
 
-    // Find deps file
-    std::filesystem::path deps_path_p(abs_exe_path);
-    deps_path_p = deps_path_p.replace_extension(".deps.json");
+    const auto app_assemblies = read_deps(deps_path);
+    const auto runtime_assemblies = read_deps(std::filesystem::path(clr_dir) / "Microsoft.NETCore.App.deps.json");
 
-    if(!exists(deps_path_p)) {
-        return;
-    }
+    const std::filesystem::path app_dir = std::filesystem::path(abs_exe_path).parent_path();
 
-    deps_path = deps_path_p.string();
-
-    log_debug("runtimeconfig path: %s", runtimeconfig_path.c_str());
-    log_debug("deps path: %s", deps_path.c_str());
-
-    // Read files
-    std::ifstream runtimeconfig_stream(runtimeconfig_path);
-    std::string runtimeconfig_json;
-
-    runtimeconfig_stream.seekg(0, std::ios::end);   
-    runtimeconfig_json.reserve((size_t)runtimeconfig_stream.tellg());
-    runtimeconfig_stream.seekg(0, std::ios::beg);
-
-    runtimeconfig_json.assign(
-        std::istreambuf_iterator<char>(runtimeconfig_stream),
-        std::istreambuf_iterator<char>());
-
-    runtimeconfig_stream.close();
-
-    std::ifstream deps_stream(deps_path);
-    std::string deps_json;
-
-    deps_stream.seekg(0, std::ios::end);   
-    deps_json.reserve((size_t)deps_stream.tellg());
-    deps_stream.seekg(0, std::ios::beg);
-
-    deps_json.assign(
-        std::istreambuf_iterator<char>(deps_stream),
-        std::istreambuf_iterator<char>());
-
-    deps_stream.close();
-
-    // Find probing paths
-    
-    nlohmann::json runtimeconfig = nlohmann::json::parse(runtimeconfig_json);
-    
-    std::vector<std::string> probing_paths;
-    
-    auto probes = runtimeconfig["runtimeOptions"]["additionalProbingPaths"];
-    for (auto it = probes.begin(); it != probes.end(); ++it) {
-        if(!it.value().is_string()) {
+    for(const auto &[name, version] : app_assemblies) {
+        const auto runtime_assembly = runtime_assemblies.find(name);
+        if(runtime_assembly == runtime_assemblies.end() || version <= runtime_assembly->second) {
             continue;
         }
 
-        std::string path = it.value().get<std::string>();
-        
-        if(is_directory(std::filesystem::path(path))) {
-            probing_paths.push_back(path);
-
-            log_debug("Probe path found: %s", path.c_str());
+        const std::filesystem::path path = app_dir / name;
+        if(!exists(path)) {
+            continue;
         }
+
+        log_debug("Using newer assembly from game mode: %s", name.c_str());
+
+        tpa_list.append(path.string());
+        tpa_list.append(TPA_DELIMITER);
     }
 }
 
