@@ -26,6 +26,12 @@ permissions:
   contents: read
   packages: write
 
+# A new push to a pull request cancels the run of the previous one. Other runs have a group of their own.
+# The group is not named after github.workflow, which is the caller's name when release.yml calls this workflow.
+concurrency:
+  group: docker-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   image:
     runs-on: ubuntu-latest
