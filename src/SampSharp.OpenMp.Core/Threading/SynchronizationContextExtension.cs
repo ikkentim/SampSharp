@@ -17,10 +17,7 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
         _core = core;
         _active = this;
 
-        unsafe
-        {
-            core.GetEventDispatcher().AddEventHandler(this);
-        }
+        core.GetEventDispatcher().AddEventHandler(this);
 
         SynchronizationContext.SetSynchronizationContext(_context);
     }
@@ -65,9 +62,6 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
         
         SynchronizationContext.SetSynchronizationContext(null);
 
-        unsafe
-        {
-            _core.GetEventDispatcher().RemoveEventHandler(this);
-        }
+        _core.GetEventDispatcher().RemoveEventHandler(this);
     }
 }

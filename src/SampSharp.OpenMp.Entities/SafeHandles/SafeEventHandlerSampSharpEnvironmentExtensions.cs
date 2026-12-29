@@ -39,12 +39,9 @@ public static class SafeEventHandlerSampSharpEnvironmentExtensions
                 return null;
             }
 
-            unsafe
+            if (!dispatcher.AddEventHandler(handler, priority))
             {
-                if (!dispatcher.AddEventHandler(handler, priority))
-                {
-                    return null;
-                }
+                return null;
             }
 
             return new SafeEventHandlerRegistration<TComponent, TEventHandler>(component, handler, dispatcherProvider);
@@ -99,12 +96,9 @@ public static class SafeEventHandlerSampSharpEnvironmentExtensions
                 return null;
             }
 
-            unsafe
+            if (!dispatcher.AddEventHandler(handler, priority))
             {
-                if (!dispatcher.AddEventHandler(handler, priority))
-                {
-                    return null;
-                }
+                return null;
             }
 
             return new SafeEventHandlerRegistration<TEventHandler>(environment, handler, dispatcherProvider);

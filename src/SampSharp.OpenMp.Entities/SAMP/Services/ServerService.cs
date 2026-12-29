@@ -168,12 +168,9 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
         ArgumentNullException.ThrowIfNull(ipAddress);
 
         var entry = new BanEntry(ipAddress);
-        unsafe
+        foreach (var network in Core.GetNetworks())
         {
-            foreach (var network in Core.GetNetworks())
-            {
-                network.Ban(entry, time);
-            }
+            network.Ban(entry, time);
         }
     }
 
@@ -439,12 +436,9 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
     public void UnBlockIpAddress(string ipAddress)
     {
         var entry = new BanEntry(ipAddress);
-        unsafe
+        foreach (var network in Core.GetNetworks())
         {
-            foreach (var network in Core.GetNetworks())
-            {
-                network.Unban(entry);
-            }
+            network.Unban(entry);
         }
     }
 
