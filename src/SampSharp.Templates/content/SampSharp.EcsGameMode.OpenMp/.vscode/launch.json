@@ -12,10 +12,10 @@
       "cwd": "${workspaceFolder}/bin/openmp",
       "args": [
         "-c", "sampsharp.directory=${workspaceFolder}/bin/Debug/net10.0",
-        "-c", "sampsharp.assembly=Company.GameMode"
+        "-c", "sampsharp.assembly=Company.GameMode",
+        // Takes precedence over sampsharp.environment in config.json
+        "-c", "sampsharp.environment=Development"
       ],
-      // The environment if config.json has no sampsharp.environment
-      "env": { "DOTNET_ENVIRONMENT": "Development" },
       "console": "integratedTerminal"
     }
   ]
