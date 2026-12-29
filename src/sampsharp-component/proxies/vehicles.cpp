@@ -146,7 +146,3 @@ PROXY(IPlayerVehicleData, int, getSeat);
 PROXY(IPlayerVehicleData, bool, isInModShop);
 PROXY(IPlayerVehicleData, bool, isInDriveByMode);
 PROXY(IPlayerVehicleData, bool, isCuffed);
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/vehicles.inl"
-#endif

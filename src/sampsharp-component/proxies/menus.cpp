@@ -32,7 +32,3 @@ PROXY_EVENT_HANDLER(MenuEventHandler)
     PROXY_EVENT(void, onPlayerSelectedMenuRow, IPlayer&, MenuRow)
     PROXY_EVENT(void, onPlayerExitedMenu, IPlayer&)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/menus.inl"
-#endif

@@ -19,7 +19,3 @@ PROXY_EVENT_HANDLER(ClassEventHandler)
 {
     PROXY_EVENT(bool, onPlayerRequestClass, IPlayer&, unsigned int)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/classes.inl"
-#endif

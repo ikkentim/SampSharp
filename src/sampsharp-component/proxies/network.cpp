@@ -57,6 +57,5 @@ PROXY(INetworkQueryExtension, bool, removeRule, StringView)
 PROXY(INetworkQueryExtension, bool, isValidRule, StringView)
 
 #ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/network.inl"
 #include "../abi-tests/network-data.inl"
 #endif

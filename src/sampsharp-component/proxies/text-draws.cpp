@@ -70,7 +70,3 @@ PROXY(IPlayerTextDrawData, void, endSelection);
 PROXY(IPlayerTextDrawData, IPlayerTextDraw*, create, Vector2, StringView);
 PROXY_OVERLOAD(IPlayerTextDrawData, IPlayerTextDraw*, create, _model, Vector2, int);
 PROXY_CAST_NAMED(IPlayerTextDrawData, IPlayerTextDrawData, IPool<IPlayerTextDraw>, IPool);
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/text-draws.inl"
-#endif

@@ -49,7 +49,3 @@ PROXY_EVENT_HANDLER(CoreEventHandler)
 {
     PROXY_EVENT(void, onTick, Microseconds, TimePoint)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/core.inl"
-#endif

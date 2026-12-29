@@ -21,7 +21,3 @@ PROXY_EVENT_HANDLER(PlayerModelsEventHandler)
     PROXY_EVENT(void, onPlayerFinishedDownloading, IPlayer&)
     PROXY_EVENT(bool, onPlayerRequestDownload, IPlayer&, ModelDownloadType, uint32_t)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/custom-models.inl"
-#endif

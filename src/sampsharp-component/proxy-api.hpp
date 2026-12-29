@@ -12,15 +12,19 @@
 
 #ifdef SAMPSHARP_ABI_TESTS
 #include "abi-tests/signature.hpp"
+#include "abi-tests/events.hpp"
 #else
 #define ABI_SIGNATURE(name)
+#define ABI_EVENT_BASE
+#define ABI_EVENT(name)
+#define ABI_EVENT_HANDLER(handler_type)
 #endif
 
 //
 // Proxy signatures.
 //
-// The exports are in proxies/, one file per component of the SDK. Databases, Pawn, Timers, Unicode and Variables are not
-// proxied.
+// The exports are in proxies/, one file per component of the SDK. Databases, Pawn, Timers, Unicode and Variables are
+// not proxied.
 //
 // The types listed in a PROXY() macro are the ABI contract with the C# declaration, not a copy of the open.mp SDK
 // signature. The proxy translates between the two; the compiler handles the call into the SDK.
@@ -222,7 +226,7 @@ namespace sampsharp
     // in the order of the events. C# passes the callbacks in the same order.
     //
 
-    struct event_handler_base
+    struct event_handler_base ABI_EVENT_BASE
     {
         std::vector<void**> slots;
 
@@ -345,10 +349,8 @@ namespace sampsharp
 #define PROXY_INDEXED_EVENT_DISPATCHER(type_subject, type_handler, method)                                             \
     PROXY(type_subject, IIndexedEventDispatcher<type_handler>&, method);
 
-/// event handler proxy class and the functions for creating and destroying it. Followed by the class body with a
-/// PROXY_EVENT for every event, in the order of the C# interface, and a semicolon. The class is incomplete where the
-/// functions use it, which is why they go through a template: it is instantiated after the class.
-#define PROXY_EVENT_HANDLER(handler_type)                                                                              \
+/// PROXY_EVENT_HANDLER with the implemented class as an argument, for a handler which is a template
+#define PROXY_EVENT_HANDLER_FOR(handler_type, handler_class)                                                           \
     class handler_type##Impl;                                                                                          \
     extern "C" SDK_EXPORT handler_type##Impl* __CDECL handler_type##Impl_create(void** callbacks, int count)           \
     {                                                                                                                  \
@@ -360,7 +362,13 @@ namespace sampsharp
     }                                                                                                                  \
     ABI_SIGNATURE(handler_type##Impl_create)                                                                           \
     ABI_SIGNATURE(handler_type##Impl_delete)                                                                           \
-    class handler_type##Impl final : public ::sampsharp::event_handler_base, handler_type
+    ABI_EVENT_HANDLER(handler_type)                                                                                    \
+    class handler_type##Impl final : public ::sampsharp::event_handler_base, handler_class
+
+/// event handler proxy class and the functions for creating and destroying it. Followed by the class body with a
+/// PROXY_EVENT for every event, in the order of the C# interface, and a semicolon. The class is incomplete where the
+/// functions use it, which is why they go through a template: it is instantiated after the class.
+#define PROXY_EVENT_HANDLER(handler_type) PROXY_EVENT_HANDLER_FOR(handler_type, handler_type)
 
 /// event handler function in event handler proxy class
 #define PROXY_EVENT(type_return, name, ...)                                                                            \
@@ -368,6 +376,7 @@ private:                                                                        
     typedef type_return(API_CALLTYPE* name##_fn)(SAMPSHARP_DECL(__VA_ARGS__));                                         \
     void* name##_ = nullptr;                                                                                           \
     bool name##_added_ = add_slot(name##_);                                                                            \
+    ABI_EVENT(name)                                                                                                    \
                                                                                                                        \
 public:                                                                                                                \
     type_return name(SAMPSHARP_DECL(__VA_ARGS__)) override                                                             \

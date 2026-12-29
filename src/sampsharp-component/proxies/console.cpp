@@ -19,7 +19,3 @@ PROXY_EVENT_HANDLER(ConsoleEventHandler)
 
 PROXY(IPlayerConsoleData, bool, hasConsoleAccess);
 PROXY(IPlayerConsoleData, void, setConsoleAccessibility, bool);
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/console.inl"
-#endif

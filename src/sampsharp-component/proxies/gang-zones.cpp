@@ -47,7 +47,3 @@ PROXY(IPlayerGangZoneData, int, fromClientID, int);
 PROXY(IPlayerGangZoneData, void, releaseClientID, int);
 PROXY(IPlayerGangZoneData, int, reserveClientID);
 PROXY(IPlayerGangZoneData, void, setClientID, int, int);
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/gang-zones.inl"
-#endif

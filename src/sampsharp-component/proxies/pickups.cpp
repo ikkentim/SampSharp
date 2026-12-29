@@ -41,7 +41,3 @@ PROXY(IPlayerPickupData, int, fromClientID, int);
 PROXY(IPlayerPickupData, void, releaseClientID, int);
 PROXY(IPlayerPickupData, int, reserveClientID);
 PROXY(IPlayerPickupData, void, setClientID, int, int);
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/pickups.inl"
-#endif

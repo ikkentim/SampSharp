@@ -15,9 +15,9 @@ On Linux, omit `-T ClangCL` and `--config`, add `-DCMAKE_BUILD_TYPE=RelWithDebIn
 
 ## Coverage
 
-Every callback of every `[OpenMpEventHandler]` interface is invoked. A new callback needs one `ABI_EVENT` line in
-`src/sampsharp-component/abi-tests/events/`, in the file of its component; a new parameter type needs a value in
-`arguments.hpp` and the matching description in `ExpectedValues.cs`.
+Every callback of every `[OpenMpEventHandler]` interface is invoked. The proxy macros add the test exports themselves
+(`src/sampsharp-component/abi-tests/events.hpp`), so a new callback needs nothing extra; a new parameter type needs a
+value in `arguments.hpp` and the matching description in `ExpectedValues.cs`.
 
 Not covered: calls from C# to open.mp, whether open.mp raises the events, and the registration with the event
 dispatchers. Entity arguments are fake addresses, so only the pointer is verified.

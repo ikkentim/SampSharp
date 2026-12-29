@@ -59,7 +59,3 @@ PROXY(IPlayerObjectData, bool, editingObject);
 PROXY(IPlayerObjectData, void, editAttachedObject, int);
 PROXY(IPlayerObjectData, ObjectEditingType, getEditingType);
 PROXY_CAST_NAMED(IPlayerObjectData, IPlayerObjectData, IPool<IPlayerObject>, IPool);
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/objects.inl"
-#endif

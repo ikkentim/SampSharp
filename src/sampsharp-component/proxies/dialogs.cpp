@@ -14,7 +14,3 @@ PROXY_EVENT_HANDLER(PlayerDialogEventHandler)
 {
     PROXY_EVENT(void, onDialogResponse, IPlayer&, int, DialogResponse, int, StringView)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/dialogs.inl"
-#endif

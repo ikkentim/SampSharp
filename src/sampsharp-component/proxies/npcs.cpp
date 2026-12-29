@@ -187,7 +187,3 @@ PROXY_EVENT_HANDLER(NPCEventHandler)
     PROXY_EVENT(void, onNPCFinishMovePathPoint, INPC&, int, int)
     PROXY_EVENT(void, onNPCFinishMovePath, INPC&, int)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/npcs.inl"
-#endif

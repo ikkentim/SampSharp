@@ -252,7 +252,3 @@ PROXY_EVENT_HANDLER(PlayerUpdateEventHandler)
 };
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PoolEventHandler<IPlayer>, getPoolEventDispatcher);
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/player.inl"
-#endif

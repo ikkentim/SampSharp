@@ -28,7 +28,3 @@ PROXY_EVENT_HANDLER(ActorEventHandler)
     PROXY_EVENT(void, onActorStreamOut, IActor&, IPlayer&)
     PROXY_EVENT(void, onActorStreamIn, IActor&, IPlayer&)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/actors.inl"
-#endif

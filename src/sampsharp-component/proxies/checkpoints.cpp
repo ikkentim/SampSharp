@@ -31,7 +31,3 @@ PROXY_EVENT_HANDLER(PlayerCheckpointEventHandler)
     PROXY_EVENT(void, onPlayerEnterRaceCheckpoint, IPlayer&)
     PROXY_EVENT(void, onPlayerLeaveRaceCheckpoint, IPlayer&)
 };
-
-#ifdef SAMPSHARP_ABI_TESTS
-#include "../abi-tests/events/checkpoints.inl"
-#endif
