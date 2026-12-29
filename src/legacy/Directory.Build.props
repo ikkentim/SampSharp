@@ -50,7 +50,7 @@
   <PropertyGroup Label="Configure default package info" Condition="'$(IsLibrary)' == 'True'">
     <PackageProjectUrl>https://github.com/ikkentim/SampSharp</PackageProjectUrl>
     <PackageIcon>sampsharp.png</PackageIcon>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageTags>gta samp sampsharp</PackageTags>
     <PackageId>$(AssemblyName)</PackageId>
     <Product>$(AssemblyName)</Product>

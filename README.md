@@ -129,3 +129,9 @@ Artifacts are placed in `build/artifacts/`. Pass `--version=<version>` to set th
 - **CMake 3.19+** (for building the x86 plugin)
 - **Visual Studio 2026 with C++ workload** (Windows)
 - **gcc/g++ with 32-bit support** (Linux: `gcc-multilib g++-multilib cmake`)
+
+## License
+
+SampSharp is licensed under the [Apache License 2.0](LICENSE). Third-party code, such as that in `external/`, keeps its own license.
+
+Some NuGet packages declare the MIT license in their metadata: versions 0.10.0-alpha1 through 0.12.0 of the SA-MP packages, and versions 1.0.0-prerelease1 through 1.0.0-prerelease3 of the open.mp packages.
