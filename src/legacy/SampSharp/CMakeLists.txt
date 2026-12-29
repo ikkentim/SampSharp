@@ -61,7 +61,10 @@ target_include_directories(SampSharp SYSTEM PRIVATE
 )
 
 # Third-party source
-set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/includes/sampgdk/sampgdk.c" PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/includes/sampgdk/sampgdk.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/includes/sdk/amxplugin.cpp"
+    PROPERTIES COMPILE_OPTIONS "-w")
 
 # Compiler definitions
 target_compile_definitions(SampSharp PRIVATE
