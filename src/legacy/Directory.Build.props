@@ -14,6 +14,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <!-- The legacy libraries stay on net6.0, so that they run with the 32-bit runtime on Linux -->
+  <PropertyGroup>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+
   <!-- Output paths -->
   <PropertyGroup>
     <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\build\bin\$(MSBuildProjectName)\</BaseOutputPath>
@@ -86,7 +91,8 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsLibrary)' == 'True'">
+  <!-- Source Link is part of the .NET 8 SDK and later. The package is older and warns about submodules which are not checked out -->
+  <ItemGroup Condition="'$(IsLibrary)' == 'True' And $([MSBuild]::VersionLessThan('$(NETCoreSdkVersion)', '8.0'))">
     <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
   </ItemGroup>
 

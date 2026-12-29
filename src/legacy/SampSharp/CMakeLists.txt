@@ -53,12 +53,15 @@ else()
     )
 endif()
 
-# Include directories
-target_include_directories(SampSharp PRIVATE
+# Include directories. These are third-party headers, SYSTEM hides their warnings.
+target_include_directories(SampSharp SYSTEM PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/includes"
     "${CMAKE_CURRENT_SOURCE_DIR}/includes/sdk"
     "${CMAKE_CURRENT_SOURCE_DIR}/includes/sdk/amx"
 )
+
+# Third-party source
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/includes/sampgdk/sampgdk.c" PROPERTIES COMPILE_OPTIONS "-w")
 
 # Compiler definitions
 target_compile_definitions(SampSharp PRIVATE
@@ -69,7 +72,7 @@ target_compile_definitions(SampSharp PRIVATE
 
 if(UNIX AND NOT APPLE)
     target_compile_definitions(SampSharp PRIVATE LINUX _GNU_SOURCE)
-    target_compile_options(SampSharp PRIVATE -m32 -fPIC -fvisibility=hidden -fvisibility-inlines-hidden)
+    target_compile_options(SampSharp PRIVATE -m32 -fPIC -fvisibility=hidden $<$<COMPILE_LANGUAGE:CXX>:-fvisibility-inlines-hidden>)
     target_link_options(SampSharp PRIVATE -m32)
 endif()
 

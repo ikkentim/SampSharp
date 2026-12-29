@@ -107,7 +107,7 @@ bool locator::detect_lib(fs::path& result, const std::string& path_hint, const s
     const auto runtime = getenv("SAMPSHARP_RUNTIME");
 
     return
-        runtime && strlen(runtime) > 0 && detect_lib_recursive(result, fs::path(runtime), lib) ||
+        (runtime && strlen(runtime) > 0 && detect_lib_recursive(result, fs::path(runtime), lib)) ||
         detect_lib_recursive(result, fs::path("runtime"), lib) ||
         detect_lib_recursive(result, fs::path("dotnet"), lib);
 }

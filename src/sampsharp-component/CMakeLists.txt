@@ -5,7 +5,23 @@ set(CMAKE_CXX_STANDARD 17)
 
 # The SDK bundles a glm which declares a minimum older than 3.5, which CMake 4 no longer accepts.
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
-add_subdirectory("../../external/sdk" "${CMAKE_BINARY_DIR}/external/sdk")
+
+# Hide warnings which can only be fixed in the SDK: deprecated CMake minimums, and (with CMake 3.25+) warnings in its headers
+if(COMMAND cmake_diagnostic) # CMake 4.4+
+    cmake_diagnostic(PUSH)
+    cmake_diagnostic(SET CMD_DEPRECATED IGNORE)
+else()
+    set(CMAKE_WARN_DEPRECATED OFF)
+endif()
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.25)
+    set(SDK_SYSTEM SYSTEM)
+endif()
+add_subdirectory("../../external/sdk" "${CMAKE_BINARY_DIR}/external/sdk" ${SDK_SYSTEM})
+if(COMMAND cmake_diagnostic)
+    cmake_diagnostic(POP)
+else()
+    unset(CMAKE_WARN_DEPRECATED)
+endif()
 
 # NetworkBitStream. Pinned to the revision which the server release is built with, and linked against the same static
 # MSVC runtime as the component.
