@@ -85,7 +85,7 @@ Diagnostics `SASH0001`-`SASH0009` are defined in `AnalyzerIds.cs`. Register new 
 
 ## Building
 
-Requirements: .NET SDK 10, CMake 3.19+, and Visual Studio 2026 with the C++ workload (Windows) or gcc/g++ (Linux). Legacy needs .NET SDK 6.0 and, on Linux, 32-bit gcc/g++ support.
+Requirements: .NET SDK 10, CMake 3.19+, and Visual Studio 2026 with the C++ workload (Windows) or gcc/g++ (Linux). The legacy libraries target `net6.0` and `net10.0`; running their tests needs the .NET 6 runtime too. The legacy plugin needs 32-bit gcc/g++ support on Linux.
 
 Use `build.cmd` on Windows and `build.sh` on Linux:
 
