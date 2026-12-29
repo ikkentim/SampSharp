@@ -53,7 +53,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
-      checks: write
       pull-requests: write
 
     defaults:
@@ -120,7 +119,9 @@ jobs:
         with:
           files: build/test-results/ci/*.trx
           check_name: ABI and integration test results (Linux)
-          comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}
+          # A check run of this action can end up under another workflow; the results are in the job summary
+          check_run: false
+          comment_mode: ${{ github.event_name == 'pull_request' && 'failures' || 'off' }}
 
       - name: Publish test results (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
@@ -128,4 +129,6 @@ jobs:
         with:
           files: build/test-results/ci/*.trx
           check_name: ABI and integration test results (Windows${{ matrix.platform == 'win-x86' && ' x86' || '' }})
-          comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}
+          # A check run of this action can end up under another workflow; the results are in the job summary
+          check_run: false
+          comment_mode: ${{ github.event_name == 'pull_request' && 'failures' || 'off' }}
