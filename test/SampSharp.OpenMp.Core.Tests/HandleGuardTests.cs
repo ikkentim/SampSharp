@@ -3,6 +3,8 @@ using Xunit;
 
 namespace SampSharp.OpenMp.Core.Tests;
 
+// changes the static state of HandleGuard, so these tests must not run in parallel
+[Collection(nameof(HandleGuard))]
 public class HandleGuardTests : IDisposable
 {
     public void Dispose()
