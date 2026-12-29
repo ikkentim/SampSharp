@@ -140,8 +140,6 @@ public readonly partial struct IPlayerPool
     /// <param name="radius">The radius of the explosion.</param>
     public partial void CreateExplosionForAll(Vector3 vec, int type, float radius);
 
-    private partial void RequestPlayer(ref PeerNetworkData netData, ref PeerRequestParams parms, out Pair<NewConnectionResult, IPlayer> result);
-
     /// <summary>
     /// Requests a new player with the given network parameters.
     /// </summary>
@@ -150,7 +148,7 @@ public readonly partial struct IPlayerPool
     /// <returns>A tuple containing the result of the connection and the player instance.</returns>
     public (NewConnectionResult, IPlayer) RequestPlayer(ref PeerNetworkData netData, ref PeerRequestParams parms)
     {
-        RequestPlayer(ref netData, ref parms, out var result);
+        var result = RequestPlayerNative(ref netData, ref parms);
         return result;
     }
 
@@ -199,13 +197,7 @@ public readonly partial struct IPlayerPool
     /// </summary>
     /// <param name="pid">The player ID.</param>
     /// <returns>The default colour.</returns>
-    public Colour GetDefaultColour(int pid)
-    {
-        GetDefaultColour(pid, out var result);
-        return result;
-    }
-
-    private partial void GetDefaultColour(int pid, out Colour result);
+    public partial Colour GetDefaultColour(int pid);
 
     /// <summary>
     /// Converts this instance to a read-only player pool.
@@ -215,4 +207,7 @@ public readonly partial struct IPlayerPool
     {
         return (IReadOnlyPool<IPlayer>)this;
     }
+
+    [OpenMpApiFunction("requestPlayer")]
+    private partial Pair<NewConnectionResult, IPlayer> RequestPlayerNative(ref PeerNetworkData netData, ref PeerRequestParams parms);
 }

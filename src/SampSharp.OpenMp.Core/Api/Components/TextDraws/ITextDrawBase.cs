@@ -9,17 +9,11 @@ namespace SampSharp.OpenMp.Core.Api;
 [OpenMpApi(typeof(IExtensible), typeof(IIDProvider))]
 public readonly partial struct ITextDrawBase
 {
-    private partial void GetPosition(out Vector2 position);
-
     /// <summary>
     /// Gets the position of the textdraw.
     /// </summary>
     /// <returns>The position of the textdraw.</returns>
-    public Vector2 GetPosition()
-    {
-        GetPosition(out var result);
-        return result;
-    }
+    public partial Vector2 GetPosition();
 
     /// <summary>
     /// Sets the position of the textdraw.
@@ -46,17 +40,12 @@ public readonly partial struct ITextDrawBase
     /// <param name="size">The new letter size.</param>
     /// <returns>This instance for chaining.</returns>
     public partial ITextDrawBase SetLetterSize(Vector2 size);
-    private partial void GetLetterSize(out Vector2 size);
 
     /// <summary>
     /// Gets the size of the textdraw's letters.
     /// </summary>
     /// <returns>The size of the textdraw's letters.</returns>
-    public Vector2 GetLetterSize()
-    {
-        GetLetterSize(out var result);
-        return result;
-    }
+    public partial Vector2 GetLetterSize();
 
     /// <summary>
     /// Sets the size of the textdraw area.
@@ -64,17 +53,12 @@ public readonly partial struct ITextDrawBase
     /// <param name="size">The new textdraw area size.</param>
     /// <returns>This instance for chaining.</returns>
     public partial ITextDrawBase SetTextSize(Vector2 size);
-    private partial void GetTextSize(out Vector2 size);
 
     /// <summary>
     /// Gets the size of the textdraw area.
     /// </summary>
     /// <returns>The size of the textdraw area.</returns>
-    public Vector2 GetTextSize()
-    {
-        GetTextSize(out var result);
-        return result;
-    }
+    public partial Vector2 GetTextSize();
 
     /// <summary>
     /// Sets the alignment of the textdraw's text.
@@ -95,17 +79,12 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour">The new letter colour.</param>
     /// <returns>This instance for chaining.</returns>
     public partial ITextDrawBase SetColour(Colour colour);
-    private partial void GetLetterColour(out Colour colour);
 
     /// <summary>
     /// Gets the colour of the textdraw's letters.
     /// </summary>
     /// <returns>The colour of the textdraw's letters.</returns>
-    public Colour GetLetterColour()
-    {
-        GetLetterColour(out var result);
-        return result;
-    }
+    public partial Colour GetLetterColour();
 
     /// <summary>
     /// Sets whether the textdraw uses a box.
@@ -131,17 +110,16 @@ public readonly partial struct ITextDrawBase
     /// Gets the colour of the textdraw's box.
     /// </summary>
     /// <param name="colour">The box colour.</param>
-    public partial void GetBoxColour(out Colour colour);
+    public void GetBoxColour(out Colour colour)
+    {
+        colour = GetBoxColour();
+    }
 
     /// <summary>
     /// Gets the colour of the textdraw's box.
     /// </summary>
     /// <returns>The colour of the textdraw's box.</returns>
-    public Colour GetBoxColour()
-    {
-        GetBoxColour(out var result);
-        return result;
-    }
+    public partial Colour GetBoxColour();
 
     /// <summary>
     /// Sets the shadow strength of the textdraw.
@@ -175,17 +153,12 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour">The new background colour.</param>
     /// <returns>This instance for chaining.</returns>
     public partial ITextDrawBase SetBackgroundColour(Colour colour);
-    private partial void GetBackgroundColour(out Colour colour);
 
     /// <summary>
     /// Gets the background colour of the textdraw.
     /// </summary>
     /// <returns>The background colour.</returns>
-    public Colour GetBackgroundColour()
-    {
-        GetBackgroundColour(out var result);
-        return result;
-    }
+    public partial Colour GetBackgroundColour();
 
     /// <summary>
     /// Sets the drawing style of the textdraw.
@@ -259,7 +232,6 @@ public readonly partial struct ITextDrawBase
     /// <param name="colour2">The second vehicle colour.</param>
     /// <returns>This instance for chaining.</returns>
     public partial ITextDrawBase SetPreviewVehicleColour(int colour1, int colour2);
-    private partial void GetPreviewVehicleColour(out Pair<int, int> result);
 
     /// <summary>
     /// Gets the preview vehicle colours for the textdraw.
@@ -267,7 +239,7 @@ public readonly partial struct ITextDrawBase
     /// <returns>A tuple containing the two vehicle colours.</returns>
     public (int, int) GetPreviewVehicleColour()
     {
-        GetPreviewVehicleColour(out var result);
+        var result = GetPreviewVehicleColourNative();
         return result;
     }
 
@@ -288,4 +260,7 @@ public readonly partial struct ITextDrawBase
     /// Re-streams the textdraw to all players to which it is currently streamed in.
     /// </summary>
     public partial void Restream();
+
+    [OpenMpApiFunction("getPreviewVehicleColour")]
+    private partial Pair<int, int> GetPreviewVehicleColourNative();
 }

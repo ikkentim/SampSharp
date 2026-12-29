@@ -67,11 +67,12 @@ PROXY_CAST(IActor, IEntity);
 PROXY(IActorsComponent, IActor*, create, int, Vector3, float);
 
 PROXY_EVENT_DISPATCHER(IActorsComponent, ActorEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(ActorEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerGiveDamageActor, IPlayer&, IActor&, float, unsigned, BodyPart)
-PROXY_EVENT_HANDLER_EVENT(void, onActorStreamOut, IActor&, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onActorStreamIn, IActor&, IPlayer&)
-PROXY_EVENT_HANDLER_END(ActorEventHandler, onPlayerGiveDamageActor, onActorStreamOut, onActorStreamIn)
+PROXY_EVENT_HANDLER(ActorEventHandler)
+{
+    PROXY_EVENT(void, onPlayerGiveDamageActor, IPlayer&, IActor&, float, unsigned, BodyPart)
+    PROXY_EVENT(void, onActorStreamOut, IActor&, IPlayer&)
+    PROXY_EVENT(void, onActorStreamIn, IActor&, IPlayer&)
+};
 
 // include/Server/Components/Checkpoints
 PROXY(ICheckpointDataBase, Vector3, getPosition);
@@ -94,13 +95,13 @@ PROXY(IPlayerCheckpointData, ICheckpointData&, getCheckpoint);
 
 PROXY_EVENT_DISPATCHER(ICheckpointsComponent, PlayerCheckpointEventHandler, getEventDispatcher);
 
-PROXY_EVENT_HANDLER_BEGIN(PlayerCheckpointEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerEnterCheckpoint, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerLeaveCheckpoint, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerEnterRaceCheckpoint, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerLeaveRaceCheckpoint, IPlayer&)
-PROXY_EVENT_HANDLER_END(PlayerCheckpointEventHandler, onPlayerEnterCheckpoint, onPlayerLeaveCheckpoint,
-                        onPlayerEnterRaceCheckpoint, onPlayerLeaveRaceCheckpoint)
+PROXY_EVENT_HANDLER(PlayerCheckpointEventHandler)
+{
+    PROXY_EVENT(void, onPlayerEnterCheckpoint, IPlayer&)
+    PROXY_EVENT(void, onPlayerLeaveCheckpoint, IPlayer&)
+    PROXY_EVENT(void, onPlayerEnterRaceCheckpoint, IPlayer&)
+    PROXY_EVENT(void, onPlayerLeaveRaceCheckpoint, IPlayer&)
+};
 
 // include/Server/Components/Classes
 PROXY(IClass, const PlayerClass&, getClass);
@@ -114,9 +115,10 @@ PROXY(IPlayerClassData, void, spawnPlayer);
 PROXY(IClassesComponent, IClass*, create, int, int, Vector3, float, WeaponSlots&);
 
 PROXY_EVENT_DISPATCHER(IClassesComponent, ClassEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(ClassEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerRequestClass, IPlayer&, unsigned int)
-PROXY_EVENT_HANDLER_END(ClassEventHandler, onPlayerRequestClass)
+PROXY_EVENT_HANDLER(ClassEventHandler)
+{
+    PROXY_EVENT(bool, onPlayerRequestClass, IPlayer&, unsigned int)
+};
 
 // include/Server/Components/Console
 PROXY(IConsoleComponent, void, send, StringView, ConsoleCommandSenderData&);
@@ -125,11 +127,12 @@ PROXY(IConsoleComponent, void, sendMessage, ConsoleCommandSenderData&, StringVie
 PROXY(ConsoleMessageHandler, void, handleConsoleMessage, StringView);
 
 PROXY_EVENT_DISPATCHER(IConsoleComponent, ConsoleEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(ConsoleEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onConsoleText, StringView, StringView, const ConsoleCommandSenderData&)
-PROXY_EVENT_HANDLER_EVENT(void, onRconLoginAttempt, IPlayer&, StringView, bool)
-PROXY_EVENT_HANDLER_EVENT(void, onConsoleCommandListRequest, FlatHashSet<StringView>&)
-PROXY_EVENT_HANDLER_END(ConsoleEventHandler, onConsoleText, onRconLoginAttempt, onConsoleCommandListRequest)
+PROXY_EVENT_HANDLER(ConsoleEventHandler)
+{
+    PROXY_EVENT(bool, onConsoleText, StringView, StringView, const ConsoleCommandSenderData&)
+    PROXY_EVENT(void, onRconLoginAttempt, IPlayer&, StringView, bool)
+    PROXY_EVENT(void, onConsoleCommandListRequest, FlatHashSet<StringView>&)
+};
 
 PROXY(IPlayerConsoleData, bool, hasConsoleAccess);
 PROXY(IPlayerConsoleData, void, setConsoleAccessibility, bool);
@@ -147,10 +150,11 @@ PROXY(ICustomModelsComponent, bool, isValidCustomModel, int32_t);
 PROXY(ICustomModelsComponent, bool, getCustomModelPath, int32_t, StringView&, StringView&);
 
 PROXY_EVENT_DISPATCHER(ICustomModelsComponent, PlayerModelsEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerModelsEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerFinishedDownloading, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerRequestDownload, IPlayer&, ModelDownloadType, uint32_t)
-PROXY_EVENT_HANDLER_END(PlayerModelsEventHandler, onPlayerFinishedDownloading, onPlayerRequestDownload)
+PROXY_EVENT_HANDLER(PlayerModelsEventHandler)
+{
+    PROXY_EVENT(void, onPlayerFinishedDownloading, IPlayer&)
+    PROXY_EVENT(bool, onPlayerRequestDownload, IPlayer&, ModelDownloadType, uint32_t)
+};
 
 // include/Server/Components/Databases
 // @skip
@@ -162,9 +166,10 @@ PROXY(IPlayerDialogData, void, get, int&, DialogStyle&, StringView&, StringView&
 PROXY(IPlayerDialogData, int, getActiveID)
 
 PROXY_EVENT_DISPATCHER(IDialogsComponent, PlayerDialogEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerDialogEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onDialogResponse, IPlayer&, int, DialogResponse, int, StringView)
-PROXY_EVENT_HANDLER_END(PlayerDialogEventHandler, onDialogResponse)
+PROXY_EVENT_HANDLER(PlayerDialogEventHandler)
+{
+    PROXY_EVENT(void, onDialogResponse, IPlayer&, int, DialogResponse, int, StringView)
+};
 
 // include/Server/Components/Fixes
 PROXY(IPlayerFixesData, bool, sendGameText, StringView, Milliseconds, int);
@@ -188,8 +193,8 @@ PROXY(IBaseGangZone, GangZonePos, getPosition);
 PROXY(IBaseGangZone, void, setPosition, GangZonePos&);
 PROXY(IBaseGangZone, bool, isPlayerInside, IPlayer&);
 PROXY(IBaseGangZone, const FlatHashSet<IPlayer*>&, getShownFor);
-PROXY_PTR(IBaseGangZone, Colour, getFlashingColourForPlayer, IPlayer&);
-PROXY_PTR(IBaseGangZone, Colour, getColourForPlayer, IPlayer&);
+PROXY(IBaseGangZone, Colour, getFlashingColourForPlayer, IPlayer&);
+PROXY(IBaseGangZone, Colour, getColourForPlayer, IPlayer&);
 PROXY(IBaseGangZone, void, setLegacyPlayer, IPlayer*);
 PROXY(IBaseGangZone, IPlayer*, getLegacyPlayer);
 PROXY_CAST(IBaseGangZone, IIDProvider);
@@ -204,11 +209,12 @@ PROXY(IGangZonesComponent, int, reserveLegacyID);
 PROXY(IGangZonesComponent, void, setLegacyID, int, int);
 
 PROXY_EVENT_DISPATCHER(IGangZonesComponent, GangZoneEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(GangZoneEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerEnterGangZone, IPlayer&, IGangZone&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerLeaveGangZone, IPlayer&, IGangZone&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerClickGangZone, IPlayer&, IGangZone&)
-PROXY_EVENT_HANDLER_END(GangZoneEventHandler, onPlayerEnterGangZone, onPlayerLeaveGangZone, onPlayerClickGangZone)
+PROXY_EVENT_HANDLER(GangZoneEventHandler)
+{
+    PROXY_EVENT(void, onPlayerEnterGangZone, IPlayer&, IGangZone&)
+    PROXY_EVENT(void, onPlayerLeaveGangZone, IPlayer&, IGangZone&)
+    PROXY_EVENT(void, onPlayerClickGangZone, IPlayer&, IGangZone&)
+};
 
 PROXY(IPlayerGangZoneData, int, toLegacyID, int);
 PROXY(IPlayerGangZoneData, int, fromLegacyID, int);
@@ -235,7 +241,7 @@ PROXY(IMenu, bool, isEnabled);
 PROXY(IMenu, const Vector2&, getPosition);
 PROXY(IMenu, int, getRowCount, MenuColumn);
 PROXY(IMenu, int, getColumnCount);
-PROXY_PTR(IMenu, Vector2, getColumnWidths);
+PROXY(IMenu, Vector2, getColumnWidths);
 PROXY(IMenu, StringView, getColumnHeader, MenuColumn);
 PROXY(IMenu, StringView, getCell, MenuColumn, MenuRow);
 PROXY(IMenu, void, initForPlayer, IPlayer&);
@@ -249,10 +255,11 @@ PROXY(IPlayerMenuData, void, setMenuID, uint8_t);
 PROXY(IMenusComponent, IMenu*, create, StringView, Vector2, uint8_t, float, float);
 
 PROXY_EVENT_DISPATCHER(IMenusComponent, MenuEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(MenuEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerSelectedMenuRow, IPlayer&, MenuRow)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerExitedMenu, IPlayer&)
-PROXY_EVENT_HANDLER_END(MenuEventHandler, onPlayerSelectedMenuRow, onPlayerExitedMenu)
+PROXY_EVENT_HANDLER(MenuEventHandler)
+{
+    PROXY_EVENT(void, onPlayerSelectedMenuRow, IPlayer&, MenuRow)
+    PROXY_EVENT(void, onPlayerExitedMenu, IPlayer&)
+};
 
 // include/Server/Components/NPCs
 // The vectors taken by const reference are proxied by value, as declared on the managed side: by value, a Vector3
@@ -357,8 +364,8 @@ PROXY(INPC, void, setAnimation, int, float, bool, bool, bool, bool, int);
 PROXY(INPC, void, getAnimation, int&, float&, bool&, bool&, bool&, bool&, int&);
 PROXY(INPC, void, setSpecialAction, PlayerSpecialAction);
 PROXY(INPC, PlayerSpecialAction, getSpecialAction);
-PROXY_NAMED_OVERLOAD(INPC, INPC, bool, startPlayback, ByName, StringView, bool, Vector3, GTAQuat);
-PROXY_NAMED_OVERLOAD(INPC, INPC, bool, startPlayback, ById, int, bool, Vector3, GTAQuat);
+PROXY_OVERLOAD(INPC, bool, startPlayback, ByName, StringView, bool, Vector3, GTAQuat);
+PROXY_OVERLOAD(INPC, bool, startPlayback, ById, int, bool, Vector3, GTAQuat);
 PROXY(INPC, void, stopPlayback);
 PROXY(INPC, void, pausePlayback, bool);
 PROXY(INPC, bool, isPlayingPlayback);
@@ -413,34 +420,31 @@ PROXY(INPCComponent, bool, getNodeInfo, int, uint32_t&, uint32_t&, uint32_t&);
 PROXY_CAST(INPCComponent, INetworkComponent);
 
 PROXY_EVENT_DISPATCHER(INPCComponent, NPCEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(NPCEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCFinishMove, INPC&)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCCreate, INPC&)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCDestroy, INPC&)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCSpawn, INPC&)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCRespawn, INPC&)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCWeaponStateChange, INPC&, PlayerWeaponState, PlayerWeaponState)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCTakeDamage, INPC&, IPlayer&, float, uint8_t, BodyPart)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCGiveDamage, INPC&, IPlayer&, float, uint8_t, BodyPart)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCDeath, INPC&, IPlayer*, int)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCShotMissed, INPC&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCShotPlayer, INPC&, IPlayer&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCShotNPC, INPC&, INPC&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCShotVehicle, INPC&, IVehicle&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCShotObject, INPC&, IObject&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCShotPlayerObject, INPC&, IPlayerObject&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCPlaybackStart, INPC&, int)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCPlaybackEnd, INPC&, int)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCFinishNodePoint, INPC&, int, uint16_t)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCFinishNode, INPC&, int)
-PROXY_EVENT_HANDLER_EVENT(bool, onNPCChangeNode, INPC&, int, int)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCFinishMovePathPoint, INPC&, int, int)
-PROXY_EVENT_HANDLER_EVENT(void, onNPCFinishMovePath, INPC&, int)
-PROXY_EVENT_HANDLER_END(NPCEventHandler, onNPCFinishMove, onNPCCreate, onNPCDestroy, onNPCSpawn, onNPCRespawn,
-                        onNPCWeaponStateChange, onNPCTakeDamage, onNPCGiveDamage, onNPCDeath, onNPCShotMissed,
-                        onNPCShotPlayer, onNPCShotNPC, onNPCShotVehicle, onNPCShotObject, onNPCShotPlayerObject,
-                        onNPCPlaybackStart, onNPCPlaybackEnd, onNPCFinishNodePoint, onNPCFinishNode, onNPCChangeNode,
-                        onNPCFinishMovePathPoint, onNPCFinishMovePath)
+PROXY_EVENT_HANDLER(NPCEventHandler)
+{
+    PROXY_EVENT(void, onNPCFinishMove, INPC&)
+    PROXY_EVENT(void, onNPCCreate, INPC&)
+    PROXY_EVENT(void, onNPCDestroy, INPC&)
+    PROXY_EVENT(void, onNPCSpawn, INPC&)
+    PROXY_EVENT(void, onNPCRespawn, INPC&)
+    PROXY_EVENT(void, onNPCWeaponStateChange, INPC&, PlayerWeaponState, PlayerWeaponState)
+    PROXY_EVENT(bool, onNPCTakeDamage, INPC&, IPlayer&, float, uint8_t, BodyPart)
+    PROXY_EVENT(bool, onNPCGiveDamage, INPC&, IPlayer&, float, uint8_t, BodyPart)
+    PROXY_EVENT(void, onNPCDeath, INPC&, IPlayer*, int)
+    PROXY_EVENT(bool, onNPCShotMissed, INPC&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onNPCShotPlayer, INPC&, IPlayer&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onNPCShotNPC, INPC&, INPC&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onNPCShotVehicle, INPC&, IVehicle&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onNPCShotObject, INPC&, IObject&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onNPCShotPlayerObject, INPC&, IPlayerObject&, const PlayerBulletData&)
+    PROXY_EVENT(void, onNPCPlaybackStart, INPC&, int)
+    PROXY_EVENT(void, onNPCPlaybackEnd, INPC&, int)
+    PROXY_EVENT(void, onNPCFinishNodePoint, INPC&, int, uint16_t)
+    PROXY_EVENT(void, onNPCFinishNode, INPC&, int)
+    PROXY_EVENT(bool, onNPCChangeNode, INPC&, int, int)
+    PROXY_EVENT(void, onNPCFinishMovePathPoint, INPC&, int, int)
+    PROXY_EVENT(void, onNPCFinishMovePath, INPC&, int)
+};
 
 // include/Server/Components/Objects
 PROXY(IBaseObject, void, setDrawDistance, float);
@@ -473,16 +477,16 @@ PROXY(IObjectsComponent, void, setDefaultCameraCollision, bool);
 PROXY(IObjectsComponent, bool, getDefaultCameraCollision);
 PROXY(IObjectsComponent, IObject*, create, int, Vector3, Vector3, float);
 PROXY_EVENT_DISPATCHER(IObjectsComponent, ObjectEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(ObjectEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onMoved, IObject&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerObjectMoved, IPlayer&, IPlayerObject&)
-PROXY_EVENT_HANDLER_EVENT(void, onObjectSelected, IPlayer&, IObject&, int, Vector3)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerObjectSelected, IPlayer&, IPlayerObject&, int, Vector3)
-PROXY_EVENT_HANDLER_EVENT(void, onObjectEdited, IPlayer&, IObject&, ObjectEditResponse, Vector3, Vector3)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerObjectEdited, IPlayer&, IPlayerObject&, ObjectEditResponse, Vector3, Vector3)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerAttachedObjectEdited, IPlayer&, int, bool, const ObjectAttachmentSlotData&)
-PROXY_EVENT_HANDLER_END(ObjectEventHandler, onMoved, onPlayerObjectMoved, onObjectSelected, onPlayerObjectSelected,
-                        onObjectEdited, onPlayerObjectEdited, onPlayerAttachedObjectEdited)
+PROXY_EVENT_HANDLER(ObjectEventHandler)
+{
+    PROXY_EVENT(void, onMoved, IObject&)
+    PROXY_EVENT(void, onPlayerObjectMoved, IPlayer&, IPlayerObject&)
+    PROXY_EVENT(void, onObjectSelected, IPlayer&, IObject&, int, Vector3)
+    PROXY_EVENT(void, onPlayerObjectSelected, IPlayer&, IPlayerObject&, int, Vector3)
+    PROXY_EVENT(void, onObjectEdited, IPlayer&, IObject&, ObjectEditResponse, Vector3, Vector3)
+    PROXY_EVENT(void, onPlayerObjectEdited, IPlayer&, IPlayerObject&, ObjectEditResponse, Vector3, Vector3)
+    PROXY_EVENT(void, onPlayerAttachedObjectEdited, IPlayer&, int, bool, const ObjectAttachmentSlotData&)
+};
 
 PROXY(IPlayerObjectData, IPlayerObject*, create, int, Vector3, Vector3, float);
 PROXY(IPlayerObjectData, void, setAttachedObject, int, ObjectAttachmentSlotData&);
@@ -526,9 +530,10 @@ PROXY(IPickupsComponent, int, reserveLegacyID);
 PROXY(IPickupsComponent, void, setLegacyID, int, int);
 
 PROXY_EVENT_DISPATCHER(IPickupsComponent, PickupEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PickupEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerPickUpPickup, IPlayer&, IPickup&)
-PROXY_EVENT_HANDLER_END(PickupEventHandler, onPlayerPickUpPickup)
+PROXY_EVENT_HANDLER(PickupEventHandler)
+{
+    PROXY_EVENT(void, onPlayerPickUpPickup, IPlayer&, IPickup&)
+};
 
 PROXY(IPlayerPickupData, int, toLegacyID, int);
 PROXY(IPlayerPickupData, int, fromLegacyID, int);
@@ -546,28 +551,28 @@ PROXY(IPlayerRecordingData, void, start, PlayerRecordingType, StringView);
 PROXY(IPlayerRecordingData, void, stop);
 
 // include/Server/Components/TextDraws
-PROXY_PTR(ITextDrawBase, Vector2, getPosition);
+PROXY(ITextDrawBase, Vector2, getPosition);
 PROXY(ITextDrawBase, ITextDrawBase&, setPosition, Vector2);
 PROXY(ITextDrawBase, void, setText, StringView);
 PROXY(ITextDrawBase, StringView, getText);
 PROXY(ITextDrawBase, ITextDrawBase&, setLetterSize, Vector2);
-PROXY_PTR(ITextDrawBase, Vector2, getLetterSize);
+PROXY(ITextDrawBase, Vector2, getLetterSize);
 PROXY(ITextDrawBase, ITextDrawBase&, setTextSize, Vector2);
-PROXY_PTR(ITextDrawBase, Vector2, getTextSize);
+PROXY(ITextDrawBase, Vector2, getTextSize);
 PROXY(ITextDrawBase, ITextDrawBase&, setAlignment, TextDrawAlignmentTypes);
 PROXY(ITextDrawBase, TextDrawAlignmentTypes, getAlignment);
 PROXY(ITextDrawBase, ITextDrawBase&, setColour, Colour);
-PROXY_PTR(ITextDrawBase, Colour, getLetterColour);
+PROXY(ITextDrawBase, Colour, getLetterColour);
 PROXY(ITextDrawBase, ITextDrawBase&, useBox, bool);
 PROXY(ITextDrawBase, bool, hasBox);
 PROXY(ITextDrawBase, ITextDrawBase&, setBoxColour, Colour);
-PROXY_PTR(ITextDrawBase, Colour, getBoxColour);
+PROXY(ITextDrawBase, Colour, getBoxColour);
 PROXY(ITextDrawBase, ITextDrawBase&, setShadow, int);
 PROXY(ITextDrawBase, int, getShadow);
 PROXY(ITextDrawBase, ITextDrawBase&, setOutline, int);
 PROXY(ITextDrawBase, int, getOutline);
 PROXY(ITextDrawBase, ITextDrawBase&, setBackgroundColour, Colour);
-PROXY_PTR(ITextDrawBase, Colour, getBackgroundColour);
+PROXY(ITextDrawBase, Colour, getBackgroundColour);
 PROXY(ITextDrawBase, ITextDrawBase&, setStyle, TextDrawStyle);
 PROXY(ITextDrawBase, TextDrawStyle, getStyle);
 PROXY(ITextDrawBase, ITextDrawBase&, setProportional, bool);
@@ -579,7 +584,7 @@ PROXY(ITextDrawBase, int, getPreviewModel);
 PROXY(ITextDrawBase, ITextDrawBase&, setPreviewRotation, Vector3);
 PROXY(ITextDrawBase, Vector3, getPreviewRotation);
 PROXY(ITextDrawBase, ITextDrawBase&, setPreviewVehicleColour, int, int);
-PROXY_PTR(ITextDrawBase, IntPair, getPreviewVehicleColour);
+PROXY(ITextDrawBase, IntPair, getPreviewVehicleColour);
 PROXY(ITextDrawBase, ITextDrawBase&, setPreviewZoom, float);
 PROXY(ITextDrawBase, float, getPreviewZoom);
 PROXY(ITextDrawBase, void, restream);
@@ -597,13 +602,13 @@ PROXY(IPlayerTextDraw, bool, isShown);
 PROXY(ITextDrawsComponent, ITextDraw*, create, Vector2, StringView);
 PROXY_OVERLOAD(ITextDrawsComponent, ITextDraw*, create, _model, Vector2, int);
 PROXY_EVENT_DISPATCHER(ITextDrawsComponent, TextDrawEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(TextDrawEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerClickTextDraw, IPlayer&, ITextDraw&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerClickPlayerTextDraw, IPlayer&, IPlayerTextDraw&)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerCancelTextDrawSelection, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerCancelPlayerTextDrawSelection, IPlayer&)
-PROXY_EVENT_HANDLER_END(TextDrawEventHandler, onPlayerClickTextDraw, onPlayerClickPlayerTextDraw,
-                        onPlayerCancelTextDrawSelection, onPlayerCancelPlayerTextDrawSelection)
+PROXY_EVENT_HANDLER(TextDrawEventHandler)
+{
+    PROXY_EVENT(void, onPlayerClickTextDraw, IPlayer&, ITextDraw&)
+    PROXY_EVENT(void, onPlayerClickPlayerTextDraw, IPlayer&, IPlayerTextDraw&)
+    PROXY_EVENT(bool, onPlayerCancelTextDrawSelection, IPlayer&)
+    PROXY_EVENT(bool, onPlayerCancelPlayerTextDrawSelection, IPlayer&)
+};
 
 PROXY(IPlayerTextDrawData, void, beginSelection, Colour);
 PROXY(IPlayerTextDrawData, bool, isSelecting);
@@ -616,7 +621,7 @@ PROXY_CAST_NAMED(IPlayerTextDrawData, IPlayerTextDrawData, IPool<IPlayerTextDraw
 PROXY(ITextLabelBase, void, setText, StringView);
 PROXY(ITextLabelBase, StringView, getText);
 PROXY(ITextLabelBase, void, setColour, Colour);
-PROXY_PTR(ITextLabelBase, Colour, getColour);
+PROXY(ITextLabelBase, Colour, getColour);
 PROXY(ITextLabelBase, void, setDrawDistance, float);
 PROXY(ITextLabelBase, float, getDrawDistance);
 PROXY(ITextLabelBase, void, attachToPlayer, IPlayer&, Vector3);
@@ -658,12 +663,12 @@ PROXY_CAST_NAMED(IPlayerTextLabelData, IPlayerTextLabelData, IPool<IPlayerTextLa
 // include/Server/Components/Vehicles
 
 PROXY(IVehicle, void, setSpawnData, VehicleSpawnData&);
-PROXY_PTR(IVehicle, VehicleSpawnData, getSpawnData);
+PROXY(IVehicle, VehicleSpawnData, getSpawnData);
 PROXY(IVehicle, bool, isStreamedInForPlayer, IPlayer&);
 PROXY(IVehicle, void, streamInForPlayer, IPlayer&);
 PROXY(IVehicle, void, streamOutForPlayer, IPlayer&);
 PROXY(IVehicle, void, setColour, int, int);
-PROXY_PTR(IVehicle, IntPair, getColour);
+PROXY(IVehicle, IntPair, getColour);
 PROXY(IVehicle, void, setHealth, float);
 PROXY(IVehicle, float, getHealth);
 PROXY(IVehicle, bool, updateFromDriverSync, VehicleDriverSyncPacket&, IPlayer&);
@@ -687,10 +692,10 @@ PROXY(IVehicle, void, setZAngle, float);
 PROXY(IVehicle, float, getZAngle);
 PROXY(IVehicle, void, setParams, VehicleParams&);
 PROXY(IVehicle, void, setParamsForPlayer, IPlayer&, VehicleParams&);
-PROXY_PTR(IVehicle, VehicleParams, getParams);
+PROXY(IVehicle, VehicleParams, getParams);
 PROXY(IVehicle, bool, isDead);
 PROXY(IVehicle, void, respawn);
-PROXY_PTR(IVehicle, Seconds, getRespawnDelay);
+PROXY(IVehicle, Seconds, getRespawnDelay);
 PROXY(IVehicle, void, setRespawnDelay, Seconds);
 PROXY(IVehicle, bool, isRespawning);
 PROXY(IVehicle, void, setInterior, int);
@@ -724,25 +729,23 @@ PROXY_CAST(IVehicle, IEntity);
 PROXY(IVehiclesComponent, VehicleModelArray&, models);
 PROXY(IVehiclesComponent, IVehicle*, create, bool, int, Vector3, float, int, int, Seconds, bool);
 PROXY_EVENT_DISPATCHER(IVehiclesComponent, VehicleEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(VehicleEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onVehicleStreamIn, IVehicle&, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onVehicleStreamOut, IVehicle&, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onVehicleDeath, IVehicle&, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerEnterVehicle, IPlayer&, IVehicle&, bool)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerExitVehicle, IPlayer&, IVehicle&)
-PROXY_EVENT_HANDLER_EVENT(void, onVehicleDamageStatusUpdate, IVehicle&, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(bool, onVehiclePaintJob, IPlayer&, IVehicle&, int)
-PROXY_EVENT_HANDLER_EVENT(bool, onVehicleMod, IPlayer&, IVehicle&, int)
-PROXY_EVENT_HANDLER_EVENT(bool, onVehicleRespray, IPlayer&, IVehicle&, int, int)
-PROXY_EVENT_HANDLER_EVENT(void, onEnterExitModShop, IPlayer&, bool, int)
-PROXY_EVENT_HANDLER_EVENT(void, onVehicleSpawn, IVehicle&)
-PROXY_EVENT_HANDLER_EVENT(bool, onUnoccupiedVehicleUpdate, IVehicle&, IPlayer&, UnoccupiedVehicleUpdate const)
-PROXY_EVENT_HANDLER_EVENT(bool, onTrailerUpdate, IPlayer&, IVehicle&)
-PROXY_EVENT_HANDLER_EVENT(bool, onVehicleSirenStateChange, IPlayer&, IVehicle&, uint8_t)
-PROXY_EVENT_HANDLER_END(VehicleEventHandler, onVehicleStreamIn, onVehicleStreamOut, onVehicleDeath,
-                        onPlayerEnterVehicle, onPlayerExitVehicle, onVehicleDamageStatusUpdate, onVehiclePaintJob,
-                        onVehicleMod, onVehicleRespray, onEnterExitModShop, onVehicleSpawn, onUnoccupiedVehicleUpdate,
-                        onTrailerUpdate, onVehicleSirenStateChange)
+PROXY_EVENT_HANDLER(VehicleEventHandler)
+{
+    PROXY_EVENT(void, onVehicleStreamIn, IVehicle&, IPlayer&)
+    PROXY_EVENT(void, onVehicleStreamOut, IVehicle&, IPlayer&)
+    PROXY_EVENT(void, onVehicleDeath, IVehicle&, IPlayer&)
+    PROXY_EVENT(void, onPlayerEnterVehicle, IPlayer&, IVehicle&, bool)
+    PROXY_EVENT(void, onPlayerExitVehicle, IPlayer&, IVehicle&)
+    PROXY_EVENT(void, onVehicleDamageStatusUpdate, IVehicle&, IPlayer&)
+    PROXY_EVENT(bool, onVehiclePaintJob, IPlayer&, IVehicle&, int)
+    PROXY_EVENT(bool, onVehicleMod, IPlayer&, IVehicle&, int)
+    PROXY_EVENT(bool, onVehicleRespray, IPlayer&, IVehicle&, int, int)
+    PROXY_EVENT(void, onEnterExitModShop, IPlayer&, bool, int)
+    PROXY_EVENT(void, onVehicleSpawn, IVehicle&)
+    PROXY_EVENT(bool, onUnoccupiedVehicleUpdate, IVehicle&, IPlayer&, UnoccupiedVehicleUpdate const)
+    PROXY_EVENT(bool, onTrailerUpdate, IPlayer&, IVehicle&)
+    PROXY_EVENT(bool, onVehicleSirenStateChange, IPlayer&, IVehicle&, uint8_t)
+};
 
 PROXY(IPlayerVehicleData, IVehicle*, getVehicle);
 PROXY(IPlayerVehicleData, void, resetVehicle);
@@ -781,7 +784,7 @@ PROXY(IConfig, void, writeBans);
 PROXY(IConfig, void, reloadBans);
 PROXY(IConfig, void, clearBans);
 PROXY(IConfig, bool, isBanned, BanEntry&);
-PROXY_PTR(IConfig, BoolStringPair, getNameFromAlias, StringView);
+PROXY(IConfig, BoolStringPair, getNameFromAlias, StringView);
 PROXY(IConfig, bool*, getBool, StringView);
 
 PROXY(ICore, SemanticVersion, getVersion);
@@ -807,9 +810,10 @@ PROXY(ICore, StringView, getVersionHash);
 PROXY_CAST(ICore, ILogger);
 
 PROXY_EVENT_DISPATCHER(ICore, CoreEventHandler, getEventDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(CoreEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onTick, Microseconds, TimePoint)
-PROXY_EVENT_HANDLER_END(CoreEventHandler, onTick)
+PROXY_EVENT_HANDLER(CoreEventHandler)
+{
+    PROXY_EVENT(void, onTick, Microseconds, TimePoint)
+};
 
 // include/entity
 PROXY(IIDProvider, int, getID);
@@ -822,42 +826,45 @@ PROXY(IEntity, int, getVirtualWorld);
 PROXY(IEntity, void, setVirtualWorld, int);
 
 // include/events
-PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, bool, addEventHandler, void**, event_order_t);
-PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, bool, hasEventHandler, void**, event_order_t&);
-PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, bool, removeEventHandler, void**);
-PROXY_NAMED(IEventDispatcher<void*>, IEventDispatcher, size_t, count);
+PROXY_GENERIC(IEventDispatcher, bool, addEventHandler, void**, event_order_t);
+PROXY_GENERIC(IEventDispatcher, bool, hasEventHandler, void**, event_order_t&);
+PROXY_GENERIC(IEventDispatcher, bool, removeEventHandler, void**);
+PROXY_GENERIC(IEventDispatcher, size_t, count);
 
-PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, bool, addEventHandler, void**, size_t,
-            event_order_t);
-PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, bool, hasEventHandler, void**, size_t,
-            event_order_t&);
-PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, bool, removeEventHandler, void**, size_t);
-PROXY_NAMED(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, size_t, count);
-PROXY_NAMED_OVERLOAD(IIndexedEventDispatcher<void*>, IIndexedEventDispatcher, size_t, count, _index, size_t);
+PROXY_GENERIC(IIndexedEventDispatcher, bool, addEventHandler, void**, size_t, event_order_t);
+PROXY_GENERIC(IIndexedEventDispatcher, bool, hasEventHandler, void**, size_t, event_order_t&);
+PROXY_GENERIC(IIndexedEventDispatcher, bool, removeEventHandler, void**, size_t);
+PROXY_GENERIC(IIndexedEventDispatcher, size_t, count);
+PROXY_AS(IIndexedEventDispatcher_count_index, IIndexedEventDispatcher<void*>, size_t, count, size_t);
 
 // include/network
-PROXY_EVENT_HANDLER_BEGIN(NetworkEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPeerConnect, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPeerDisconnect, IPlayer&, PeerDisconnectReason)
-PROXY_EVENT_HANDLER_END(NetworkEventHandler, onPeerConnect, onPeerDisconnect)
+PROXY_EVENT_HANDLER(NetworkEventHandler)
+{
+    PROXY_EVENT(void, onPeerConnect, IPlayer&)
+    PROXY_EVENT(void, onPeerDisconnect, IPlayer&, PeerDisconnectReason)
+};
 
-PROXY_EVENT_HANDLER_BEGIN(NetworkInEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onReceivePacket, IPlayer&, int, NetworkBitStream&)
-PROXY_EVENT_HANDLER_EVENT(bool, onReceiveRPC, IPlayer&, int, NetworkBitStream&)
-PROXY_EVENT_HANDLER_END(NetworkInEventHandler, onReceivePacket, onReceiveRPC)
+PROXY_EVENT_HANDLER(NetworkInEventHandler)
+{
+    PROXY_EVENT(bool, onReceivePacket, IPlayer&, int, NetworkBitStream&)
+    PROXY_EVENT(bool, onReceiveRPC, IPlayer&, int, NetworkBitStream&)
+};
 
-PROXY_EVENT_HANDLER_BEGIN(SingleNetworkInEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onReceive, IPlayer&, NetworkBitStream&)
-PROXY_EVENT_HANDLER_END(SingleNetworkInEventHandler, onReceive)
+PROXY_EVENT_HANDLER(SingleNetworkInEventHandler)
+{
+    PROXY_EVENT(bool, onReceive, IPlayer&, NetworkBitStream&)
+};
 
-PROXY_EVENT_HANDLER_BEGIN(NetworkOutEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onSendPacket, IPlayer*, int, NetworkBitStream&)
-PROXY_EVENT_HANDLER_EVENT(bool, onSendRPC, IPlayer*, int, NetworkBitStream&)
-PROXY_EVENT_HANDLER_END(NetworkOutEventHandler, onSendPacket, onSendRPC)
+PROXY_EVENT_HANDLER(NetworkOutEventHandler)
+{
+    PROXY_EVENT(bool, onSendPacket, IPlayer*, int, NetworkBitStream&)
+    PROXY_EVENT(bool, onSendRPC, IPlayer*, int, NetworkBitStream&)
+};
 
-PROXY_EVENT_HANDLER_BEGIN(SingleNetworkOutEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onSend, IPlayer*, NetworkBitStream&)
-PROXY_EVENT_HANDLER_END(SingleNetworkOutEventHandler, onSend)
+PROXY_EVENT_HANDLER(SingleNetworkOutEventHandler)
+{
+    PROXY_EVENT(bool, onSend, IPlayer*, NetworkBitStream&)
+};
 
 PROXY(INetwork, ENetworkType, getNetworkType);
 PROXY(INetwork, IEventDispatcher<NetworkEventHandler>&, getEventDispatcher);
@@ -915,7 +922,7 @@ PROXY(IPlayer, void, giveWeapon, WeaponSlotData);
 PROXY(IPlayer, void, removeWeapon, uint8_t);
 PROXY(IPlayer, void, setWeaponAmmo, WeaponSlotData);
 PROXY(IPlayer, const WeaponSlots&, getWeapons);
-PROXY_PTR(IPlayer, WeaponSlotData, getWeaponSlot, int);
+PROXY(IPlayer, WeaponSlotData, getWeaponSlot, int);
 PROXY(IPlayer, void, resetWeapons);
 PROXY(IPlayer, void, setArmedWeapon, uint32_t);
 PROXY(IPlayer, uint32_t, getArmedWeapon);
@@ -953,7 +960,7 @@ PROXY(IPlayer, void, unsetMapIcon, int);
 PROXY(IPlayer, void, useStuntBonuses, bool);
 PROXY(IPlayer, void, toggleOtherNameTag, IPlayer&, bool);
 PROXY(IPlayer, void, setTime, HoursAbi, MinutesAbi);
-PROXY_PTR(IPlayer, HoursMinutesPair, getTime);
+PROXY(IPlayer, HoursMinutesPair, getTime);
 PROXY(IPlayer, void, useClock, bool);
 PROXY(IPlayer, bool, hasClock);
 PROXY(IPlayer, void, useWidescreen, bool);
@@ -1044,97 +1051,104 @@ PROXY(IPlayerPool, void, hideGameTextForAll, int);
 PROXY(IPlayerPool, void, sendDeathMessageToAll, IPlayer*, IPlayer&, int);
 PROXY(IPlayerPool, void, sendEmptyDeathMessageToAll);
 PROXY(IPlayerPool, void, createExplosionForAll, Vector3, int, float);
-PROXY_PTR(IPlayerPool, NewConnectionPlayerPair, requestPlayer, const PeerNetworkData&, const PeerRequestParams&);
+PROXY(IPlayerPool, NewConnectionPlayerPair, requestPlayer, const PeerNetworkData&, const PeerRequestParams&);
 PROXY(IPlayerPool, void, broadcastPacket, Span<uint8_t>, int, const IPlayer*, bool);
 PROXY(IPlayerPool, void, broadcastRPC, int, Span<uint8_t>, int, const IPlayer*, bool);
 PROXY(IPlayerPool, bool, isNameValid, StringView);
 PROXY(IPlayerPool, void, allowNickNameCharacter, char, bool);
 PROXY(IPlayerPool, bool, isNickNameCharacterAllowed, char);
-PROXY_PTR(IPlayerPool, Colour, getDefaultColour, int);
+PROXY(IPlayerPool, Colour, getDefaultColour, int);
 PROXY_CAST_NAMED(IPlayerPool, IPlayerPool, IReadOnlyPool<IPlayer>, IReadOnlyPool);
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerSpawnEventHandler, getPlayerSpawnDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerSpawnEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerRequestSpawn, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerSpawn, IPlayer&)
-PROXY_EVENT_HANDLER_END(PlayerSpawnEventHandler, onPlayerRequestSpawn, onPlayerSpawn)
+PROXY_EVENT_HANDLER(PlayerSpawnEventHandler)
+{
+    PROXY_EVENT(bool, onPlayerRequestSpawn, IPlayer&)
+    PROXY_EVENT(void, onPlayerSpawn, IPlayer&)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerConnectEventHandler, getPlayerConnectDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerConnectEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onIncomingConnection, IPlayer&, StringView, unsigned short)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerConnect, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerDisconnect, IPlayer&, PeerDisconnectReason)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerClientInit, IPlayer&)
-PROXY_EVENT_HANDLER_END(PlayerConnectEventHandler, onIncomingConnection, onPlayerConnect, onPlayerDisconnect,
-                        onPlayerClientInit)
+PROXY_EVENT_HANDLER(PlayerConnectEventHandler)
+{
+    PROXY_EVENT(void, onIncomingConnection, IPlayer&, StringView, unsigned short)
+    PROXY_EVENT(void, onPlayerConnect, IPlayer&)
+    PROXY_EVENT(void, onPlayerDisconnect, IPlayer&, PeerDisconnectReason)
+    PROXY_EVENT(void, onPlayerClientInit, IPlayer&)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerStreamEventHandler, getPlayerStreamDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerStreamEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerStreamIn, IPlayer&, IPlayer&)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerStreamOut, IPlayer&, IPlayer&)
-PROXY_EVENT_HANDLER_END(PlayerStreamEventHandler, onPlayerStreamIn, onPlayerStreamOut)
+PROXY_EVENT_HANDLER(PlayerStreamEventHandler)
+{
+    PROXY_EVENT(void, onPlayerStreamIn, IPlayer&, IPlayer&)
+    PROXY_EVENT(void, onPlayerStreamOut, IPlayer&, IPlayer&)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerTextEventHandler, getPlayerTextDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerTextEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerText, IPlayer&, StringView)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerCommandText, IPlayer&, StringView)
-PROXY_EVENT_HANDLER_END(PlayerTextEventHandler, onPlayerText, onPlayerCommandText)
+PROXY_EVENT_HANDLER(PlayerTextEventHandler)
+{
+    PROXY_EVENT(bool, onPlayerText, IPlayer&, StringView)
+    PROXY_EVENT(bool, onPlayerCommandText, IPlayer&, StringView)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerShotEventHandler, getPlayerShotDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerShotEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerShotMissed, IPlayer&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerShotPlayer, IPlayer&, IPlayer&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerShotVehicle, IPlayer&, IVehicle&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerShotObject, IPlayer&, IObject&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerShotPlayerObject, IPlayer&, IPlayerObject&, const PlayerBulletData&)
-PROXY_EVENT_HANDLER_END(PlayerShotEventHandler, onPlayerShotMissed, onPlayerShotPlayer, onPlayerShotVehicle,
-                        onPlayerShotObject, onPlayerShotPlayerObject)
+PROXY_EVENT_HANDLER(PlayerShotEventHandler)
+{
+    PROXY_EVENT(bool, onPlayerShotMissed, IPlayer&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onPlayerShotPlayer, IPlayer&, IPlayer&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onPlayerShotVehicle, IPlayer&, IVehicle&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onPlayerShotObject, IPlayer&, IObject&, const PlayerBulletData&)
+    PROXY_EVENT(bool, onPlayerShotPlayerObject, IPlayer&, IPlayerObject&, const PlayerBulletData&)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerChangeEventHandler, getPlayerChangeDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerChangeEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerScoreChange, IPlayer&, int)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerNameChange, IPlayer&, StringView)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerInteriorChange, IPlayer&, unsigned, unsigned)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerStateChange, IPlayer&, PlayerState, PlayerState)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerKeyStateChange, IPlayer&, uint32_t, uint32_t)
-PROXY_EVENT_HANDLER_END(PlayerChangeEventHandler, onPlayerScoreChange, onPlayerNameChange, onPlayerInteriorChange,
-                        onPlayerStateChange, onPlayerKeyStateChange)
+PROXY_EVENT_HANDLER(PlayerChangeEventHandler)
+{
+    PROXY_EVENT(void, onPlayerScoreChange, IPlayer&, int)
+    PROXY_EVENT(void, onPlayerNameChange, IPlayer&, StringView)
+    PROXY_EVENT(void, onPlayerInteriorChange, IPlayer&, unsigned, unsigned)
+    PROXY_EVENT(void, onPlayerStateChange, IPlayer&, PlayerState, PlayerState)
+    PROXY_EVENT(void, onPlayerKeyStateChange, IPlayer&, uint32_t, uint32_t)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerDamageEventHandler, getPlayerDamageDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerDamageEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerDeath, IPlayer&, IPlayer*, int)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerTakeDamage, IPlayer&, IPlayer*, float, unsigned, BodyPart)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerGiveDamage, IPlayer&, IPlayer&, float, unsigned, BodyPart)
-PROXY_EVENT_HANDLER_END(PlayerDamageEventHandler, onPlayerDeath, onPlayerTakeDamage, onPlayerGiveDamage)
+PROXY_EVENT_HANDLER(PlayerDamageEventHandler)
+{
+    PROXY_EVENT(void, onPlayerDeath, IPlayer&, IPlayer*, int)
+    PROXY_EVENT(void, onPlayerTakeDamage, IPlayer&, IPlayer*, float, unsigned, BodyPart)
+    PROXY_EVENT(void, onPlayerGiveDamage, IPlayer&, IPlayer&, float, unsigned, BodyPart)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerClickEventHandler, getPlayerClickDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerClickEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerClickMap, IPlayer&, Vector3)
-PROXY_EVENT_HANDLER_EVENT(void, onPlayerClickPlayer, IPlayer&, IPlayer&, PlayerClickSource)
-PROXY_EVENT_HANDLER_END(PlayerClickEventHandler, onPlayerClickMap, onPlayerClickPlayer)
+PROXY_EVENT_HANDLER(PlayerClickEventHandler)
+{
+    PROXY_EVENT(void, onPlayerClickMap, IPlayer&, Vector3)
+    PROXY_EVENT(void, onPlayerClickPlayer, IPlayer&, IPlayer&, PlayerClickSource)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerCheckEventHandler, getPlayerCheckDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerCheckEventHandler)
-PROXY_EVENT_HANDLER_EVENT(void, onClientCheckResponse, IPlayer&, int, int, int)
-PROXY_EVENT_HANDLER_END(PlayerCheckEventHandler, onClientCheckResponse)
+PROXY_EVENT_HANDLER(PlayerCheckEventHandler)
+{
+    PROXY_EVENT(void, onClientCheckResponse, IPlayer&, int, int, int)
+};
 
 PROXY_EVENT_DISPATCHER(IPlayerPool, PlayerUpdateEventHandler, getPlayerUpdateDispatcher);
-PROXY_EVENT_HANDLER_BEGIN(PlayerUpdateEventHandler)
-PROXY_EVENT_HANDLER_EVENT(bool, onPlayerUpdate, IPlayer&, TimePoint)
-PROXY_EVENT_HANDLER_END(PlayerUpdateEventHandler, onPlayerUpdate)
+PROXY_EVENT_HANDLER(PlayerUpdateEventHandler)
+{
+    PROXY_EVENT(bool, onPlayerUpdate, IPlayer&, TimePoint)
+};
 
-PROXY_EVENT_DISPATCHER_NAMED(IPlayerPool, PoolEventHandler<IPlayer>, PoolEventHandler, getPoolEventDispatcher);
+PROXY_EVENT_DISPATCHER(IPlayerPool, PoolEventHandler<IPlayer>, getPoolEventDispatcher);
 
 // include/pool
 PROXY_CAST_NAMED(IPoolComponent<void*>, IPoolComponent, IPool<void*>, IPool);
-PROXY_NAMED(IReadOnlyPool<void*>, IReadOnlyPool, void*, get, int);
-PROXY_NAMED_PTR(IReadOnlyPool<void*>, IReadOnlyPool, SizePair, bounds);
+PROXY_GENERIC(IReadOnlyPool, void*, get, int);
+PROXY_GENERIC(IReadOnlyPool, SizePair, bounds);
 
-PROXY_NAMED(IPool<void*>, IPool, void, release, int);
-PROXY_NAMED(IPool<void*>, IPool, void, lock, int);
-PROXY_NAMED(IPool<void*>, IPool, bool, unlock, int);
-PROXY_NAMED(IPool<void*>, IPool, IEventDispatcher<PoolEventHandler<void*>>&, getPoolEventDispatcher);
-PROXY_NAMED(IPool<void*>, IPool, size_t, count);
+PROXY_GENERIC(IPool, void, release, int);
+PROXY_GENERIC(IPool, void, lock, int);
+PROXY_GENERIC(IPool, bool, unlock, int);
+PROXY_GENERIC(IPool, IEventDispatcher<PoolEventHandler<void*>>&, getPoolEventDispatcher);
+PROXY_GENERIC(IPool, size_t, count);
 
 #ifdef __clang__
 #pragma clang diagnostic pop
@@ -1147,4 +1161,5 @@ PROXY_NAMED(IPool<void*>, IPool, size_t, count);
 #ifdef SAMPSHARP_ABI_TESTS
 #include "../abi-tests/event-handlers.inl"
 #include "../abi-tests/network-data.inl"
+#include "../abi-tests/returns.inl"
 #endif

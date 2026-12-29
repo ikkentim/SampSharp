@@ -31,4 +31,10 @@ It finds differences in width, int versus float and by value versus pointer. It 
 same type, differences in signedness, or different field layouts in structs of equal size.
 
 On Windows it also finds a small struct with constructors, such as `Colour`, as return type: MSVC returns it through a
-hidden pointer, while C# expects it in a register. Return a plain struct from the proxy instead.
+hidden pointer, while C# expects it in a register. Add a `proxy_return` specialization in `proxy-api.hpp`, which returns a plain
+struct instead; the component does not build without one.
+
+## Return values
+
+Sizes do not show whether both sides use the same calling convention. `ReturnValueAbiTests` calls a test export for every
+type which goes through `proxy_return`. A new specialization needs a line in `abi-tests/returns.inl` and a test.

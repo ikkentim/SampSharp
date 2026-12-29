@@ -27,11 +27,12 @@ public partial interface IGlobalEventHandler : global::SampSharp.OpenMp.Core.Api
             });
             nint __OnSomeEvent_ptr = global::System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(__OnSomeEvent_delegate);
             object[] data = [__OnSomeEvent_delegate];
-            nint handle = __PInvoke(__OnSomeEvent_ptr);
+            nint[] callbacks = [__OnSomeEvent_ptr];
+            nint handle = __PInvoke(callbacks, callbacks.Length);
             return (handle, data);
             // Local P/Invoke
             [global::System.Runtime.InteropServices.DllImportAttribute("SampSharp", CallingConvention = global::System.Runtime.InteropServices.CallingConvention.Cdecl, EntryPoint = "GlobalEventHandlerImpl_create", ExactSpelling = true)]
-            static unsafe extern nint __PInvoke(nint _OnSomeEvent);
+            static unsafe extern nint __PInvoke(nint[] callbacks, int count);
         }
 
         /// <inheritdoc/>

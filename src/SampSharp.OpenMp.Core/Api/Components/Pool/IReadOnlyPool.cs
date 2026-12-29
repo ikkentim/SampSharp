@@ -29,6 +29,6 @@ public readonly partial struct IReadOnlyPool<T> where T : unmanaged, IUnmanagedI
     {
         HandleGuard.ThrowIfEmpty(_handle, "IReadOnlyPool.Bounds");
 
-        IReadOnlyPoolInterop.IReadOnlyPool_bounds(_handle, out bounds);
+        bounds = IReadOnlyPoolInterop.IReadOnlyPool_bounds(_handle);
     }
 }

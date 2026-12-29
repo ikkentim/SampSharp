@@ -3,7 +3,10 @@
 #include <type_traits>
 #include <exception>
 #include <cstdio>
+#include <vector>
 #include <types.hpp>
+#include <values.hpp>
+#include <player.hpp>
 
 #include "platform.hpp"
 
@@ -40,6 +43,130 @@
 //
 namespace sampsharp
 {
+    //
+    // Return types. C# expects a small struct in a register, as C does. MSVC returns a class with constructors, such as
+    // StringView, Colour or Pair, through a hidden pointer instead. Those are returned as a plain struct with the same
+    // fields: the specialization of proxy_return converts to it.
+    //
+
+    template <typename T>
+    struct proxy_return
+    {
+        using type = T;
+    };
+
+    template <typename T>
+    using proxy_return_t = typename proxy_return<T>::type;
+
+    struct StringViewResult
+    {
+        const char* data;
+        size_t length;
+    };
+
+    template <>
+    struct proxy_return<StringView>
+    {
+        using type = StringViewResult;
+        static type from(StringView value) { return {value.data(), value.length()}; }
+    };
+
+    struct ColourResult
+    {
+        uint8_t r, g, b, a;
+    };
+
+    template <>
+    struct proxy_return<Colour>
+    {
+        using type = ColourResult;
+        static type from(Colour value) { return {value.r, value.g, value.b, value.a}; }
+    };
+
+    struct Vector2Result
+    {
+        float x, y;
+    };
+
+    template <>
+    struct proxy_return<Vector2>
+    {
+        using type = Vector2Result;
+        static type from(Vector2 value) { return {value.x, value.y}; }
+    };
+
+    struct WeaponSlotResult
+    {
+        uint8_t id;
+        uint32_t ammo;
+    };
+
+    template <>
+    struct proxy_return<WeaponSlotData>
+    {
+        using type = WeaponSlotResult;
+        static type from(const WeaponSlotData& value) { return {value.id, value.ammo}; }
+    };
+
+    template <typename Rep>
+    struct DurationResult
+    {
+        Rep count;
+    };
+
+    template <typename Rep, typename Period>
+    struct proxy_return<std::chrono::duration<Rep, Period>>
+    {
+        using type = DurationResult<Rep>;
+        static type from(std::chrono::duration<Rep, Period> value) { return {value.count()}; }
+    };
+
+    template <typename First, typename Second>
+    struct PairResult
+    {
+        First first;
+        Second second;
+    };
+
+    // Converts a value to the type in which it is returned.
+    template <typename T>
+    inline proxy_return_t<T> to_return(T value)
+    {
+        if constexpr (std::is_same_v<T, proxy_return_t<T>>)
+        {
+            return value;
+        }
+        else
+        {
+            return proxy_return<T>::from(value);
+        }
+    }
+
+    template <typename First, typename Second>
+    struct proxy_return<Pair<First, Second>>
+    {
+        using type = PairResult<proxy_return_t<First>, proxy_return_t<Second>>;
+        static type from(const Pair<First, Second>& value)
+        {
+            return {to_return<First>(value.first), to_return<Second>(value.second)};
+        }
+    };
+
+    // True for a type which every compiler returns the way C does.
+    template <typename T>
+    constexpr bool is_c_return()
+    {
+        if constexpr (std::is_class_v<T>)
+        {
+            constexpr bool fits_register = sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4 || sizeof(T) == 8;
+            return !fits_register || (std::is_aggregate_v<T> && std::is_trivially_copyable_v<T>);
+        }
+        else
+        {
+            return true;
+        }
+    }
+
     template <typename T>
     [[noreturn]] inline T proxy_default_unsupported(const char* name)
     {
@@ -49,8 +176,9 @@ namespace sampsharp
         std::terminate();
     }
 
+    // The value a proxy returns when its subject is null.
     template <typename T>
-    inline T proxy_default(const char* name)
+    inline proxy_return_t<T> proxy_default(const char* name)
     {
         if constexpr (std::is_void_v<T>)
         {
@@ -64,50 +192,71 @@ namespace sampsharp
         else if constexpr (std::is_default_constructible_v<T>)
         {
             (void)name;
-            return T{};
+            return to_return<T>(T{});
         }
         else
         {
-            proxy_default_unsupported<T>(name);
+            proxy_default_unsupported<proxy_return_t<T>>(name);
         }
     }
 
-    // StringView as a return type. MSVC returns a class with constructors through a hidden pointer, but on 32-bit x86
-    // C# expects an 8 byte struct in EDX:EAX, as MSVC does for a plain struct.
-    struct StringViewResult
-    {
-        const char* data;
-        size_t length;
-
-        static StringViewResult from(StringView value) { return {value.data(), value.length()}; }
-    };
-
-    template <typename T>
-    struct proxy_return
-    {
-        using type = T;
-    };
-
-    template <>
-    struct proxy_return<StringView>
-    {
-        using type = StringViewResult;
-    };
-
-    template <typename T>
-    using proxy_return_t = typename proxy_return<T>::type;
-
+    // Calls the SDK and converts the result.
     template <typename T, typename F>
     inline proxy_return_t<T> proxy_invoke(F&& call)
     {
-        if constexpr (std::is_same_v<T, StringView>)
-        {
-            return StringViewResult::from(call());
-        }
-        else
+        if constexpr (std::is_same_v<T, proxy_return_t<T>>)
         {
             return call();
         }
+        else
+        {
+            return proxy_return<T>::from(call());
+        }
+    }
+
+    //
+    // Event handlers. PROXY_EVENT registers a slot for its callback while the handler is constructed, so the slots are
+    // in the order of the events. C# passes the callbacks in the same order.
+    //
+
+    struct event_handler_base
+    {
+        std::vector<void**> slots;
+
+        bool add_slot(void*& slot)
+        {
+            slots.push_back(&slot);
+            return true;
+        }
+    };
+
+    // Creates a handler with the given callbacks. Returns nullptr if their number does not match that of the events.
+    // The array is only read during this call.
+    template <typename T>
+    T* create_handler(void** callbacks, int count, const char* name)
+    {
+        T* handler = new T();
+        const int expected = static_cast<int>(handler->slots.size());
+
+        if (count != expected)
+        {
+            std::fprintf(stderr, "sampsharp: %s expects %d callbacks, but got %d.\n", name, expected, count);
+            delete handler;
+            return nullptr;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            *handler->slots[i] = callbacks[i];
+        }
+
+        return handler;
+    }
+
+    template <typename T>
+    void delete_handler(T* handler)
+    {
+        delete handler;
     }
 } // namespace sampsharp
 
@@ -115,166 +264,61 @@ namespace sampsharp
 // internal macros
 //
 
-// expand variadic args as a numbered parameter list. e.g. _EXPAND_PARAM(a, b, X, Y) -> aXb _2, aYb _1
-#define _EXPAND_PARAM(prefix, postfix, ...)                                                                            \
-    _EXPAND_PARAM_N(__VA_ARGS__, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3,  \
-                    2, 1, 0)                                                                                           \
-    (prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM_N(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20,     \
-                        _21, _22, _23, _24, _25, n, ...)                                                               \
-    _EXPAND_PARAM##n
-#define _EXPAND_PARAM1(prefix, postfix, type, ...) prefix##type##postfix _1
-#define _EXPAND_PARAM2(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _2, _EXPAND_PARAM1(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM3(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _3, _EXPAND_PARAM2(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM4(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _4, _EXPAND_PARAM3(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM5(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _5, _EXPAND_PARAM4(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM6(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _6, _EXPAND_PARAM5(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM7(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _7, _EXPAND_PARAM6(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM8(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _8, _EXPAND_PARAM7(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM9(prefix, postfix, type, ...)                                                                     \
-    prefix##type##postfix _9, _EXPAND_PARAM8(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM10(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _10, _EXPAND_PARAM9(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM11(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _11, _EXPAND_PARAM10(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM12(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _12, _EXPAND_PARAM11(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM13(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _13, _EXPAND_PARAM12(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM14(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _14, _EXPAND_PARAM13(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM15(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _15, _EXPAND_PARAM14(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM16(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _16, _EXPAND_PARAM15(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM17(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _17, _EXPAND_PARAM16(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM18(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _18, _EXPAND_PARAM17(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM19(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _19, _EXPAND_PARAM18(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM20(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _20, _EXPAND_PARAM19(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM21(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _21, _EXPAND_PARAM20(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM22(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _22, _EXPAND_PARAM21(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM23(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _23, _EXPAND_PARAM22(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM24(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _24, _EXPAND_PARAM23(prefix, postfix, ##__VA_ARGS__)
-#define _EXPAND_PARAM25(prefix, postfix, type, ...)                                                                    \
-    prefix##type##postfix _25, _EXPAND_PARAM24(prefix, postfix, ##__VA_ARGS__)
+// __VA_OPT__ ends the recursion of the macros below; a macro cannot call itself, so the next step is named without
+// arguments and SAMPSHARP_EXPAND rescans the result, up to 256 times.
+#define SAMPSHARP_PARENS ()
+#define SAMPSHARP_EXPAND(...) SAMPSHARP_EXPAND3(SAMPSHARP_EXPAND3(SAMPSHARP_EXPAND3(SAMPSHARP_EXPAND3(__VA_ARGS__))))
+#define SAMPSHARP_EXPAND3(...) SAMPSHARP_EXPAND2(SAMPSHARP_EXPAND2(SAMPSHARP_EXPAND2(SAMPSHARP_EXPAND2(__VA_ARGS__))))
+#define SAMPSHARP_EXPAND2(...) SAMPSHARP_EXPAND1(SAMPSHARP_EXPAND1(SAMPSHARP_EXPAND1(SAMPSHARP_EXPAND1(__VA_ARGS__))))
+#define SAMPSHARP_EXPAND1(...) __VA_ARGS__
 
-// expand variadic args as a numbered argument list. e.g. _EXPAND_ARG(,X, Y) -> _2, _1
-#define _EXPAND_ARG(prefix, ...)                                                                                       \
-    _EXPAND_ARG_N(__VA_ARGS__, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, \
-                  1, 0)                                                                                                \
-    (prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG_N(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21,  \
-                      _22, _23, _24, _25, n, ...)                                                                      \
-    _EXPAND_ARG##n
-#define _EXPAND_ARG1(prefix, type, ...) prefix _1
-#define _EXPAND_ARG2(prefix, type, ...) prefix _2, _EXPAND_ARG1(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG3(prefix, type, ...) prefix _3, _EXPAND_ARG2(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG4(prefix, type, ...) prefix _4, _EXPAND_ARG3(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG5(prefix, type, ...) prefix _5, _EXPAND_ARG4(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG6(prefix, type, ...) prefix _6, _EXPAND_ARG5(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG7(prefix, type, ...) prefix _7, _EXPAND_ARG6(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG8(prefix, type, ...) prefix _8, _EXPAND_ARG7(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG9(prefix, type, ...) prefix _9, _EXPAND_ARG8(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG10(prefix, type, ...) prefix _10, _EXPAND_ARG9(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG11(prefix, type, ...) prefix _11, _EXPAND_ARG10(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG12(prefix, type, ...) prefix _12, _EXPAND_ARG11(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG13(prefix, type, ...) prefix _13, _EXPAND_ARG12(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG14(prefix, type, ...) prefix _14, _EXPAND_ARG13(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG15(prefix, type, ...) prefix _15, _EXPAND_ARG14(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG16(prefix, type, ...) prefix _16, _EXPAND_ARG15(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG17(prefix, type, ...) prefix _17, _EXPAND_ARG16(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG18(prefix, type, ...) prefix _18, _EXPAND_ARG17(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG19(prefix, type, ...) prefix _19, _EXPAND_ARG18(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG20(prefix, type, ...) prefix _20, _EXPAND_ARG19(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG21(prefix, type, ...) prefix _21, _EXPAND_ARG20(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG22(prefix, type, ...) prefix _22, _EXPAND_ARG21(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG23(prefix, type, ...) prefix _23, _EXPAND_ARG22(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG24(prefix, type, ...) prefix _24, _EXPAND_ARG23(prefix, ##__VA_ARGS__)
-#define _EXPAND_ARG25(prefix, type, ...) prefix _25, _EXPAND_ARG24(prefix, ##__VA_ARGS__)
+// Parameters for a list of types. The names grow by one character per parameter, which keeps them unique:
+// SAMPSHARP_DECL(int, float) -> int p, float p_
+#define SAMPSHARP_DECL(...) __VA_OPT__(SAMPSHARP_EXPAND(SAMPSHARP_DECL_STEP(p, __VA_ARGS__)))
+#define SAMPSHARP_DECL_STEP(name, type, ...)                                                                           \
+    type name __VA_OPT__(, SAMPSHARP_DECL_NEXT SAMPSHARP_PARENS(name##_, __VA_ARGS__))
+#define SAMPSHARP_DECL_NEXT() SAMPSHARP_DECL_STEP
 
-/// expand variadic args as a numbered initializer list. e.g. _EXPAND_INIT(X, Y) -> X_(_2), Y_(_1)
-#define _EXPAND_INIT(...)                                                                                              \
-    _EXPAND_INIT_N(__VA_ARGS__, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3,   \
-                   2, 1, 0)                                                                                            \
-    (__VA_ARGS__)
-#define _EXPAND_INIT_N(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, \
-                       _22, _23, _24, _25, n, ...)                                                                     \
-    _EXPAND_INIT##n
-#define _EXPAND_INIT1(type, ...) type##_(_1)
-#define _EXPAND_INIT2(type, ...) type##_(_2), _EXPAND_INIT1(__VA_ARGS__)
-#define _EXPAND_INIT3(type, ...) type##_(_3), _EXPAND_INIT2(__VA_ARGS__)
-#define _EXPAND_INIT4(type, ...) type##_(_4), _EXPAND_INIT3(__VA_ARGS__)
-#define _EXPAND_INIT5(type, ...) type##_(_5), _EXPAND_INIT4(__VA_ARGS__)
-#define _EXPAND_INIT6(type, ...) type##_(_6), _EXPAND_INIT5(__VA_ARGS__)
-#define _EXPAND_INIT7(type, ...) type##_(_7), _EXPAND_INIT6(__VA_ARGS__)
-#define _EXPAND_INIT8(type, ...) type##_(_8), _EXPAND_INIT7(__VA_ARGS__)
-#define _EXPAND_INIT9(type, ...) type##_(_9), _EXPAND_INIT8(__VA_ARGS__)
-#define _EXPAND_INIT10(type, ...) type##_(_10), _EXPAND_INIT9(__VA_ARGS__)
-#define _EXPAND_INIT11(type, ...) type##_(_11), _EXPAND_INIT10(__VA_ARGS__)
-#define _EXPAND_INIT12(type, ...) type##_(_12), _EXPAND_INIT11(__VA_ARGS__)
-#define _EXPAND_INIT13(type, ...) type##_(_13), _EXPAND_INIT12(__VA_ARGS__)
-#define _EXPAND_INIT14(type, ...) type##_(_14), _EXPAND_INIT13(__VA_ARGS__)
-#define _EXPAND_INIT15(type, ...) type##_(_15), _EXPAND_INIT14(__VA_ARGS__)
-#define _EXPAND_INIT16(type, ...) type##_(_16), _EXPAND_INIT15(__VA_ARGS__)
-#define _EXPAND_INIT17(type, ...) type##_(_17), _EXPAND_INIT16(__VA_ARGS__)
-#define _EXPAND_INIT18(type, ...) type##_(_18), _EXPAND_INIT17(__VA_ARGS__)
-#define _EXPAND_INIT19(type, ...) type##_(_19), _EXPAND_INIT18(__VA_ARGS__)
-#define _EXPAND_INIT20(type, ...) type##_(_20), _EXPAND_INIT19(__VA_ARGS__)
-#define _EXPAND_INIT21(type, ...) type##_(_21), _EXPAND_INIT20(__VA_ARGS__)
-#define _EXPAND_INIT22(type, ...) type##_(_22), _EXPAND_INIT21(__VA_ARGS__)
-#define _EXPAND_INIT23(type, ...) type##_(_23), _EXPAND_INIT22(__VA_ARGS__)
-#define _EXPAND_INIT24(type, ...) type##_(_24), _EXPAND_INIT23(__VA_ARGS__)
-#define _EXPAND_INIT25(type, ...) type##_(_25), _EXPAND_INIT24(__VA_ARGS__)
-
-#define __PROXY_IMPL(type_subject, type_return, method, proxy_name, ...)                                               \
-    extern "C" SDK_EXPORT ::sampsharp::proxy_return_t<type_return> __CDECL proxy_name(                                 \
-        type_subject* subject __VA_OPT__(, _EXPAND_PARAM(, , ##__VA_ARGS__)))                                          \
-    {                                                                                                                  \
-        if (!subject)                                                                                                  \
-        {                                                                                                              \
-            return ::sampsharp::proxy_default<::sampsharp::proxy_return_t<type_return>>(#proxy_name);                  \
-        }                                                                                                              \
-        return ::sampsharp::proxy_invoke<type_return>(                                                                 \
-            [&]() -> decltype(auto) { return subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__))); });            \
-    }                                                                                                                  \
-    ABI_SIGNATURE(proxy_name)
-
-#define __PROXY_IMPL_RESULT_PTR(type_subject, type_return, method, proxy_name, ...)                                    \
-    extern "C" SDK_EXPORT void __CDECL proxy_name(type_subject* subject __VA_OPT__(, _EXPAND_PARAM(, , __VA_ARGS__)),  \
-                                                  type_return* result)                                                 \
-    {                                                                                                                  \
-        if (!subject)                                                                                                  \
-        {                                                                                                              \
-            if (result)                                                                                                \
-            {                                                                                                          \
-                *result = type_return{};                                                                               \
-            }                                                                                                          \
-            return;                                                                                                    \
-        }                                                                                                              \
-        *result = subject->method(__VA_OPT__(_EXPAND_ARG(, ##__VA_ARGS__)));                                           \
-    }                                                                                                                  \
-    ABI_SIGNATURE(proxy_name)
+// The names of those parameters: SAMPSHARP_ARGS(int, float) -> p, p_
+#define SAMPSHARP_ARGS(...) __VA_OPT__(SAMPSHARP_EXPAND(SAMPSHARP_ARGS_STEP(p, __VA_ARGS__)))
+#define SAMPSHARP_ARGS_STEP(name, type, ...)                                                                           \
+    name __VA_OPT__(, SAMPSHARP_ARGS_NEXT SAMPSHARP_PARENS(name##_, __VA_ARGS__))
+#define SAMPSHARP_ARGS_NEXT() SAMPSHARP_ARGS_STEP
 
 //
 // macros for definition of exported proxy functions
 //
 
-#define __PROXY_CAST_NAMED(type_from, type_from_name, type_to, type_to_name)                                           \
+/// proxy function with the given export name, e.g. PROXY_AS(foo, subj, int, bar, bool) -> int foo(subj * subject,
+/// bool p) { return subject->bar(p); }
+#define PROXY_AS(proxy_name, type_subject, type_return, method, ...)                                                   \
+    extern "C" SDK_EXPORT ::sampsharp::proxy_return_t<type_return> __CDECL proxy_name(                                 \
+        type_subject* subject __VA_OPT__(, SAMPSHARP_DECL(__VA_ARGS__)))                                               \
+    {                                                                                                                  \
+        static_assert(::sampsharp::is_c_return<::sampsharp::proxy_return_t<type_return>>(),                            \
+                      "Add a proxy_return specialization for this return type");                                       \
+        if (!subject)                                                                                                  \
+        {                                                                                                              \
+            return ::sampsharp::proxy_default<type_return>(#proxy_name);                                               \
+        }                                                                                                              \
+        return ::sampsharp::proxy_invoke<type_return>([&]() -> decltype(auto)                                          \
+                                                      { return subject->method(SAMPSHARP_ARGS(__VA_ARGS__)); });       \
+    }                                                                                                                  \
+    ABI_SIGNATURE(proxy_name)
+
+/// proxy function macro. e.g. PROXY(subj, int, foo, bool) -> int subj_foo(subj * x, bool p) { return x->foo(p); }
+#define PROXY(type_subject, type_return, method, ...)                                                                  \
+    PROXY_AS(type_subject##_##method, type_subject, type_return, method __VA_OPT__(, __VA_ARGS__))
+
+/// PROXY for an overload of a method: the suffix is appended to the export name, e.g. subj_fooById
+#define PROXY_OVERLOAD(type_subject, type_return, method, suffix, ...)                                                 \
+    PROXY_AS(type_subject##_##method##suffix, type_subject, type_return, method __VA_OPT__(, __VA_ARGS__))
+
+/// PROXY for a method of a template, called on its void* instantiation, e.g. IPool_count calls IPool<void*>::count
+#define PROXY_GENERIC(type_subject, type_return, method, ...)                                                          \
+    PROXY_AS(type_subject##_##method, type_subject<void*>, type_return, method __VA_OPT__(, __VA_ARGS__))
+
+#define SAMPSHARP_CAST(type_from, type_from_name, type_to, type_to_name)                                               \
     extern "C" SDK_EXPORT type_to* __CDECL cast_##type_from_name##_to_##type_to_name(type_from* from)                  \
     {                                                                                                                  \
         return static_cast<type_to*>(from);                                                                            \
@@ -284,96 +328,46 @@ namespace sampsharp
 /// proxy function for casting from one type to another and vice versa e.g. PROXY_CAST_NAMED(IFoo, foo, IBar, bar) ->
 /// IBar * cast_foo_to_bar(IFoo * from) { return static_cast<IBar *>(from); }
 #define PROXY_CAST_NAMED(type_from, type_from_name, type_to, type_to_name)                                             \
-    __PROXY_CAST_NAMED(type_from, type_from_name, type_to, type_to_name);                                              \
-    __PROXY_CAST_NAMED(type_to, type_to_name, type_from, type_from_name)
+    SAMPSHARP_CAST(type_from, type_from_name, type_to, type_to_name);                                                  \
+    SAMPSHARP_CAST(type_to, type_to_name, type_from, type_from_name)
 
-/// proxy function for casting from one type to another e.g. PROXY_CAST(IFoo, IBar) -> IBar * cast_IFoo_to_IBar(IFoo *
-/// from) { return static_cast<IBar *>(from); }
+/// PROXY_CAST_NAMED with the type names as names
 #define PROXY_CAST(type_from, type_to) PROXY_CAST_NAMED(type_from, type_from, type_to, type_to)
-
-/// proxy function macro. e.g. PROXY(subj, int, foo, bool) -> int subj_foo(subj * x, bool _1) { return x->foo(_1); }
-#define PROXY(type_subject, type_return, method, ...)                                                                  \
-    __PROXY_IMPL(type_subject, type_return, method, type_subject##_##method, __VA_ARGS__)
-
-/// proxy function macro. e.g. PROXY_RESULT_PTR(subj, int, foo, bool) -> void subj_foo(subj * x, bool _1, int * result)
-/// { *result = x->foo(_1); }
-#define PROXY_PTR(type_subject, type_return, method, ...)                                                              \
-    __PROXY_IMPL_RESULT_PTR(type_subject, type_return, method, type_subject##_##method, __VA_ARGS__)
-
-/// proxy function macro for an overload. output is similar to PROXY macro, except the function name is post-fixed by
-/// overload argument
-#define PROXY_OVERLOAD(type_subject, type_return, method, overload, ...)                                               \
-    __PROXY_IMPL(type_subject, type_return, method, type_subject##_##method##overload, __VA_ARGS__)
-
-/// proxy function macro for an overload. output is similar to PROXY_PTR macro, except the function name is post-fixed
-/// by overload argument
-#define PROXY_OVERLOAD_PTR(type_subject, type_return, method, overload, ...)                                           \
-    __PROXY_IMPL_RESULT_PTR(type_subject, type_return, method, type_subject##_##method##overload, __VA_ARGS__)
-
-/// proxy function macro. e.g. PROXY(subj, int, foo, bool) -> int subj_foo(subj * x, bool _1) { return x->foo(_1); }
-#define PROXY_NAMED(type_subject, name_subject, type_return, method, ...)                                              \
-    __PROXY_IMPL(type_subject, type_return, method, name_subject##_##method, __VA_ARGS__)
-
-/// proxy function macro. e.g. PROXY_RESULT_PTR(subj, int, foo, bool) -> void subj_foo(subj * x, bool _1, int * result)
-/// { *result = x->foo(_1); }
-#define PROXY_NAMED_PTR(type_subject, name_subject, type_return, method, ...)                                          \
-    __PROXY_IMPL_RESULT_PTR(type_subject, type_return, method, name_subject##_##method, __VA_ARGS__)
-
-/// proxy function macro for an overload. output is similar to PROXY macro, except the function name is post-fixed by
-/// overload argument
-#define PROXY_NAMED_OVERLOAD(type_subject, name_subject, type_return, method, overload, ...)                           \
-    __PROXY_IMPL(type_subject, type_return, method, name_subject##_##method##overload, __VA_ARGS__)
-
-/// proxy function macro for an overload. output is similar to PROXY_PTR macro, except the function name is post-fixed
-/// by overload argument
-#define PROXY_NAMED_OVERLOAD_PTR(type_subject, name_subject, type_return, method, overload, ...)                       \
-    __PROXY_IMPL_RESULT_PTR(type_subject, type_return, method, name_subject##_##method##overload, __VA_ARGS__)
 
 /// proxy for event dispatcher functions and function to get the event dispatcher
 #define PROXY_EVENT_DISPATCHER(type_subject, type_handler, method)                                                     \
     PROXY(type_subject, IEventDispatcher<type_handler>&, method);
 
-/// proxy for event dispatcher functions and function to get the event dispatcher wit specific handler name
-#define PROXY_EVENT_DISPATCHER_NAMED(type_subject, handler_type, handler_name, method)                                 \
-    PROXY(type_subject, IEventDispatcher<handler_type>&, method);
-
 /// proxy for event dispatcher functions and function to get the event dispatcher
 #define PROXY_INDEXED_EVENT_DISPATCHER(type_subject, type_handler, method)                                             \
     PROXY(type_subject, IIndexedEventDispatcher<type_handler>&, method);
 
-/// start of event handler proxy class
-#define PROXY_EVENT_HANDLER_BEGIN(handler_type)                                                                        \
-    class handler_type##Impl final : handler_type                                                                      \
-    {
-
-/// end of event handler proxy class + functions for creating/destroying proxy
-#define PROXY_EVENT_HANDLER_END(handler_type, ...)                                                                     \
-public:                                                                                                                \
-    handler_type##Impl(_EXPAND_ARG(void**, __VA_ARGS__)) :                                                             \
-        _EXPAND_INIT(__VA_ARGS__)                                                                                      \
+/// event handler proxy class and the functions for creating and destroying it. Followed by the class body with a
+/// PROXY_EVENT for every event, in the order of the C# interface, and a semicolon. The class is incomplete where the
+/// functions use it, which is why they go through a template: it is instantiated after the class.
+#define PROXY_EVENT_HANDLER(handler_type)                                                                              \
+    class handler_type##Impl;                                                                                          \
+    extern "C" SDK_EXPORT handler_type##Impl* __CDECL handler_type##Impl_create(void** callbacks, int count)           \
     {                                                                                                                  \
-    }                                                                                                                  \
-    }                                                                                                                  \
-    ;                                                                                                                  \
-    extern "C" SDK_EXPORT handler_type##Impl* __CDECL handler_type##Impl_create(_EXPAND_ARG(void**, __VA_ARGS__))      \
-    {                                                                                                                  \
-        return new handler_type##Impl(_EXPAND_ARG(, ##__VA_ARGS__));                                                   \
+        return ::sampsharp::create_handler<handler_type##Impl>(callbacks, count, #handler_type);                       \
     }                                                                                                                  \
     extern "C" SDK_EXPORT void __CDECL handler_type##Impl_delete(handler_type##Impl* handler)                          \
     {                                                                                                                  \
-        delete handler;                                                                                                \
+        ::sampsharp::delete_handler(handler);                                                                          \
     }                                                                                                                  \
     ABI_SIGNATURE(handler_type##Impl_create)                                                                           \
-    ABI_SIGNATURE(handler_type##Impl_delete)
+    ABI_SIGNATURE(handler_type##Impl_delete)                                                                           \
+    class handler_type##Impl final : public ::sampsharp::event_handler_base, handler_type
 
 /// event handler function in event handler proxy class
-#define PROXY_EVENT_HANDLER_EVENT(type_return, name, ...)                                                              \
+#define PROXY_EVENT(type_return, name, ...)                                                                            \
 private:                                                                                                               \
-    typedef type_return(API_CALLTYPE* name##_fn)(_EXPAND_PARAM(, , __VA_ARGS__));                                      \
-    void** name##_ = nullptr;                                                                                          \
+    typedef type_return(API_CALLTYPE* name##_fn)(SAMPSHARP_DECL(__VA_ARGS__));                                         \
+    void* name##_ = nullptr;                                                                                           \
+    bool name##_added_ = add_slot(name##_);                                                                            \
                                                                                                                        \
 public:                                                                                                                \
-    type_return name(_EXPAND_PARAM(, , __VA_ARGS__)) override                                                          \
+    type_return name(SAMPSHARP_DECL(__VA_ARGS__)) override                                                             \
     {                                                                                                                  \
-        return ((name##_fn)name##_)(_EXPAND_ARG(, ##__VA_ARGS__));                                                     \
+        return reinterpret_cast<name##_fn>(name##_)(SAMPSHARP_ARGS(__VA_ARGS__));                                      \
     }

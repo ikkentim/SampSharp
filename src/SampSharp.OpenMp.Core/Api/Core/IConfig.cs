@@ -134,8 +134,6 @@ public readonly partial struct IConfig
     /// <returns><see langword="true" /> if the entry is banned; otherwise, <see langword="false" />.</returns>
     public partial bool IsBanned(BanEntry entry);
 
-    private partial void GetNameFromAlias(string alias, out Pair<BlittableBoolean, StringView> result);
-
     /// <summary>
     /// Get an option name from an alias if available.
     /// </summary>
@@ -143,7 +141,7 @@ public readonly partial struct IConfig
     /// <returns>A pair of bool which is true if the alias is deprecated and a string with the real config name.</returns>
     public (bool, string?) GetNameFromAlias(string alias)
     {
-        GetNameFromAlias(alias, out var pair);
+        var pair = GetNameFromAliasNative(alias);
         return (pair.First, pair.Second);
     }
 
@@ -187,4 +185,7 @@ public readonly partial struct IConfig
     /// <param name="key">The key of the variable.</param>
     /// <returns>A pointer to the value.</returns>
     public partial BlittableRef<bool> GetBool(string key);
+
+    [OpenMpApiFunction("getNameFromAlias")]
+    private partial Pair<BlittableBoolean, StringView> GetNameFromAliasNative(string alias);
 }

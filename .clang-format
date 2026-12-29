@@ -46,4 +46,10 @@ AllowShortBlocksOnASingleLine: Empty
 
 # Include sorting – preserve existing order to avoid breaking build dependencies
 SortIncludes: Never
+
+# Proxy macros which are not followed by a semicolon, or which start a class body
+StatementMacros:
+  - PROXY_EVENT
+Macros:
+  - 'PROXY_EVENT_HANDLER(x)=class x'
 ...

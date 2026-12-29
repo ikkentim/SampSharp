@@ -47,7 +47,8 @@ public interface IPoolEventHandler<T> : IEventHandler<IPoolEventHandler<T>> wher
 
             object[] data = [onPoolEntryCreatedDelegate, onPoolEntryDestroyedDelegate];
 
-            var handle = PoolEventHandlerInterop.PoolEventHandlerImpl_create(onPoolEntryCreatedPtr, onPoolEntryDestroyedPtr);
+            nint[] callbacks = [onPoolEntryCreatedPtr, onPoolEntryDestroyedPtr];
+            var handle = PoolEventHandlerInterop.PoolEventHandlerImpl_create(callbacks, callbacks.Length);
             return (handle, data);
         }
 
