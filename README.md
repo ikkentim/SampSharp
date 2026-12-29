@@ -36,12 +36,42 @@ Real projects built with SampSharp:
 Building for Developers
 -----------------------
 
+### Getting started
+
+To work on SampSharp itself, clone the repository including its submodules:
+
+```
+git clone --recurse-submodules https://github.com/ikkentim/SampSharp.git
+```
+
+Then download the open.mp server, build the component and run one of the test game modes.
+
+**On Windows:**
+```
+.\build.cmd server
+.\build.cmd component publish
+dotnet run --project test/TestMode.OpenMp.Entities
+```
+
+**On Linux:**
+```
+./build.sh server
+./build.sh component publish
+dotnet run --project test/TestMode.OpenMp.Entities
+```
+
+In Visual Studio, set a `TestMode.OpenMp.*` project as startup project and press F5 instead of using `dotnet run`.
+
+`server` downloads the open.mp version which SampSharp is tested against (see `openmp-server.env`) into `build/openmp-server`. Run it again after that version changes, or after `clean`. On Windows, `server --x86` downloads the 32-bit server into `build/openmp-server-x86`. To use another server package, set the `OpenMpTestServer` property or environment variable to its directory.
+
 ### Building SampSharp
 
 Use the build scripts in the root to build components:
 
 **On Windows:**
 ```
+.\build.cmd server                     # Download the open.mp server
+.\build.cmd server --x86               # Download the 32-bit open.mp server
 .\build.cmd component                  # Build open.mp component
 .\build.cmd component publish          # Build and publish open.mp component
 .\build.cmd component publish --x86    # Build and publish the 32-bit component
@@ -53,6 +83,7 @@ Use the build scripts in the root to build components:
 
 **On Linux:**
 ```
+./build.sh server                      # Download the open.mp server
 ./build.sh component                   # Build open.mp component
 ./build.sh component publish           # Build and publish open.mp component
 ./build.sh libraries                   # Build C# libraries
