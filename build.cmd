@@ -1,6 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
 
+:: before any shift, which also moves %0
+set "SCRIPTDIR=%~dp0"
+
 set "TARGET=%~1"
 if "%TARGET%"=="" goto usage
 shift
@@ -57,8 +60,6 @@ echo Missing value for --version
 exit /b 1
 
 :options_done
-
-set "SCRIPTDIR=%~dp0"
 
 if /i "%TARGET%"=="legacy-plugin" (
     if "%ACTION%"=="" (
@@ -135,6 +136,13 @@ if /i "%TARGET%"=="libraries" (
     )
 )
 
+if /i "%TARGET%"=="server" (
+    if not "%ACTION%"=="" goto usage
+    call :download_server
+    if errorlevel 1 exit /b 1
+    goto end
+)
+
 if /i "%TARGET%"=="clean" (
     echo Cleaning build directory...
     if exist "%SCRIPTDIR%build" (
@@ -160,13 +168,71 @@ echo   build.cmd component publish       - Build and publish open.mp component
 echo   build.cmd libraries                  - Build C# libraries
 echo   build.cmd libraries test             - Test C# libraries
 echo   build.cmd libraries publish          - Build and pack C# libraries
+echo   build.cmd server                  - Download the open.mp server for the test game modes
 echo   build.cmd clean                   - Delete build directory contents
 echo.
 echo Options:
 echo   --no-build            - Skip the build step for tests
-echo   --x86                 - Build the open.mp component for 32-bit x86 instead of x64
+echo   --x86                 - Build the open.mp component, or download the server, for 32-bit x86 instead of x64
 echo   --version^=<version^>   - Set the CI package version
 exit /b 1
+
+:download_server
+:: The version and checksums are shared with .github\scripts\download-openmp-server.sh
+for /f "usebackq eol=# tokens=1,2 delims==" %%a in ("%SCRIPTDIR%openmp-server.env") do set "%%a=%%b"
+
+if "%COMPONENT_ARCH%"=="x86" (
+    set "SERVER_DIR=%SCRIPTDIR%build\openmp-server-x86"
+    set "ARCHIVE_NAME=open.mp-win-x86.zip"
+    set "REPOSITORY=openmultiplayer/open.mp"
+    set "SHA256=!OPENMP_SHA256_WINDOWS_X86!"
+) else (
+    set "SERVER_DIR=%SCRIPTDIR%build\openmp-server"
+    set "ARCHIVE_NAME=open.mp-win-x64-!OPENMP_VERSION!.zip"
+    set "REPOSITORY=SampSharp/openmultiplayer-x64-builds"
+    set "SHA256=!OPENMP_SHA256_WINDOWS!"
+)
+
+set "INSTALLED="
+if exist "!SERVER_DIR!\omp-server.exe" if exist "!SERVER_DIR!\.version" set /p INSTALLED=<"!SERVER_DIR!\.version"
+if "!INSTALLED!"=="!OPENMP_VERSION!" (
+    echo open.mp server !OPENMP_VERSION! is already in !SERVER_DIR!
+    exit /b 0
+)
+
+set "ARCHIVES=%SCRIPTDIR%build\openmp-download\archives"
+set "ARCHIVE=!ARCHIVES!\!OPENMP_VERSION!-!ARCHIVE_NAME!"
+if not exist "!ARCHIVES!" mkdir "!ARCHIVES!"
+
+if not exist "!ARCHIVE!" (
+    echo Downloading open.mp server !OPENMP_VERSION!...
+    curl -fsSL -o "!ARCHIVE!.tmp" "https://github.com/!REPOSITORY!/releases/download/!OPENMP_VERSION!/!ARCHIVE_NAME!"
+    if errorlevel 1 exit /b 1
+    move /y "!ARCHIVE!.tmp" "!ARCHIVE!" >nul
+)
+
+set "ACTUAL="
+for /f "skip=1 delims=" %%h in ('certutil -hashfile "!ARCHIVE!" SHA256') do if not defined ACTUAL set "ACTUAL=%%h"
+if /i not "!ACTUAL: =!"=="!SHA256!" (
+    echo The checksum of !ARCHIVE! does not match openmp-server.env; the file has been removed.
+    del "!ARCHIVE!"
+    exit /b 1
+)
+
+if exist "!SERVER_DIR!" rmdir /s /q "!SERVER_DIR!"
+if exist "!SERVER_DIR!" (
+    echo Could not remove !SERVER_DIR!. Is the server still running?
+    exit /b 1
+)
+mkdir "!SERVER_DIR!"
+
+:: The archive has a single folder which contains the server. The tar of Windows reads zip files.
+"%SystemRoot%\System32\tar.exe" -xf "!ARCHIVE!" --strip-components=1 -C "!SERVER_DIR!"
+if errorlevel 1 exit /b 1
+>"!SERVER_DIR!\.version" echo !OPENMP_VERSION!
+
+echo open.mp server !OPENMP_VERSION! is in !SERVER_DIR!
+exit /b 0
 
 :build_legacy_libraries
 cd /d "%SCRIPTDIR%src\legacy"
