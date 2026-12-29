@@ -49,7 +49,7 @@ jobs:
           path: ./component-linux
 
       - name: Download open.mp server
-        run: bash .github/scripts/download-openmp-server.sh openmp win-x64 win-x86 linux-x64
+        run: bash scripts/download-openmp-server.sh openmp win-x64 win-x86 linux-x64
 
       - name: Create release packages
         run: |

@@ -4,7 +4,7 @@
 #
 #   test/run-template-test.sh <server-dir> [x86]
 #
-# <server-dir> contains an open.mp server for the current platform, see .github/scripts/download-openmp-server.sh.
+# <server-dir> contains an open.mp server for the current platform, see scripts/download-openmp-server.sh.
 # The SampSharp component must have been built with `build.sh component publish` (build.cmd on Windows).
 # With "x86" the server is a 32-bit one, the component is built with --x86 and the project sets OpenMpPlatform.
 set -euo pipefail

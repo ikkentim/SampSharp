@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Downloads and extracts the open.mp server of openmp-server.env.
 #
-#   .github/scripts/download-openmp-server.sh <out-dir> <win-x64|win-x86|linux-x64>...
+#   scripts/download-openmp-server.sh <out-dir> <win-x64|win-x86|linux-x64>...
 #
 # The server ends up in <out-dir>/<platform>. An archive which is already in <out-dir>/archives is not downloaded again.
 set -euo pipefail
 
 out="${1:?usage: $0 <out-dir> <win-x64|win-x86|linux-x64>...}"
 shift
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/openmp-server.env"
 
 mkdir -p "$out/archives"

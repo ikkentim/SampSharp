@@ -5,7 +5,7 @@
         Only packed when a server is given: -p:OpenMpPackageSource=<folder of an extracted win-x64 server>,
         -p:OpenMpPackageSourceX86=<folder of an extracted win-x86 server> and/or
         -p:OpenMpPackageSourceLinux=<folder of an extracted linux-x64 server>. A release includes all of them, see
-        .github/scripts/download-openmp-server.sh.
+        scripts/download-openmp-server.sh.
     -->
     <PropertyGroup>
         <Description>open.mp server with the SampSharp component for running gamemodes during development.</Description>
