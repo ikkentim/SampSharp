@@ -1,4 +1,4 @@
-// Test-only export with known network data, included at the end of proxies/api.cpp. See event-handlers.inl.
+// Test-only export with known network data, included at the end of proxies/network.cpp.
 
 #include <cstring>
 

@@ -59,7 +59,7 @@ public class EventHandlerAbiTests
         var returned = (int)typeof(EventHandlerAbiTests)
             .GetMethod(nameof(Invoke), BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(handlerType)
-            .Invoke(null, [ExportName(handlerType, method), record, !flag, flag])!;
+            .Invoke(null, [ExportName(handlerType), CallbackName(method), record, !flag, flag])!;
 
         calls.ShouldBe(1);
 
@@ -71,18 +71,23 @@ public class EventHandlerAbiTests
         returned.ShouldBe(method.ReturnType == typeof(bool) && !flag ? 1 : 0);
     }
 
-    private static string ExportName(Type handlerType, MethodInfo method)
+    private static string ExportName(Type handlerType)
     {
-        return $"AbiTest_{handlerType.Name.Split('`')[0][1..]}_{char.ToLowerInvariant(method.Name[0])}{method.Name[1..]}";
+        return $"AbiTest_{handlerType.Name.Split('`')[0][1..]}Impl_invoke";
     }
 
-    private static unsafe int Invoke<T>(string export, Action<MethodInfo, object?[]> record, bool answer, bool flag)
+    private static string CallbackName(MethodInfo method)
+    {
+        return $"{char.ToLowerInvariant(method.Name[0])}{method.Name[1..]}";
+    }
+
+    private static unsafe int Invoke<T>(string export, string callback, Action<MethodInfo, object?[]> record, bool answer, bool flag)
         where T : class, IEventHandler<T>
     {
         var library = NativeLibrary.Load("SampSharp", typeof(EventHandlerAbiTests).Assembly, null);
 
         NativeLibrary.TryGetExport(library, export, out var function)
-            .ShouldBeTrue($"Export {export} is missing. Add an ABI_EVENT line to abi-tests/event-handlers.inl.");
+            .ShouldBeTrue($"Export {export} is missing.");
 
         var handler = DispatchProxy.Create<T, RecordingHandler>();
         var recorder = (RecordingHandler)(object)handler;
@@ -92,12 +97,17 @@ public class EventHandlerAbiTests
         var reference = T.Marshaller.Marshal(handler);
         var native = reference.Create();
 
+        var name = Marshal.StringToCoTaskMemUTF8(callback);
+
         try
         {
-            return ((delegate* unmanaged[Cdecl]<nint, int, int>)function)(native, flag ? 1 : 0);
+            var result = ((delegate* unmanaged[Cdecl]<nint, nint, int, int>)function)(native, name, flag ? 1 : 0);
+            result.ShouldNotBe(-1, $"The proxy behind {export} has no PROXY_EVENT for {callback}.");
+            return result;
         }
         finally
         {
+            Marshal.FreeCoTaskMem(name);
             reference.Free();
         }
     }
