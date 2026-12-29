@@ -228,6 +228,18 @@ public class PlayerTests : TestBase
     }
 
     [Fact]
+    public void CameraTargetPlayerObject_should_succeed()
+    {
+        _ = Player.CameraTargetPlayerObject;
+    }
+
+    [Fact]
+    public void CameraTargetEntity_should_succeed()
+    {
+        _ = Player.CameraTargetEntity;
+    }
+
+    [Fact]
     public void CameraTargetVehicle_should_succeed()
     {
         _ = Player.CameraTargetVehicle;
