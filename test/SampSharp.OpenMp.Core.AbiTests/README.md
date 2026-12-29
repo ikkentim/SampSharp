@@ -13,6 +13,10 @@ dotnet test test/SampSharp.OpenMp.Core.AbiTests
 
 On Linux, omit `-T ClangCL` and `--config`, add `-DCMAKE_BUILD_TYPE=RelWithDebInfo`.
 
+The project is part of `SampSharp.slnx`, so it is always built. `dotnet test SampSharp.slnx` skips these tests when
+there is no component in `build/cmake/component-abi`; testing this project by itself fails instead. A component which was
+built earlier is used as it is, so build it again after a change to the component.
+
 ## Coverage
 
 Every callback of every `[OpenMpEventHandler]` interface is invoked. The proxy macros add the test exports themselves

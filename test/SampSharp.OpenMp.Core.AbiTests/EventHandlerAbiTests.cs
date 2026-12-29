@@ -82,7 +82,7 @@ public class EventHandlerAbiTests
         return $"{char.ToLowerInvariant(method.Name[0])}{method.Name[1..]}";
     }
 
-    private static unsafe int Invoke<T>(string export, string callback, Action<MethodInfo, object?[]> record, bool answer, bool flag)
+    private static int Invoke<T>(string export, string callback, Action<MethodInfo, object?[]> record, bool answer, bool flag)
         where T : class, IEventHandler<T>
     {
         var library = NativeLibrary.Load("SampSharp", typeof(EventHandlerAbiTests).Assembly, null);
@@ -99,7 +99,12 @@ public class EventHandlerAbiTests
 
         try
         {
-            var result = ((delegate* unmanaged[Cdecl]<nint, nint, int, int>)function)(native, name, flag ? 1 : 0);
+            int result;
+            unsafe
+            {
+                result = ((delegate* unmanaged[Cdecl]<nint, nint, int, int>)function)(native, name, flag ? 1 : 0);
+            }
+
             result.ShouldNotBe(-1, $"The proxy behind {export} has no PROXY_EVENT for {callback}.");
             return result;
         }
