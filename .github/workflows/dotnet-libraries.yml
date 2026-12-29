@@ -39,8 +39,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      checks: write
-      pull-requests: write
 
     steps:
     - uses: actions/checkout@v6
@@ -62,7 +60,9 @@ jobs:
       with:
         files: build/test-results/libraries/*.trx
         check_name: .NET libraries test results
-        comment_mode: ${{ github.event_name == 'pull_request' && 'changes' || 'off' }}
+        # A check run of this action can end up under another workflow; the results are in the job summary
+        check_run: false
+        comment_mode: 'off'
 
     - name: Pack .NET libraries
       run: ./build.sh libraries publish
