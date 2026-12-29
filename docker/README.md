@@ -40,6 +40,12 @@ docker build -t my-server .
 docker run -it -p 7777:7777/udp my-server
 ```
 
+The port must be the same inside and outside the container: clients derive the encryption of their packets from the port which they connect to. With `-p 7778:7777/udp` the server still answers queries, but players can not connect. To use another port, change the port of the server too:
+
+```
+docker run -it -p 7778:7778/udp my-server --config network.port=7778
+```
+
 ### Layout
 
 The server runs in `/server`:
