@@ -82,7 +82,7 @@ public class EventHandlerAbiTests
         var library = NativeLibrary.Load("SampSharp", typeof(EventHandlerAbiTests).Assembly, null);
 
         NativeLibrary.TryGetExport(library, export, out var function)
-            .ShouldBeTrue($"Export {export} is missing. Add an ABI_EVENT line to abi-tests/event-handlers.inl.");
+            .ShouldBeTrue($"Export {export} is missing. Add an ABI_EVENT line to abi-tests/events/.");
 
         var handler = DispatchProxy.Create<T, RecordingHandler>();
         var recorder = (RecordingHandler)(object)handler;

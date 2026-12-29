@@ -1,5 +1,5 @@
 // Test-only exports for the handwritten pool event handler proxy, included at the end of proxies/pool-event-handler.cpp.
-// See event-handlers.inl.
+// See the files in events/.
 
 #include "arguments.hpp"
 

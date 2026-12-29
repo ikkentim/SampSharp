@@ -2,6 +2,14 @@
 // tests only compare sizes; test/SampSharp.OpenMp.Core.AbiTests/ReturnValueAbiTests.cs calls these to verify that both
 // sides agree on the calling convention.
 
+#ifdef SAMPSHARP_ABI_TESTS
+
+#include <sdk.hpp>
+#include <Server/Components/Vehicles/vehicles.hpp>
+
+#include "../proxies/proxy-types.hpp"
+#include "../proxy-api.hpp"
+
 #define ABI_RETURN(name, type, ...)                                                                                    \
     extern "C" SDK_EXPORT ::sampsharp::proxy_return_t<type> __CDECL AbiReturn_##name()                                 \
     {                                                                                                                  \
@@ -24,3 +32,5 @@ ABI_RETURN(VehicleSpawnData, VehicleSpawnData,
            return VehicleSpawnData{Seconds(30), 411, Vector3(1.0f, 2.0f, 3.0f), 90.0f, 4, 5, true, 6};)
 
 #undef ABI_RETURN
+
+#endif

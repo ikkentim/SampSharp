@@ -19,6 +19,9 @@
 //
 // Proxy signatures.
 //
+// The exports are in proxies/, one file per component of the SDK. Databases, Pawn, Timers, Unicode and Variables are not
+// proxied.
+//
 // The types listed in a PROXY() macro are the ABI contract with the C# declaration, not a copy of the open.mp SDK
 // signature. The proxy translates between the two; the compiler handles the call into the SDK.
 //
