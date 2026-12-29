@@ -10,7 +10,7 @@ using Xunit;
 namespace SampSharp.OpenMp.Core.AbiTests;
 
 /// <summary>
-/// Calls the exports of src/sampsharp-component/abi-tests/returns.inl, with the same return types as the P/Invoke
+/// Calls the exports of src/sampsharp-component/abi-tests/returns.cpp, with the same return types as the P/Invoke
 /// declarations of the library.
 /// </summary>
 public class ReturnValueAbiTests
