@@ -23,11 +23,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- The legacy libraries stay on net6.0, so that they run with the 32-bit runtime on Linux -->
-  <PropertyGroup>
-    <CheckEolTargetFramework>false</CheckEolTargetFramework>
-  </PropertyGroup>
-
   <!-- Output paths -->
   <PropertyGroup>
     <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\build\bin\$(MSBuildProjectName)\</BaseOutputPath>
