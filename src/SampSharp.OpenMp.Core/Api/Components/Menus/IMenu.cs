@@ -14,7 +14,22 @@ public readonly partial struct IMenu
     /// <param name="header">The header text to display.</param>
     /// <param name="column">The column index (0 or 1).</param>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void SetColumnHeader(string header, byte column);
+    /// <remarks>A menu has at most 2 columns (0 and 1). Other columns are ignored.</remarks>
+    public unsafe void SetColumnHeader(string header, byte column)
+    {
+        if (column >= OpenMpLimits.MenuColumns)
+        {
+            return;
+        }
+
+        unsafe
+        {
+            SetColumnHeaderUnchecked(header, column);
+        }
+    }
+
+    [OpenMpApiFunction("setColumnHeader")]
+    private unsafe partial void SetColumnHeaderUnchecked(string header, byte column);
 
     /// <summary>
     /// Adds a cell with text to a menu column.
@@ -23,7 +38,22 @@ public readonly partial struct IMenu
     /// <param name="column">The column index (0 or 1).</param>
     /// <returns>The row index of the added cell.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial int AddCell(string itemText, byte column);
+    /// <remarks>A menu has at most 2 columns (0 and 1). For another column no cell is added and -1 is returned.</remarks>
+    public unsafe int AddCell(string itemText, byte column)
+    {
+        if (column >= OpenMpLimits.MenuColumns)
+        {
+            return -1;
+        }
+
+        unsafe
+        {
+            return AddCellUnchecked(itemText, column);
+        }
+    }
+
+    [OpenMpApiFunction("addCell")]
+    private unsafe partial int AddCellUnchecked(string itemText, byte column);
 
     /// <summary>
     /// Disables a menu row, making it unselectable.
@@ -66,7 +96,22 @@ public readonly partial struct IMenu
     /// <param name="column">The column index.</param>
     /// <returns>The number of rows in the column.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial int GetRowCount(byte column);
+    /// <remarks>A menu has at most 2 columns (0 and 1). Other columns have no rows.</remarks>
+    public unsafe int GetRowCount(byte column)
+    {
+        if (column >= OpenMpLimits.MenuColumns)
+        {
+            return 0;
+        }
+
+        unsafe
+        {
+            return GetRowCountUnchecked(column);
+        }
+    }
+
+    [OpenMpApiFunction("getRowCount")]
+    private unsafe partial int GetRowCountUnchecked(byte column);
 
     /// <summary>
     /// Gets the number of columns in the menu.
@@ -88,7 +133,22 @@ public readonly partial struct IMenu
     /// <param name="column">The column index.</param>
     /// <returns>The header text, or <c>null</c> if not set.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial string? GetColumnHeader(byte column);
+    /// <remarks>A menu has at most 2 columns (0 and 1). Other columns have no header.</remarks>
+    public unsafe string? GetColumnHeader(byte column)
+    {
+        if (column >= OpenMpLimits.MenuColumns)
+        {
+            return null;
+        }
+
+        unsafe
+        {
+            return GetColumnHeaderUnchecked(column);
+        }
+    }
+
+    [OpenMpApiFunction("getColumnHeader")]
+    private unsafe partial string? GetColumnHeaderUnchecked(byte column);
 
     /// <summary>
     /// Gets the text of a menu cell.
@@ -97,7 +157,22 @@ public readonly partial struct IMenu
     /// <param name="row">The row index.</param>
     /// <returns>The cell text, or <c>null</c> if empty.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial string? GetCell(byte column, byte row);
+    /// <remarks>A menu has at most 2 columns (0 and 1). Other columns have no cells.</remarks>
+    public unsafe string? GetCell(byte column, byte row)
+    {
+        if (column >= OpenMpLimits.MenuColumns)
+        {
+            return null;
+        }
+
+        unsafe
+        {
+            return GetCellUnchecked(column, row);
+        }
+    }
+
+    [OpenMpApiFunction("getCell")]
+    private unsafe partial string? GetCellUnchecked(byte column, byte row);
 
     /// <summary>
     /// Initializes the menu for a player (called before showing).

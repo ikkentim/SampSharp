@@ -97,6 +97,23 @@ public class MenuTest : TestBase
     }
 
     [Fact]
+    public void Column_out_of_range_should_be_ignored()
+    {
+        _menu.AddItem("a", "b");
+
+        unsafe
+        {
+            var menu = (IMenu)_menu;
+
+            menu.SetColumnHeader("header", 2);
+            menu.AddCell("cell", 2).ShouldBe(-1);
+            menu.GetRowCount(2).ShouldBe(0);
+            menu.GetColumnHeader(2).ShouldBeNull();
+            menu.GetCell(2, 0).ShouldBeNull();
+        }
+    }
+
+    [Fact]
     public void IsEnabled_should_be_true_initially()
     {
         _menu.IsEnabled.ShouldBeTrue();

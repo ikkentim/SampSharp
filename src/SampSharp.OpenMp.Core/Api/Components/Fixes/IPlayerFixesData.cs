@@ -28,7 +28,22 @@ public readonly partial struct IPlayerFixesData
     /// <param name="style">The display style/slot to hide.</param>
     /// <returns><c>true</c> if successful; otherwise, <c>false</c>.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial bool HideGameText(int style);
+    /// <remarks>open.mp has 16 game text styles (0 to 15). Other styles are ignored.</remarks>
+    public unsafe bool HideGameText(int style)
+    {
+        if (!OpenMpLimits.IsGameTextStyle(style))
+        {
+            return false;
+        }
+
+        unsafe
+        {
+            return HideGameTextUnchecked(style);
+        }
+    }
+
+    [OpenMpApiFunction("hideGameText")]
+    private unsafe partial bool HideGameTextUnchecked(int style);
 
     /// <summary>
     /// Checks if the player has active game text at the specified style/slot.
@@ -36,7 +51,22 @@ public readonly partial struct IPlayerFixesData
     /// <param name="style">The display style/slot to check.</param>
     /// <returns><c>true</c> if there is active game text at that slot; otherwise, <c>false</c>.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial bool HasGameText(int style);
+    /// <remarks>open.mp has 16 game text styles (0 to 15). Other styles are never displayed.</remarks>
+    public unsafe bool HasGameText(int style)
+    {
+        if (!OpenMpLimits.IsGameTextStyle(style))
+        {
+            return false;
+        }
+
+        unsafe
+        {
+            return HasGameTextUnchecked(style);
+        }
+    }
+
+    [OpenMpApiFunction("hasGameText")]
+    private unsafe partial bool HasGameTextUnchecked(int style);
 
     /// <summary>
     /// Gets information about the game text at the specified style/slot.
@@ -47,7 +77,25 @@ public readonly partial struct IPlayerFixesData
     /// <param name="remaining">When the method returns, contains the remaining display time.</param>
     /// <returns><c>true</c> if information was retrieved successfully; otherwise, <c>false</c>.</returns>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial bool GetGameText(int style, out string? message, [MarshalUsing(typeof(MillisecondsMarshaller))] out TimeSpan time, [MarshalUsing(typeof(MillisecondsMarshaller))] out TimeSpan remaining);
+    /// <remarks>open.mp has 16 game text styles (0 to 15). Other styles are never displayed.</remarks>
+    public unsafe bool GetGameText(int style, out string? message, out TimeSpan time, out TimeSpan remaining)
+    {
+        if (!OpenMpLimits.IsGameTextStyle(style))
+        {
+            message = null;
+            time = default;
+            remaining = default;
+            return false;
+        }
+
+        unsafe
+        {
+            return GetGameTextUnchecked(style, out message, out time, out remaining);
+        }
+    }
+
+    [OpenMpApiFunction("getGameText")]
+    private unsafe partial bool GetGameTextUnchecked(int style, out string? message, [MarshalUsing(typeof(MillisecondsMarshaller))] out TimeSpan time, [MarshalUsing(typeof(MillisecondsMarshaller))] out TimeSpan remaining);
 
     /// <summary>
     /// Applies an animation to the player or actor.

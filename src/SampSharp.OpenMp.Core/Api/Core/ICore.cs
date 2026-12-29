@@ -116,7 +116,22 @@ public readonly partial struct ICore
     /// </summary>
     /// <param name="weapon">The weapon.</param>
     /// <returns>The name of the weapon.</returns>
-    public partial string GetWeaponName(PlayerWeapon weapon);
+    /// <remarks><see cref="PlayerWeapon.End" /> is not a weapon; its name is "Invalid", as for other values which are not a weapon.</remarks>
+    public string GetWeaponName(PlayerWeapon weapon)
+    {
+        if (weapon == PlayerWeapon.End)
+        {
+            return "Invalid";
+        }
+
+        unsafe
+        {
+            return GetWeaponNameUnchecked(weapon);
+        }
+    }
+
+    [OpenMpApiFunction("getWeaponName")]
+    private unsafe partial string GetWeaponNameUnchecked(PlayerWeapon weapon);
 
     /// <summary>
     /// Attempt to connect a new bot to the server.

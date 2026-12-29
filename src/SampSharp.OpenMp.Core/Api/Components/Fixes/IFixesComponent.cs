@@ -26,7 +26,22 @@ public readonly partial struct IFixesComponent
     /// </summary>
     /// <param name="style">The display style/slot to hide.</param>
     /// <returns><c>true</c> if successful; otherwise, <c>false</c>.</returns>
-    public partial bool HideGameTextForAll(int style);
+    /// <remarks>open.mp has 16 game text styles (0 to 15). Other styles are ignored.</remarks>
+    public bool HideGameTextForAll(int style)
+    {
+        if (!OpenMpLimits.IsGameTextStyle(style))
+        {
+            return false;
+        }
+
+        unsafe
+        {
+            return HideGameTextForAllUnchecked(style);
+        }
+    }
+
+    [OpenMpApiFunction("hideGameTextForAll")]
+    private unsafe partial bool HideGameTextForAllUnchecked(int style);
 
     /// <summary>
     /// Clears the current animation of a player or actor.

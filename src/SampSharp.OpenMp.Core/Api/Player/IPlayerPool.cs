@@ -132,7 +132,22 @@ public readonly partial struct IPlayerPool
     /// Hides a game text message for all players.
     /// </summary>
     /// <param name="style">The style of the message to hide.</param>
-    public partial void HideGameTextForAll(int style);
+    /// <remarks>open.mp has 16 game text styles (0 to 15). Other styles are ignored.</remarks>
+    public void HideGameTextForAll(int style)
+    {
+        if (!OpenMpLimits.IsGameTextStyle(style))
+        {
+            return;
+        }
+
+        unsafe
+        {
+            HideGameTextForAllUnchecked(style);
+        }
+    }
+
+    [OpenMpApiFunction("hideGameTextForAll")]
+    private unsafe partial void HideGameTextForAllUnchecked(int style);
 
     /// <summary>
     /// Sends a death message to all players.

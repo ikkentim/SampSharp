@@ -1,6 +1,8 @@
 ﻿using System.Numerics;
 using Microsoft.Extensions.DependencyInjection;
+using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
+using SampSharp.OpenMp.Core.Api;
 using Shouldly;
 using Xunit;
 
@@ -9,6 +11,15 @@ namespace TestMode.Entities.ApiTests;
 public class ServerServiceTests : TestBase
 {
     private IServerService Sut => Services.GetRequiredService<IServerService>();
+
+    [Fact]
+    public void GetWeaponName_should_return_invalid_for_end_of_weapon_list()
+    {
+        var core = Services.GetRequiredService<SampSharpEnvironment>().Core;
+
+        core.GetWeaponName(PlayerWeapon.End).ShouldBe("Invalid");
+        core.GetWeaponName(PlayerWeapon.End - 1).ShouldNotBe("Invalid");
+    }
 
     [Fact]
     public void BlockIpAddress_should_succeed()

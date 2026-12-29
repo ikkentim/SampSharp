@@ -370,7 +370,22 @@ public readonly partial struct IVehicle
     /// <param name="carriage">The carriage to add.</param>
     /// <param name="pos">The position of the carriage.</param>
     /// <safety>The native object this value refers to must not have been destroyed by open.mp.</safety>
-    public unsafe partial void AddCarriage(IVehicle carriage, int pos);
+    /// <remarks>A train has 3 carriage positions (0 to 2). Other positions are ignored.</remarks>
+    public unsafe void AddCarriage(IVehicle carriage, int pos)
+    {
+        if ((uint)pos >= OpenMpLimits.VehicleCarriages)
+        {
+            return;
+        }
+
+        unsafe
+        {
+            AddCarriageUnchecked(carriage, pos);
+        }
+    }
+
+    [OpenMpApiFunction("addCarriage")]
+    private unsafe partial void AddCarriageUnchecked(IVehicle carriage, int pos);
 
     /// <summary>
     /// Updates the position and velocity of a carriage.
