@@ -3,7 +3,7 @@ name: CI - Plugin Legacy (Linux)
 on:
   push:
     branches:
-      - master
+      - main
       - release/0.*
     paths:
       - .github/workflows/plugin-legacy-linux.yml
@@ -14,7 +14,7 @@ on:
     
   pull_request:
     branches:
-      - master
+      - main
       - release/0.*
     paths:
       - .github/workflows/plugin-legacy-linux.yml
