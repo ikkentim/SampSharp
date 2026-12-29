@@ -77,8 +77,6 @@ if(WIN32)
 target_link_libraries(SampSharp PRIVATE
     OMP-SDK
     OMP-Network
-    dbghelp
-    psapi
     $<$<CONFIG:Debug>:nethost>
     $<$<CONFIG:Release>:${LIBNETHOST}>
     $<$<CONFIG:RelWithDebInfo>:${LIBNETHOST}>

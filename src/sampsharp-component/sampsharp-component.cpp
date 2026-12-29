@@ -1,5 +1,4 @@
 #include "sampsharp-component.hpp"
-#include "crash-handler.hpp"
 #include "version.hpp"
 
 #include <bitstream.hpp>
@@ -8,7 +7,6 @@
 #define CFG_ASSEMBLY "sampsharp.assembly"
 #define CFG_ENTRY_POINT_TYPE "sampsharp.entry_point_type"
 #define CFG_ENTRY_POINT_METHOD "sampsharp.entry_point_method"
-#define CFG_DISABLE_CRASH_HANDLER "sampsharp.disable_crash_handler"
 
 static void __CDECL __setOnCleanup(void** cb)
 {
@@ -39,12 +37,6 @@ void SampSharpComponent::onLoad(ICore* c)
 {
     core_ = c;
 
-    bool disableCrashHandler = *c->getConfig().getBool(CFG_DISABLE_CRASH_HANDLER);
-    if (!disableCrashHandler)
-    {
-        sampsharp::crash::install(c);
-    }
-
 #if VERSION_PRERELEASE > 0
     c->logLn(LogLevel::Warning, "SampSharp - You are running a prerelease version of SampSharp. Expect instability and report any issues you encounter to the developers.");
     c->logLn(LogLevel::Warning, "SampSharp - Version: %d.%d.%d prerelease %d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH, VERSION_PRERELEASE);
@@ -64,11 +56,6 @@ void SampSharpComponent::provideConfiguration(ILogger& logger, IEarlyConfig& con
     initConfigString(CFG_ASSEMBLY, "GameMode");
     initConfigString(CFG_ENTRY_POINT_TYPE, "SampSharp.Entrypoint");
     initConfigString(CFG_ENTRY_POINT_METHOD, "Initialize");
-
-    if (defaults || config.getType(CFG_DISABLE_CRASH_HANDLER) == ConfigOptionType_None)
-    {
-        config.setBool(CFG_DISABLE_CRASH_HANDLER, false);
-    }
 }
 
 void SampSharpComponent::onInit(IComponentList* components)
