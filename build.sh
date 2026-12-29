@@ -1,7 +1,7 @@
 #!/bin/bash
 # Root build dispatcher for SampSharp plugins
 # Usage: build.sh <target> [action] [options]
-# Targets: legacy-plugin, legacy-libraries, component, libraries
+# Targets: legacy-plugin, legacy-libraries, component, libraries, server, clean
 # Actions: (empty), test, publish
 # Options: --no-build, --version=<version>
 
@@ -19,6 +19,7 @@ show_usage() {
     echo "  build.sh libraries                - Build C# libraries"
     echo "  build.sh libraries test           - Test C# libraries"
     echo "  build.sh libraries publish        - Build and pack C# libraries"
+    echo "  build.sh server                   - Download the open.mp server for the test game modes"
     echo "  build.sh clean                    - Delete build directory contents"
     echo ""
     echo "Options:"
@@ -76,6 +77,31 @@ pack_component_libraries() {
 
     echo ""
     echo "NuGet packages created in: $SCRIPTDIR/build/artifacts/packages"
+}
+
+download_server() {
+    local SCRIPTDIR="$1"
+    local SERVER_DIR="$SCRIPTDIR/build/openmp-server"
+    local DOWNLOAD_DIR="$SCRIPTDIR/build/openmp-download"
+    local PLATFORM=linux-x64 EXECUTABLE=omp-server
+    case "$(uname -s)" in
+        MINGW*|MSYS*) PLATFORM=win-x64; EXECUTABLE=omp-server.exe ;;
+    esac
+
+    # the version and checksums
+    . "$SCRIPTDIR/openmp-server.env"
+
+    if [ -f "$SERVER_DIR/$EXECUTABLE" ] && [ "$(tr -d '\r\n' < "$SERVER_DIR/.version" 2>/dev/null)" = "$OPENMP_VERSION" ]; then
+        echo "open.mp server $OPENMP_VERSION is already in $SERVER_DIR"
+        return
+    fi
+
+    bash "$SCRIPTDIR/scripts/download-openmp-server.sh" "$DOWNLOAD_DIR" "$PLATFORM"
+
+    rm -rf "$SERVER_DIR"
+    mv "$DOWNLOAD_DIR/$PLATFORM" "$SERVER_DIR"
+    echo "$OPENMP_VERSION" > "$SERVER_DIR/.version"
+    echo "open.mp server $OPENMP_VERSION is in $SERVER_DIR"
 }
 
 build_legacy_libraries() {
@@ -214,6 +240,13 @@ case "$TARGET" in
             show_usage
             exit 1
         fi
+        ;;
+    server)
+        if [ -n "$ACTION" ]; then
+            show_usage
+            exit 1
+        fi
+        download_server "$SCRIPTDIR"
         ;;
     clean)
         echo "Cleaning build directory..."
