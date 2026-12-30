@@ -70,7 +70,7 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          name: SampSharp ${{ env.VERSION }}
+          name: ${{ env.VERSION }}
           draft: true
           prerelease: ${{ contains(env.VERSION, 'prerelease') || contains(env.VERSION, 'rc') }}
           files: |
