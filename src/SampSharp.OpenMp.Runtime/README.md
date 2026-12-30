@@ -66,4 +66,4 @@ The C# debugger of Visual Studio Code cannot debug 32-bit processes. Use `F5` in
 
 ## License
 
-SampSharp is licensed under the MIT license. The open.mp server in this package is licensed under the Mozilla Public License 2.0, see `OPENMP-LICENSE.md`. The 64-bit servers are included unmodified, as built by [SampSharp/openmultiplayer-x64-builds](https://github.com/SampSharp/openmultiplayer-x64-builds) from the source of [open.mp](https://github.com/openmultiplayer/open.mp). The 32-bit server is the [official release](https://github.com/openmultiplayer/open.mp/releases), without the Pawn compiler and editor.
+SampSharp is licensed under the Apache License 2.0. The open.mp server in this package is licensed under the Mozilla Public License 2.0, see `OPENMP-LICENSE.md`. The 64-bit servers are included unmodified, as built by [SampSharp/openmultiplayer-x64-builds](https://github.com/SampSharp/openmultiplayer-x64-builds) from the source of [open.mp](https://github.com/openmultiplayer/open.mp). The 32-bit server is the [official release](https://github.com/openmultiplayer/open.mp/releases), without the Pawn compiler and editor.

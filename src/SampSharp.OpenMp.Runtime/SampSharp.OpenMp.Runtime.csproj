@@ -15,7 +15,7 @@
         <IncludeSource>false</IncludeSource>
         <IsPackable Condition="'$(OpenMpPackageSource)$(OpenMpPackageSourceX86)$(OpenMpPackageSourceLinux)' == ''">false</IsPackable>
         <!-- The package contains the open.mp server, see OPENMP-LICENSE.md -->
-        <PackageLicenseExpression>MIT AND MPL-2.0</PackageLicenseExpression>
+        <PackageLicenseExpression>Apache-2.0 AND MPL-2.0</PackageLicenseExpression>
         <SampSharpComponent Condition="'$(SampSharpComponent)' == ''">$(MSBuildThisFileDirectory)..\..\build\artifacts\sampsharp-component\SampSharp.dll</SampSharpComponent>
         <SampSharpComponentX86 Condition="'$(SampSharpComponentX86)' == ''">$(MSBuildThisFileDirectory)..\..\build\artifacts\sampsharp-component-x86\SampSharp.dll</SampSharpComponentX86>
         <SampSharpComponentLinux Condition="'$(SampSharpComponentLinux)' == ''">$(MSBuildThisFileDirectory)..\..\build\artifacts\sampsharp-component\SampSharp.so</SampSharpComponentLinux>
