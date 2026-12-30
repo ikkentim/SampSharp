@@ -16,10 +16,10 @@ public readonly struct PlayerKeyData
     /// <summary>
     /// The state of the up and down directional keys.
     /// </summary>
-    public readonly ushort upDown;
+    public readonly short upDown;
 
     /// <summary>
     /// The state of the left and right directional keys.
     /// </summary>
-    public readonly ushort leftRight;
+    public readonly short leftRight;
 }
