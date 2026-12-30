@@ -33,7 +33,7 @@ internal sealed class DialogSystem : DisposableSystem, IPlayerDialogEventHandler
     [Event]
     public void OnDialogResponse(VisibleDialog player, int dialogId, DialogResponse response, int listItem, string inputText)
     {
-        if (dialogId != DialogService.DialogId)
+        if (dialogId != player.DialogId)
         {
             return; // Prevent dialog hacks
         }

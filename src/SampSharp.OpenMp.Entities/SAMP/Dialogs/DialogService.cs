@@ -4,11 +4,6 @@ namespace SampSharp.Entities.SAMP;
 
 internal sealed class DialogService(IEntityManager entityManager) : IDialogService
 {
-    /// <summary>
-    /// The dialog ID used by the dialog service.
-    /// </summary>
-    public const int DialogId = 10000;
-
     private readonly IEntityManager _entityManager = entityManager;
 
     public void Show<TResponse>(Player player, IDialog<TResponse> dialog, Action<TResponse> responseHandler) where TResponse : struct
@@ -27,10 +22,13 @@ internal sealed class DialogService(IEntityManager entityManager) : IDialogServi
                 throw new InvalidOperationException("Missing dialog data");
             }
 
-            dialogData.Show(native, DialogId, (OpenMp.Core.Api.DialogStyle)dialog.Style, dialog.Caption ?? string.Empty, dialog.Content ?? string.Empty,
+            var counter = player.GetComponent<DialogIdCounter>() ?? _entityManager.AddComponent<DialogIdCounter>(player);
+            var id = counter.Claim(dialog.DialogId);
+
+            dialogData.Show(native, id, (OpenMp.Core.Api.DialogStyle)dialog.Style, dialog.Caption ?? string.Empty, dialog.Content ?? string.Empty,
                 dialog.Button1 ?? string.Empty, dialog.Button2 ?? string.Empty);
 
-            _entityManager.AddComponent<VisibleDialog>(player, dialog, (Action<DialogResult>)Handler);
+            _entityManager.AddComponent<VisibleDialog>(player, dialog, (Action<DialogResult>)Handler).DialogId = id;
             return;
 
             void Handler(DialogResult result)

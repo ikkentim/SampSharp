@@ -102,4 +102,7 @@ public class ListDialog(string caption, string? button1, string? button2 = null)
     {
         Rows.Add(row);
     }
+
+    /// <inheritdoc />
+    public int? DialogId { get; set; }
 }

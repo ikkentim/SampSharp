@@ -225,4 +225,7 @@ public class TablistDialog : IDialog<TablistDialogResponse>, IEnumerable<Tablist
     {
         Rows.Add(row);
     }
+
+    /// <inheritdoc />
+    public int? DialogId { get; set; }
 }

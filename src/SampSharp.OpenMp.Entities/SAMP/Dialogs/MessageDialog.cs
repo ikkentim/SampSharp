@@ -47,4 +47,7 @@ public class MessageDialog : IDialog<MessageDialogResponse>
     {
         return new MessageDialogResponse(dialogResult.Response);
     }
+
+    /// <inheritdoc />
+    public int? DialogId { get; set; }
 }
