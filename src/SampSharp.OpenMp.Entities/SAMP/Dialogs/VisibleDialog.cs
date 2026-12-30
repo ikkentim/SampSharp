@@ -17,6 +17,11 @@ public class VisibleDialog(IDialog dialog, Action<DialogResult> handler) : Compo
     public IDialog Dialog { get; } = dialog ?? throw new ArgumentNullException(nameof(dialog));
 
     /// <summary>
+    /// Gets the ID with which the dialog has been shown. Responses with another ID are ignored.
+    /// </summary>
+    public int DialogId { get; internal set; }
+
+    /// <summary>
     /// Gets the response handler for the dialog.
     /// </summary>
     public Action<DialogResult> Handler { get; } = handler ?? throw new ArgumentNullException(nameof(handler));

@@ -20,6 +20,12 @@ public interface IDialog<out TResponse> : IDialog where TResponse : struct
 public interface IDialog
 {
     /// <summary>
+    /// Gets the ID of the dialog, from 0 to 32767. When <see langword="null" />, the next ID of the player is used, counting
+    /// from 10000. A client remembers the text in an input field by the ID of the dialog.
+    /// </summary>
+    int? DialogId => null;
+
+    /// <summary>
     /// Gets the dialog style.
     /// </summary>
     DialogStyle Style { get; }

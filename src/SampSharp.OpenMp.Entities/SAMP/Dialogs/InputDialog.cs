@@ -61,4 +61,7 @@ public class InputDialog : IDialog<InputDialogResponse>
     /// Gets or sets the text on the right button of this input dialog. If the value is <see langword="null" />, the right button is hidden.
     /// </summary>
     public string? Button2 { get; set; }
+
+    /// <inheritdoc />
+    public int? DialogId { get; set; }
 }

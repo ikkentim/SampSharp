@@ -69,4 +69,36 @@ public class DialogServiceTests : TestBase
         dialog.Add("Col1", "Col2");
         Should.NotThrow(() => Sut.Show(Player, dialog, _ => { }));
     }
+
+    [Fact]
+    public void Show_should_count_the_id_up()
+    {
+        var first = 0;
+
+        for (var i = 0; i < 20; i++)
+        {
+            Sut.Show(Player, new MessageDialog("Caption", "Content", "OK"), _ => { });
+
+            var id = Player.GetComponent<VisibleDialog>()!.DialogId;
+            id.ShouldBeGreaterThanOrEqualTo(10000);
+            first = i == 0 ? id : first;
+            id.ShouldBe(first + i);
+        }
+    }
+
+    [Fact]
+    public void Show_should_use_the_fixed_id()
+    {
+        Sut.Show(Player, new InputDialog("Caption", "Content", "OK") { DialogId = 1234 }, _ => { });
+
+        Player.GetComponent<VisibleDialog>()!.DialogId.ShouldBe(1234);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(32768)]
+    public void Show_should_refuse_an_id_out_of_range(int id)
+    {
+        Should.Throw<ArgumentOutOfRangeException>(() => Sut.Show(Player, new MessageDialog("Caption", "Content", "OK") { DialogId = id }, _ => { }));
+    }
 }
