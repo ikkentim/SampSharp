@@ -72,6 +72,7 @@ The component does not start .NET on a server older than `OPENMP_MIN_VERSION_*` 
 - A game mode implements `IEcsStartup` (`ConfigureServices`, `Configure`) and calls `context.UseEntities()`.
 - Logic lives in `ISystem` classes; state lives in `Component`s attached to an `EntityId`, managed by `IEntityManager`.
 - `[Event]` methods are matched by method name. `Events/EventDispatcher.cs` fills components, value types, arrays, strings and `[EventParameter]` types from the event arguments, and everything else from dependency injection.
+- `OnComponentAdded` and `OnComponentDestroying` are raised for every component; a handler runs if the component matches the type of its parameter. An optional second parameter receives the owning entity, as `EntityId` or as one of its components. Destroying is raised before `OnDestroyComponent`, so the component can still be used. It is not raised when open.mp destructs the native object itself (another component releasing it, and for most objects server shutdown); a player is destroyed on the player pool event, just before.
 - `[Timer(ms)]` runs a system method periodically.
 - `SAMP/Systems/` translates open.mp handlers into events; `SAMP/Components/` and `SAMP/Services/` are the public API.
 

@@ -24,6 +24,29 @@ public sealed class ComponentExtension(Component component) : Extension
     {
         IsOmpEntityDestroyed = true;
 
+        if (Component.IsDestroying)
+        {
+            return;
+        }
+
+        // open.mp is destructing the object, so event handlers must not get the chance to use it.
+        if (Component.Manager is EntityManager manager)
+        {
+            manager.DestroyFreed(Component.Entity);
+        }
+        else
+        {
+            Component.DestroyEntity();
+        }
+    }
+
+    /// <summary>
+    /// Destroys the entity while the open.mp entity counterpart is about to be destroyed, but can still be used.
+    /// </summary>
+    internal void DestroyEntity()
+    {
+        IsOmpEntityDestroyed = true;
+
         if (!Component.IsDestroying)
         {
             Component.DestroyEntity();

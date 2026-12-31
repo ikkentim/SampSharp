@@ -9,6 +9,8 @@ internal sealed class EntityManager : IEntityManager
     private readonly Dictionary<EntityId, EntityNode> _entities = new(100);
     private readonly ObjectPool<EntityNode> _entityPool;
     private readonly HashSet<EntityId> _rootEntities = new(100);
+    private readonly HashSet<Component> _unannounced = []; // Not (yet) reported as added.
+    private bool _isDestroyingFreed;
 
     public EntityManager()
     {
@@ -16,6 +18,16 @@ internal sealed class EntityManager : IEntityManager
         _entityPool = new DefaultObjectPool<EntityNode>(new EntityNodeObjectPolicy(componentPool), 100);
         _components = new ComponentStore(componentPool);
     }
+
+    /// <summary>
+    /// Occurs after a component has been added and initialized.
+    /// </summary>
+    internal event Action<Component>? ComponentAdded;
+
+    /// <summary>
+    /// Occurs before a component is destroyed, while it can still be used.
+    /// </summary>
+    internal event Action<Component>? ComponentDestroying;
 
     public T AddComponent<T>(EntityId entity, params object[] args) where T : Component
     {
@@ -59,7 +71,15 @@ internal sealed class EntityManager : IEntityManager
         entityNode.Components.Add(component);
         _components.Add(component);
 
+        _unannounced.Add(component);
         component.InvokeInitialize();
+
+        // The component may have destroyed itself while initializing.
+        if (CanDestroy(component))
+        {
+            _unannounced.Remove(component);
+            ComponentAdded?.Invoke(component);
+        }
     }
 
     public void Destroy(Component component)
@@ -110,6 +130,24 @@ internal sealed class EntityManager : IEntityManager
         if (_entities.TryGetValue(entity, out node) && node.IsEmpty)
         {
             RemoveOne(node);
+        }
+    }
+
+    /// <summary>
+    /// Destroys an entity of which the native object is being destructed, without raising <see cref="ComponentDestroying" />.
+    /// </summary>
+    internal void DestroyFreed(EntityId entity)
+    {
+        var previous = _isDestroyingFreed;
+        _isDestroyingFreed = true;
+
+        try
+        {
+            Destroy(entity);
+        }
+        finally
+        {
+            _isDestroyingFreed = previous;
         }
     }
 
@@ -429,6 +467,15 @@ internal sealed class EntityManager : IEntityManager
         // native object can still find it.
         try
         {
+            // Set before raising the event, so a handler cannot destroy the component a second time.
+            component.IsDestroying = true;
+
+            // A component which was not reported as added is not reported as destroyed either.
+            if (!_unannounced.Remove(component) && !_isDestroyingFreed)
+            {
+                ComponentDestroying?.Invoke(component);
+            }
+
             component.InvokedDestroy();
         }
         finally

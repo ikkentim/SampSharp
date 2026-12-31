@@ -2,7 +2,7 @@
 
 namespace SampSharp.Entities.SAMP;
 
-internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEventHandler
+internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEventHandler, IPoolEventHandler<IPlayer>
 {
     private readonly IOmpEntityProvider _entityProvider;
     private readonly IEventDispatcher _eventDispatcher;
@@ -12,6 +12,7 @@ internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEven
         _eventDispatcher = eventDispatcher;
         _entityProvider = entityProvider;
         AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPlayerConnectDispatcher(), this));
+        AddDisposable(environment.AddEventHandler(x => x.GetPlayers().GetPoolEventDispatcher(), this));
     }
 
     public void OnIncomingConnection(IPlayer player, string ipAddress, ushort port)
@@ -35,6 +36,20 @@ internal sealed class PlayerConnectSystem : DisposableSystem, IPlayerConnectEven
         unsafe
         {
             _eventDispatcher.Invoke("OnPlayerDisconnect", _entityProvider.GetEntity(player), reason);
+        }
+    }
+
+    public void OnPoolEntryCreated(IPlayer entry)
+    {
+    }
+
+    public void OnPoolEntryDestroyed(IPlayer entry)
+    {
+        // The last moment at which the player can still be used. open.mp frees the extension, which would otherwise
+        // destroy the entity, while it is destructing the player.
+        unsafe
+        {
+            entry.TryGetExtension<ComponentExtension>()?.DestroyEntity();
         }
     }
 
