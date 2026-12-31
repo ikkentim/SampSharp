@@ -71,20 +71,29 @@ public static class MethodInvokerFactory
                 // Constant index in args array
                 Expression index = Expression.Constant(source.ParameterIndex);
 
+                // The argument is either a component itself, or an entity of which the component must be obtained.
+                var argument = Expression.ArrayIndex(argsArg, index);
+                var isComponent = Expression.TypeIs(argument, typeof(Component));
+
                 // Assign entity from args array to entity variable.
-                var getEntityExpression = Expression.Assign(entityArg, Expression.Convert(Expression.ArrayIndex(argsArg, index), typeof(EntityId)));
+                var getEntityExpression = Expression.Assign(entityArg,
+                    Expression.Condition(isComponent, entityEmpty, Expression.Convert(argument, typeof(EntityId))));
                 expressions.Add(getEntityExpression);
 
                 // If entity is not null, convert entity to component. Assign component to component variable.
                 var getComponentInfo = _getComponentInfo.MakeGenericMethod(source.Info.ParameterType);
                 var getComponentExpression = Expression.Assign(componentArg,
-                    Expression.Condition(Expression.Equal(entityArg, entityEmpty), componentNull,
-                        Expression.Call(entityManagerArg, getComponentInfo, entityArg)));
+                    Expression.Condition(isComponent, Expression.TypeAs(argument, parameterType),
+                        Expression.Condition(Expression.Equal(entityArg, entityEmpty), componentNull,
+                            Expression.Call(entityManagerArg, getComponentInfo, entityArg))));
                 expressions.Add(getComponentExpression);
 
                 // If an entity was provided in the args list, the entity must be convertible to the component. Add
                 // check for entity to either be null or the component to not be null.
-                var checkExpression = Expression.OrElse(Expression.Equal(entityArg, entityEmpty), Expression.NotEqual(componentArg, componentNull));
+                // A component in the args list must be of the type of the parameter.
+                var checkExpression = Expression.OrElse(
+                    Expression.AndAlso(Expression.Not(isComponent), Expression.Equal(entityArg, entityEmpty)),
+                    Expression.NotEqual(componentArg, componentNull));
 
                 argsCheckExpression = argsCheckExpression == null
                     ? checkExpression

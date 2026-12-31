@@ -12,6 +12,9 @@ namespace SampSharp.Entities;
 internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
 #pragma warning restore CS0618 // Type or member is obsolete
 {
+    private const string ComponentAddedEvent = "OnComponentAdded";
+    private const string ComponentDestroyingEvent = "OnComponentDestroying";
+
     private static readonly Type[] _defaultParameterTypes =
     [
         typeof(string)
@@ -34,6 +37,13 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         _entityManager = entityManager;
         _logger = logger;
         _unhandledExceptionHandler = unhandledExceptionHandler;
+
+        if (entityManager is EntityManager manager)
+        {
+            manager.ComponentAdded += component => Invoke(ComponentAddedEvent, component, component.Entity);
+            manager.ComponentDestroying += component => Invoke(ComponentDestroyingEvent, component, component.Entity);
+        }
+
         systemRegistry.Register(() =>
         {
             LoadTargetSites(systemRegistry);
@@ -288,7 +298,9 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             try
             {
                 var args = eventContext.Arguments;
-                if (sourceParamCount == args.Length)
+                // The owner argument of the component events is optional.
+                if (sourceParamCount == args.Length ||
+                    sourceParamCount == 1 && eventContext.Name is ComponentAddedEvent or ComponentDestroyingEvent)
                 {
                     return compiled.Invoke(instance, args, eventContext.EventServices, _entityManager);
                 }
@@ -319,8 +331,18 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             invoke = @event.Middleware[i](invoke);
         }
 
+        var isInvoking = false;
+
         return [DebuggerHidden](args) =>
         {
+            // The context and the middleware hold the state of one invocation. A handler which raises the same event
+            // again needs its own, or the handlers which follow it would receive the arguments of the nested event.
+            if (isInvoking)
+            {
+                return CreateEventInvoke(@event, defaultResult)(args);
+            }
+
+            isInvoking = true;
             try
             {
                 context.SetArguments(args);
@@ -330,6 +352,10 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             {
                 SampSharpExceptionHandler.HandleException(@event.Name, ex);
                 return null;
+            }
+            finally
+            {
+                isInvoking = false;
             }
         };
     }

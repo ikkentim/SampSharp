@@ -38,7 +38,7 @@ public abstract class Component
     /// Gets a value indicating whether this component is being destroyed. This property is set to <see langword="true" /> when the
     /// destruction of this component has been initiated.
     /// </summary>
-    public virtual bool IsDestroying { get; private set; }
+    public virtual bool IsDestroying { get; internal set; }
 
     /// <summary>
     /// Gets a component of the specified type <typeparamref name="T" /> attached to the entity.
@@ -191,8 +191,6 @@ public abstract class Component
 
     internal void InvokedDestroy()
     {
-        IsDestroying = true;
-
         try
         {
             OnDestroyComponent();
