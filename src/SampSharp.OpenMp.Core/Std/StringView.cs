@@ -42,7 +42,7 @@ public readonly struct StringView : ISpanFormattable
 
     /// <summary>
     /// Converts this view to a <see langword="string" /> using <see cref="StringViewMarshaller.Encoding" />
-    /// (UTF-8 by default, can be overridden at startup).
+    /// (UTF-8 by default, can be overridden).
     /// </summary>
     /// <returns>The converted string.</returns>
     public override string? ToString()
@@ -54,7 +54,7 @@ public readonly struct StringView : ISpanFormattable
     }
 
     /// <summary>
-    /// Converts this view to a <see langword="string" /> using UTF-8 encoding.
+    /// Converts this view to a <see langword="string" /> using <see cref="StringViewMarshaller.Encoding" />.
     /// </summary>
     /// <param name="format">The format to use.</param>
     /// <param name="formatProvider">The provider to use to format the value.</param>
@@ -67,7 +67,7 @@ public readonly struct StringView : ISpanFormattable
 
     /// <summary>
     /// Tries to format the value of this string view into the provided span of characters. The string view is
-    /// converted using UTF-8 encoding.
+    /// converted using <see cref="StringViewMarshaller.Encoding" />.
     /// </summary>
     /// <param name="destination">
     /// The span in which to write this instance's value formatted as a span of
@@ -96,7 +96,7 @@ public readonly struct StringView : ISpanFormattable
     }
 
     /// <summary>
-    /// Converts a <see cref="StringView" /> to a <see cref="string" /> using UTF-8 encoding.
+    /// Converts a <see cref="StringView" /> to a <see cref="string" /> using <see cref="StringViewMarshaller.Encoding" />.
     /// </summary>
     /// <param name="view"></param>
     public static implicit operator string?(StringView view)

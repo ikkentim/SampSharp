@@ -18,12 +18,37 @@ public static class StringViewMarshaller
 {
     /// <summary>
     /// Encoding used for every managed and native <see cref="string" />
-    /// crossing this marshaller. Defaults to UTF-8 (what open.mp clients speak).
+    /// crossing this marshaller. Defaults to UTF-8.
     /// Gamemodes targeting clients with Cyrillic chat usually set
     /// this to Windows-1251 at startup (requires <c>System.Text.Encoding.CodePages</c>
     /// + <c>Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)</c>).
     /// </summary>
-    public static Encoding Encoding { get; set; } = Encoding.UTF8;
+    /// <remarks>
+    /// Setting this property changes the default of the whole game mode. Inside a scope created by
+    /// <see cref="BeginScope" />, the property returns the encoding of the scope instead.
+    /// </remarks>
+    public static Encoding Encoding
+    {
+        get => EncodingScope.CurrentEncoding ?? _defaultEncoding;
+        set => _defaultEncoding = value;
+    }
+
+    private static Encoding _defaultEncoding = Encoding.UTF8;
+
+    /// <summary>
+    /// Overrides <see cref="Encoding" /> for the current asynchronous control flow until the returned scope is disposed.
+    /// </summary>
+    /// <param name="encoding">The encoding to use.</param>
+    /// <returns>The scope, which restores the previous encoding when disposed.</returns>
+    /// <remarks>
+    /// Event handlers which open.mp invokes while a call inside the scope is running also see the encoding of the scope.
+    /// </remarks>
+    public static EncodingScope BeginScope(Encoding encoding)
+    {
+        ArgumentNullException.ThrowIfNull(encoding);
+
+        return new EncodingScope(encoding);
+    }
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
     public ref struct ManagedToNative
@@ -44,11 +69,13 @@ public static class StringViewMarshaller
                 return;
             }
 
-            _byteCount = Encoding.GetByteCount(managed);
+            // read once, so the byte count and the bytes always match
+            var encoding = Encoding;
+            _byteCount = encoding.GetByteCount(managed);
 
             if (_byteCount < buffer.Length)
             {
-                Encoding.GetBytes(managed, buffer[.._byteCount]);
+                encoding.GetBytes(managed, buffer[.._byteCount]);
                 buffer[_byteCount] = 0;
 
                 unsafe
@@ -67,7 +94,7 @@ public static class StringViewMarshaller
                     {
                         [_byteCount] = 0
                     };
-                    Encoding.GetBytes(managed, heapBuffer);
+                    encoding.GetBytes(managed, heapBuffer);
                 }
             }
         }
@@ -116,7 +143,8 @@ public static class StringViewMarshaller
                 return;
             }
 
-            _byteCount = Encoding.GetByteCount(managed);
+            var encoding = Encoding;
+            _byteCount = encoding.GetByteCount(managed);
             unsafe
             {
                 _heapBuffer = (byte*)Marshal.AllocHGlobal(_byteCount + 1);
@@ -125,7 +153,7 @@ public static class StringViewMarshaller
                 {
                     [_byteCount] = 0
                 };
-                Encoding.GetBytes(managed, heapBuffer);
+                encoding.GetBytes(managed, heapBuffer);
             }
         }
 
