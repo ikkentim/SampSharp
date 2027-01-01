@@ -181,4 +181,23 @@ public class MathHelperTests
     {
         MathHelper.TwoPi.ShouldBe((float)(Math.PI * 2.0), Tolerance);
     }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(90, 90)]
+    [InlineData(180, 180)]
+    [InlineData(270, 270)]
+    [InlineData(359.5f, 359.5f)]
+    [InlineData(360, 0)]
+    [InlineData(-90, 270)]
+    [InlineData(-0.000001f, 0)]
+    public void GetHeading_should_return_an_angle_from_0_up_to_360(float angle, float expected)
+    {
+        var rotation = Quaternion.CreateFromAxisAngle(GtaVector.Up, float.DegreesToRadians(angle));
+
+        var result = MathHelper.GetHeading(rotation);
+
+        result.ShouldBeInRange(0, 359.9999f);
+        MathF.IEEERemainder(result - expected, 360).ShouldBe(0, 0.001f);
+    }
 }

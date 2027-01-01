@@ -136,6 +136,20 @@ public static class MathHelper
         return WrapAngle(-MathF.Atan2(rotationMatrix.M21, rotationMatrix.M11));
     }
 
+    // The facing angle in degrees from 0 up to 360, the range which open.mp uses
+    internal static float GetHeading(Quaternion rotation)
+    {
+        var angle = float.RadiansToDegrees(GetZAngleFromRotationMatrix(Matrix4x4.CreateFromQuaternion(rotation)));
+
+        if (angle < 0)
+        {
+            angle += 360;
+        }
+
+        // Adding 360 to an angle just below 0 rounds to 360
+        return angle >= 360 ? 0 : angle;
+    }
+
     /// <summary>
     /// Gets the yaw, pitch and roll in radians from the specified <paramref name="quat" />.
     /// </summary>

@@ -182,11 +182,11 @@ public class Player : WorldEntity
     }
 
     /// <summary>
-    /// Gets or sets the facing angle of this player.
+    /// Gets or sets the facing angle of this player in degrees. The value which is read is at least 0 and less than 360.
     /// </summary>
     public virtual float Angle
     {
-        get => float.RadiansToDegrees(MathHelper.GetZAngleFromRotationMatrix(Matrix4x4.CreateFromQuaternion(Rotation)));
+        get => MathHelper.GetHeading(Rotation);
         set => Rotation = Quaternion.CreateFromAxisAngle(GtaVector.Up, float.DegreesToRadians(value));
     }
 

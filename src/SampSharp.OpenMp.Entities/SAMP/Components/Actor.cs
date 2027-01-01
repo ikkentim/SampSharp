@@ -29,7 +29,7 @@ public class Actor : WorldEntity
     }
 
     /// <summary>
-    /// Gets or sets the facing angle of this actor.
+    /// Gets or sets the facing angle of this actor in degrees. The value which is read is at least 0 and less than 360.
     /// </summary>
     public virtual float Angle
     {
@@ -37,7 +37,7 @@ public class Actor : WorldEntity
         {
             unsafe
             {
-                return float.RadiansToDegrees(MathHelper.GetZAngleFromRotationMatrix(Matrix4x4.CreateFromQuaternion(Resource.GetRotation())));
+                return MathHelper.GetHeading(Resource.GetRotation());
             }
         }
         set => Rotation = Quaternion.CreateFromAxisAngle(GtaVector.Up, float.DegreesToRadians(value));

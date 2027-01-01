@@ -35,6 +35,15 @@ public class ActorTests : TestBase
         _actor.Angle.ShouldBe(88);
     }
 
+    [Theory]
+    [InlineData(270)]
+    [InlineData(315)]
+    public void Angle_should_be_read_from_0_up_to_360(float angle)
+    {
+        _actor.Angle = angle;
+        _actor.Angle.ShouldBe(angle, 0.001f);
+    }
+
     [Fact]
     public void Position_should_roundtrip()
     {
