@@ -130,6 +130,10 @@ Artifacts are placed in `build/artifacts/`. Pass `--version=<version>` to set th
 - **Visual Studio 2026 with C++ workload** (Windows)
 - **gcc/g++ with 32-bit support** (Linux: `gcc-multilib g++-multilib cmake`)
 
+## Support
+
+If SampSharp is useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/ikkentim) or [Ko-fi](https://ko-fi.com/ikkentim).
+
 ## License
 
 SampSharp is licensed under the [Apache License 2.0](LICENSE). Third-party code, such as that in `external/`, keeps its own license.
