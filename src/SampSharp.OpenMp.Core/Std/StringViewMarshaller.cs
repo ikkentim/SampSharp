@@ -25,7 +25,7 @@ public static class StringViewMarshaller
     /// </summary>
     /// <remarks>
     /// Setting this property changes the default of the whole game mode. Inside a scope created by
-    /// <see cref="BeginScope" />, the property returns the encoding of the scope instead.
+    /// <see cref="EncodingScope.Begin" />, the property returns the encoding of the scope instead.
     /// </remarks>
     public static Encoding Encoding
     {
@@ -34,21 +34,6 @@ public static class StringViewMarshaller
     }
 
     private static Encoding _defaultEncoding = Encoding.UTF8;
-
-    /// <summary>
-    /// Overrides <see cref="Encoding" /> for the current asynchronous control flow until the returned scope is disposed.
-    /// </summary>
-    /// <param name="encoding">The encoding to use.</param>
-    /// <returns>The scope, which restores the previous encoding when disposed.</returns>
-    /// <remarks>
-    /// Event handlers which open.mp invokes while a call inside the scope is running also see the encoding of the scope.
-    /// </remarks>
-    public static EncodingScope BeginScope(Encoding encoding)
-    {
-        ArgumentNullException.ThrowIfNull(encoding);
-
-        return new EncodingScope(encoding);
-    }
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
     public ref struct ManagedToNative

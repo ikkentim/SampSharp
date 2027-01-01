@@ -3,8 +3,7 @@ using System.Text;
 namespace SampSharp.OpenMp.Core.Std;
 
 /// <summary>
-/// Overrides <see cref="StringViewMarshaller.Encoding" /> until disposed. Created by
-/// <see cref="StringViewMarshaller.BeginScope" />.
+/// Overrides <see cref="StringViewMarshaller.Encoding" /> until disposed. Created by <see cref="Begin" />.
 /// </summary>
 public sealed class EncodingScope : IDisposable
 {
@@ -14,11 +13,10 @@ public sealed class EncodingScope : IDisposable
     private readonly EncodingScope? _parent;
     private bool _disposed;
 
-    internal EncodingScope(Encoding encoding)
+    private EncodingScope(Encoding encoding)
     {
         _encoding = encoding;
         _parent = _current.Value;
-        _current.Value = this;
     }
 
     internal static Encoding? CurrentEncoding
@@ -34,6 +32,24 @@ public sealed class EncodingScope : IDisposable
 
             return scope?._encoding;
         }
+    }
+
+    /// <summary>
+    /// Overrides <see cref="StringViewMarshaller.Encoding" /> for the current asynchronous control flow until the returned
+    /// scope is disposed.
+    /// </summary>
+    /// <param name="encoding">The encoding to use.</param>
+    /// <returns>The scope, which restores the previous encoding when disposed.</returns>
+    /// <remarks>
+    /// Event handlers which open.mp invokes while a call inside the scope is running also see the encoding of the scope.
+    /// </remarks>
+    public static EncodingScope Begin(Encoding encoding)
+    {
+        ArgumentNullException.ThrowIfNull(encoding);
+
+        var scope = new EncodingScope(encoding);
+        _current.Value = scope;
+        return scope;
     }
 
     /// <summary>
