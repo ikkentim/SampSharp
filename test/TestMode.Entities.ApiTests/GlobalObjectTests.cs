@@ -54,7 +54,7 @@ public class GlobalObjectTests : TestBase
     public void RotationEuler_should_roundtrip()
     {
         _object.RotationEuler = new Vector3(20, 30, 40);
-        _object.RotationEuler.ShouldBe(new Vector3(20, 30, 40), 0.8f);
+        _object.RotationEuler.ShouldBe(new Vector3(20, 30, 40), 0.01f);
     }
 
     [Fact]
