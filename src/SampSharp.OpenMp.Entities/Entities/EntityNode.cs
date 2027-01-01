@@ -1,8 +1,8 @@
 ﻿namespace SampSharp.Entities;
 
-internal sealed class EntityNode(ComponentStore components)
+internal sealed class EntityNode
 {
-    public readonly ComponentStore Components = components;
+    public EntityComponents Components;
 
     public int ChildCount;
     public EntityNode? FirstChild;
@@ -12,7 +12,7 @@ internal sealed class EntityNode(ComponentStore components)
 
     public EntityNode? Previous;
 
-    public bool IsEmpty => ChildCount == 0 && Components.IsEmpty;
+    public bool IsEmpty => ChildCount == 0 && Components.Count == 0;
 
     public void AppendChild(EntityNode child)
     {
@@ -37,6 +37,6 @@ internal sealed class EntityNode(ComponentStore components)
         Parent = null;
         FirstChild = null;
         ChildCount = 0;
-        Components.ReturnComponents();
+        Components.Clear();
     }
 }

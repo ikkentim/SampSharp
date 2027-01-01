@@ -11,6 +11,16 @@ public abstract class Component
     private IEntityManager? _manager;
 
     /// <summary>
+    /// The node of this component in the list of its own type, while it is attached to an entity.
+    /// </summary>
+    internal ComponentNode? FirstNode;
+
+    /// <summary>
+    /// Whether this component has not (yet) been reported as added.
+    /// </summary>
+    internal bool IsUnannounced;
+
+    /// <summary>
     /// Gets the manager of the entity of this component.
     /// </summary>
     protected internal virtual IEntityManager Manager

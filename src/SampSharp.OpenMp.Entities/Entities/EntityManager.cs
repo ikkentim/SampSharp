@@ -9,14 +9,12 @@ internal sealed class EntityManager : IEntityManager
     private readonly Dictionary<EntityId, EntityNode> _entities = new(100);
     private readonly ObjectPool<EntityNode> _entityPool;
     private readonly HashSet<EntityId> _rootEntities = new(100);
-    private readonly HashSet<Component> _unannounced = []; // Not (yet) reported as added.
     private bool _isDestroyingFreed;
 
     public EntityManager()
     {
-        var componentPool = new DefaultObjectPool<ComponentNode>(new ComponentNodeObjectPolicy(), 100);
-        _entityPool = new DefaultObjectPool<EntityNode>(new EntityNodeObjectPolicy(componentPool), 100);
-        _components = new ComponentStore(componentPool);
+        _entityPool = new DefaultObjectPool<EntityNode>(new EntityNodeObjectPolicy(), 100);
+        _components = new ComponentStore();
     }
 
     /// <summary>
@@ -51,8 +49,11 @@ internal sealed class EntityManager : IEntityManager
 
     public T AddComponent<T>(EntityId entity, EntityId parent, params object[] args) where T : Component
     {
-        var component = (T)Activator.CreateInstance(typeof(T),
-            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, null, args, null)!;
+        // Without arguments the runtime can use its cached constructor, which is much faster than binding one.
+        var component = args is { Length: > 0 }
+            ? (T)Activator.CreateInstance(typeof(T),
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, null, args, null)!
+            : (T)Activator.CreateInstance(typeof(T), true)!;
 
         AddComponent(entity, parent, component);
 
@@ -61,6 +62,13 @@ internal sealed class EntityManager : IEntityManager
 
     public void AddComponent<T>(EntityId entity, EntityId parent, T component) where T : Component
     {
+        ArgumentNullException.ThrowIfNull(component);
+
+        if (component.FirstNode != null)
+        {
+            throw new ArgumentException("The component has already been added to an entity.", nameof(component));
+        }
+
         var entityNode = AddEntityNode(entity, parent);
 
         // Connect component to entity
@@ -71,13 +79,13 @@ internal sealed class EntityManager : IEntityManager
         entityNode.Components.Add(component);
         _components.Add(component);
 
-        _unannounced.Add(component);
+        component.IsUnannounced = true;
         component.InvokeInitialize();
 
         // The component may have destroyed itself while initializing.
         if (CanDestroy(component))
         {
-            _unannounced.Remove(component);
+            component.IsUnannounced = false;
             ComponentAdded?.Invoke(component);
         }
     }
@@ -280,6 +288,11 @@ internal sealed class EntityManager : IEntityManager
         return _components.GetAll<T>();
     }
 
+    public ComponentCollection<T> EnumerateComponents<T>() where T : Component
+    {
+        return _components.Enumerate<T>();
+    }
+
     public T[] GetComponents<T>(EntityId entity) where T : Component
     {
         return _entities.TryGetValue(entity, out var node)
@@ -469,7 +482,10 @@ internal sealed class EntityManager : IEntityManager
             component.IsDestroying = true;
 
             // A component which was not reported as added is not reported as destroyed either.
-            if (!_unannounced.Remove(component) && !_isDestroyingFreed)
+            var isUnannounced = component.IsUnannounced;
+            component.IsUnannounced = false;
+
+            if (!isUnannounced && !_isDestroyingFreed)
             {
                 ComponentDestroying?.Invoke(component);
             }

@@ -53,6 +53,7 @@ public interface IEntityManager
     /// <typeparam name="T">The type of the component to add.</typeparam>
     /// <param name="entity">The entity to add the component to.</param>
     /// <param name="component">The instance of the component to be added.</param>
+    /// <exception cref="ArgumentException">The component has already been added to an entity.</exception>
     void AddComponent<T>(EntityId entity, T component) where T : Component;
 
     /// <summary>
@@ -63,6 +64,7 @@ public interface IEntityManager
     /// <param name="entity">The entity to add the component to.</param>
     /// <param name="parent">The parent of the entity to which the entity is to be attached.</param>
     /// <param name="component">The instance of the component to be added.</param>
+    /// <exception cref="ArgumentException">The component has already been added to an entity.</exception>
     void AddComponent<T>(EntityId entity, EntityId parent, T component) where T : Component;
 
     /// <summary>
@@ -146,6 +148,17 @@ public interface IEntityManager
     /// <returns>A collection of the found components.</returns>
     [Pure]
     T[] GetComponents<T>() where T : Component;
+
+    /// <summary>
+    /// Enumerates all components of the specified type <typeparamref name="T" /> attached to any entity, without copying
+    /// them into an array.
+    /// </summary>
+    /// <typeparam name="T">The type of the components to find.</typeparam>
+    /// <returns>
+    /// A live view of the found components. Components can be added and destroyed while they are enumerated.
+    /// </returns>
+    [Pure]
+    ComponentCollection<T> EnumerateComponents<T>() where T : Component;
 
     /// <summary>
     /// Gets all components of the specified type <typeparamref name="T" /> attached to the specified <paramref name="entity" />.

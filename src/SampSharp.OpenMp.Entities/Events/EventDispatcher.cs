@@ -40,8 +40,8 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
 
         if (entityManager is EntityManager manager)
         {
-            manager.ComponentAdded += component => Invoke(ComponentAddedEvent, component, component.Entity);
-            manager.ComponentDestroying += component => Invoke(ComponentDestroyingEvent, component, component.Entity);
+            manager.ComponentAdded += component => InvokeComponentEvent(ComponentAddedEvent, component);
+            manager.ComponentDestroying += component => InvokeComponentEvent(ComponentDestroyingEvent, component);
         }
 
         systemRegistry.Register(() =>
@@ -115,6 +115,15 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         }
 
         return defaultValue;
+    }
+
+    private void InvokeComponentEvent(string name, Component component)
+    {
+        // Passing the entity boxes it, which is only needed if the event is handled.
+        if (_events.ContainsKey(name))
+        {
+            Invoke(name, component, component.Entity);
+        }
     }
 
     private void HandleTask(Task task)

@@ -41,3 +41,6 @@ desktop.ini
 
 # NuGet build folder of the runtime package, not build output
 !src/SampSharp.OpenMp.Runtime/build/
+
+# BenchmarkDotNet results
+BenchmarkDotNet.Artifacts/

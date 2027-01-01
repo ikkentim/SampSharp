@@ -34,6 +34,7 @@ SampSharp is a C# framework for writing game modes for open.mp and SA-MP servers
 
 ### Other
 
+- `benchmarks/` - BenchmarkDotNet benchmarks; each project has a README
 - `test/` - unit tests and test game modes (see [Testing](#testing))
 - `external/` - `sdk` (open.mp SDK, git submodule), `network` (open.mp `NetworkBitStream`, git submodule), `dotnet` (nethost/hostfxr), `jetbrains` annotations
 - `docker/` - Docker base image with the open.mp server and the component, without a .NET runtime (`docker/README.md`)
