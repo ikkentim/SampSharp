@@ -112,6 +112,50 @@ public class EventDispatcherTests
     }
 
     [Fact]
+    public void IsHandled_should_be_false_for_event_without_handlers_or_middleware()
+    {
+        var dispatcher = CreateDispatcher(typeof(TrueSystem));
+
+        dispatcher.IsHandled("OnOther").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void IsHandled_should_be_true_for_event_with_handler()
+    {
+        var dispatcher = CreateDispatcher(typeof(TrueSystem));
+
+        dispatcher.IsHandled(EventName).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void IsHandled_should_be_true_for_event_with_middleware_only()
+    {
+        var dispatcher = CreateDispatcher();
+        dispatcher.UseMiddleware(EventName, next => next);
+
+        dispatcher.IsHandled(EventName).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(true, typeof(TrueSystem))]
+    [InlineData(true, typeof(FalseSystem))]
+    [InlineData(false, typeof(TrueSystem))]
+    [InlineData(false, typeof(FalseSystem))]
+    public void InvokeAs_should_not_allocate_for_bool_result(bool defaultValue, Type system)
+    {
+        var dispatcher = CreateDispatcher(system);
+        dispatcher.InvokeAs(EventName, defaultValue);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+        {
+            dispatcher.InvokeAs(EventName, defaultValue);
+        }
+
+        (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBe(0);
+    }
+
+    [Fact]
     public void Middleware_should_receive_task_when_no_handler_returns_bool()
     {
         var dispatcher = CreateDispatcher(typeof(PendingTaskSystem));

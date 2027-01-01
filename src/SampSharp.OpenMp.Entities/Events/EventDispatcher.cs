@@ -20,6 +20,10 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         typeof(string)
     ];
 
+    // Boxing a bool default on every invocation would allocate.
+    private static readonly object _boxedTrue = true;
+    private static readonly object _boxedFalse = false;
+
     private readonly IEntityManager _entityManager;
 
     private readonly Dictionary<string, Event> _events = new();
@@ -79,6 +83,15 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         invoke(arguments);
     }
 
+    /// <summary>
+    /// Returns whether an event with the specified <paramref name="name" /> has handlers or middleware. Invoking an event
+    /// which has neither only returns the default value.
+    /// </summary>
+    public bool IsHandled(string name)
+    {
+        return _events.TryGetValue(name, out var @event) && (@event.TargetSites.Count > 0 || @event.Middleware.Count > 0);
+    }
+
     [return: NotNullIfNotNull(nameof(defaultValue))]
     public T InvokeAs<T>(string name, T defaultValue, params ReadOnlySpan<object> arguments)
     {
@@ -89,10 +102,13 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             return defaultValue;
         }
 
-        var defaultKey = defaultValue ?? (object)NullValue.Instance;
+        var defaultResult = typeof(T) == typeof(bool)
+            ? Unsafe.As<T, bool>(ref defaultValue) ? _boxedTrue : _boxedFalse
+            : (object?)defaultValue;
+        var defaultKey = defaultResult ?? NullValue.Instance;
         if (!@event.Cache.TryGetValue(defaultKey, out var invoke))
         {
-            invoke = CreateEventInvoke(@event, defaultValue);
+            invoke = CreateEventInvoke(@event, defaultResult);
             @event.Cache.TryAdd(defaultKey, invoke);
         }
 
@@ -223,8 +239,9 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
     private static bool IsDefaultResult(object targetResult, object? defaultResult)
     {
         // Invokers wrap bool results in a MethodResult, while the default result is the boxed value itself.
-        var value = targetResult is MethodResult methodResult ? methodResult.Value : targetResult;
-        return value.Equals(defaultResult);
+        return targetResult is MethodResult methodResult
+            ? defaultResult is bool defaultBool && methodResult.Value == defaultBool
+            : targetResult.Equals(defaultResult);
     }
 
     private void ReloadTargetSites(ISystemRegistry systemRegistry)

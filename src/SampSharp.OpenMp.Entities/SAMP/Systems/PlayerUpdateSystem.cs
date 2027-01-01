@@ -19,7 +19,10 @@ internal sealed class PlayerUpdateSystem : DisposableSystem, IPlayerUpdateEventH
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnPlayerUpdate", true, _entityProvider.GetEntity(player), now);
+            // The entity is obtained either way, as that creates the player component if it does not exist yet.
+            var entity = _entityProvider.GetEntity(player);
+            return !_eventDispatcher.IsHandled("OnPlayerUpdate") ||
+                   _eventDispatcher.InvokeAs("OnPlayerUpdate", true, entity, now);
         }
     }
 }
