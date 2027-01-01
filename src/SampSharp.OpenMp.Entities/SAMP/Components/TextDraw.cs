@@ -437,7 +437,7 @@ public class TextDraw : IdProvider
     /// </summary>
     public virtual void Show()
     {
-        foreach (var player in Manager.EnumerateComponents<Player>())
+        foreach (var player in Manager.GetComponents<Player>())
         {
             Show(player);
         }
@@ -462,7 +462,7 @@ public class TextDraw : IdProvider
     /// </summary>
     public virtual void Hide()
     {
-        foreach (var player in Manager.EnumerateComponents<Player>())
+        foreach (var player in Manager.GetComponents<Player>())
         {
             Hide(player);
         }

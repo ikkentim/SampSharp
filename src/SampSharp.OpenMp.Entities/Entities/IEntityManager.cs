@@ -145,19 +145,12 @@ public interface IEntityManager
     /// Gets all components of the specified type <typeparamref name="T" /> attached to any entity.
     /// </summary>
     /// <typeparam name="T">The type of the components to find.</typeparam>
-    /// <returns>A collection of the found components.</returns>
+    /// <returns>
+    /// A live view of the found components, which does not copy them. Components can be added and destroyed while they
+    /// are enumerated.
+    /// </returns>
     [Pure]
-    T[] GetComponents<T>() where T : Component;
-
-    /// <summary>
-    /// Enumerates all components of the specified type <typeparamref name="T" /> attached to any entity, without
-    /// allocating an array. Components of this type cannot be added or destroyed while they are enumerated; use
-    /// <see cref="GetComponents{T}()" /> to do so.
-    /// </summary>
-    /// <typeparam name="T">The type of the components to find.</typeparam>
-    /// <returns>A collection of the found components.</returns>
-    [Pure]
-    ComponentEnumerable<T> EnumerateComponents<T>() where T : Component;
+    ComponentCollection<T> GetComponents<T>() where T : Component;
 
     /// <summary>
     /// Gets all components of the specified type <typeparamref name="T" /> attached to the specified <paramref name="entity" />.

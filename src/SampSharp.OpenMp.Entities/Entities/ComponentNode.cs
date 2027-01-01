@@ -2,6 +2,9 @@
 
 internal sealed class ComponentNode
 {
+    /// <summary>
+    /// The component of this node, or <see langword="null" /> if the node has been removed.
+    /// </summary>
     public Component? Component;
     public ComponentTypeList? List;
     public ComponentNode? Next;
@@ -11,13 +14,4 @@ internal sealed class ComponentNode
     /// The node of the same component in the list of the next base type.
     /// </summary>
     public ComponentNode? NextLevel;
-
-    public void Reset()
-    {
-        Component = null;
-        List = null;
-        Previous = null;
-        Next = null;
-        NextLevel = null;
-    }
 }

@@ -13,9 +13,8 @@ internal sealed class EntityManager : IEntityManager
 
     public EntityManager()
     {
-        var componentPool = new DefaultObjectPool<ComponentNode>(new ComponentNodeObjectPolicy(), 100);
         _entityPool = new DefaultObjectPool<EntityNode>(new EntityNodeObjectPolicy(), 100);
-        _components = new ComponentStore(componentPool);
+        _components = new ComponentStore();
     }
 
     /// <summary>
@@ -284,7 +283,7 @@ internal sealed class EntityManager : IEntityManager
         return null;
     }
 
-    public T[] GetComponents<T>() where T : Component
+    public ComponentCollection<T> GetComponents<T>() where T : Component
     {
         return _components.GetAll<T>();
     }
@@ -294,11 +293,6 @@ internal sealed class EntityManager : IEntityManager
         return _entities.TryGetValue(entity, out var node)
             ? node.Components.GetAll<T>()
             : [];
-    }
-
-    public ComponentEnumerable<T> EnumerateComponents<T>() where T : Component
-    {
-        return _components.Enumerate<T>();
     }
 
     public T[] GetComponentsInChildren<T>(EntityId entity) where T : Component

@@ -1,12 +1,10 @@
-﻿using Microsoft.Extensions.ObjectPool;
-
-namespace SampSharp.Entities;
+﻿namespace SampSharp.Entities;
 
 /// <summary>
 /// Keeps track of the components of all entities by component type. A component is listed under its own type and every
 /// base type of its type.
 /// </summary>
-internal sealed class ComponentStore(ObjectPool<ComponentNode> nodePool)
+internal sealed class ComponentStore
 {
     private readonly Dictionary<Type, ComponentTypeList> _lists = new();
 
@@ -17,27 +15,9 @@ internal sealed class ComponentStore(ObjectPool<ComponentNode> nodePool)
             : null;
     }
 
-    public T[] GetAll<T>() where T : Component
+    public ComponentCollection<T> GetAll<T>() where T : Component
     {
-        if (!_lists.TryGetValue(typeof(T), out var list) || list.Count == 0)
-        {
-            return [];
-        }
-
-        var result = new T[list.Count];
-        var index = 0;
-
-        for (var node = list.First; node != null; node = node.Next)
-        {
-            result[index++] = (T)node.Component!;
-        }
-
-        return result;
-    }
-
-    public ComponentEnumerable<T> Enumerate<T>() where T : Component
-    {
-        return new ComponentEnumerable<T>(_lists.GetValueOrDefault(typeof(T)));
+        return new ComponentCollection<T>(GetList(typeof(T)));
     }
 
     public void Add(Component component)
@@ -47,8 +27,7 @@ internal sealed class ComponentStore(ObjectPool<ComponentNode> nodePool)
 
         while (true)
         {
-            var node = nodePool.Get();
-            node.Component = component;
+            var node = new ComponentNode { Component = component };
             GetList(type).AddFirst(node);
 
             // The component remembers its nodes, so it can be removed without searching the lists.
@@ -81,7 +60,6 @@ internal sealed class ComponentStore(ObjectPool<ComponentNode> nodePool)
         {
             var nextLevel = node.NextLevel;
             node.List!.Remove(node);
-            nodePool.Return(node);
             node = nextLevel;
         }
     }

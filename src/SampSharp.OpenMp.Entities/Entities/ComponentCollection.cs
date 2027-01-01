@@ -3,18 +3,25 @@
 namespace SampSharp.Entities;
 
 /// <summary>
-/// Enumerates the components of the type <typeparamref name="T" /> without copying them into an array. Components of this
-/// type cannot be added or destroyed while they are enumerated.
+/// The components of the type <typeparamref name="T" /> of all entities, with the most recently added component first.
+/// This is a live view which does not copy the components. Components can be added and destroyed while they are
+/// enumerated: added components are not enumerated, and components which are destroyed before they are reached are
+/// skipped. Copy the components, for example with <c>ToArray</c>, to keep the current set.
 /// </summary>
 /// <typeparam name="T">The type of the components.</typeparam>
-public readonly struct ComponentEnumerable<T> : IEnumerable<T> where T : Component
+public readonly struct ComponentCollection<T> : IReadOnlyCollection<T> where T : Component
 {
     private readonly ComponentTypeList? _list;
 
-    internal ComponentEnumerable(ComponentTypeList? list)
+    internal ComponentCollection(ComponentTypeList? list)
     {
         _list = list;
     }
+
+    /// <summary>
+    /// Gets the number of components.
+    /// </summary>
+    public int Count => _list?.Count ?? 0;
 
     /// <summary>
     /// Gets an enumerator of the components.
@@ -35,19 +42,15 @@ public readonly struct ComponentEnumerable<T> : IEnumerable<T> where T : Compone
     }
 
     /// <summary>
-    /// Enumerates the components of a <see cref="ComponentEnumerable{T}" />.
+    /// Enumerates the components of a <see cref="ComponentCollection{T}" />.
     /// </summary>
     public struct Enumerator : IEnumerator<T>
     {
-        private readonly ComponentTypeList? _list;
-        private readonly int _version;
         private ComponentNode? _next;
         private T? _current;
 
         internal Enumerator(ComponentTypeList? list)
         {
-            _list = list;
-            _version = list?.Version ?? 0;
             _next = list?.First;
         }
 
@@ -57,12 +60,12 @@ public readonly struct ComponentEnumerable<T> : IEnumerable<T> where T : Compone
         readonly object IEnumerator.Current => Current;
 
         /// <inheritdoc />
-        /// <exception cref="InvalidOperationException">A component was added or destroyed during enumeration.</exception>
         public bool MoveNext()
         {
-            if (_list != null && _list.Version != _version)
+            // A removed node still refers to the node which followed it, so the enumeration can continue from there.
+            while (_next is { Component: null })
             {
-                throw new InvalidOperationException("Components were added or destroyed during enumeration.");
+                _next = _next.Next;
             }
 
             if (_next == null)

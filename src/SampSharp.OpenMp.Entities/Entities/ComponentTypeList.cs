@@ -8,11 +8,6 @@ internal sealed class ComponentTypeList
     public ComponentNode? First;
     public int Count;
 
-    /// <summary>
-    /// Changes whenever the list changes, to detect changes during enumeration.
-    /// </summary>
-    public int Version;
-
     public void AddFirst(ComponentNode node)
     {
         node.List = this;
@@ -25,7 +20,6 @@ internal sealed class ComponentTypeList
 
         First = node;
         Count++;
-        Version++;
     }
 
     public void Remove(ComponentNode node)
@@ -44,7 +38,9 @@ internal sealed class ComponentTypeList
             node.Next.Previous = node.Previous;
         }
 
+        // The removed node keeps referring to the next node, for enumerators which have yet to visit it.
+        node.Component = null;
+        node.Previous = null;
         Count--;
-        Version++;
     }
 }

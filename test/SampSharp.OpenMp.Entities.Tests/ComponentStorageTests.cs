@@ -59,33 +59,77 @@ public class ComponentStorageTests
     }
 
     [Fact]
-    public void EnumerateComponents_should_return_newest_first()
+    public void GetComponents_should_be_empty_when_type_was_never_added()
     {
-        var first = _manager.AddComponent<Derived>(EntityId.NewEntityId());
-        var second = _manager.AddComponent<Base>(EntityId.NewEntityId());
-
-        _manager.EnumerateComponents<Base>().ToArray().ShouldBe([second, first]);
+        _manager.GetComponents<Base>().ShouldBeEmpty();
+        _manager.GetComponents<Base>().Count.ShouldBe(0);
     }
 
     [Fact]
-    public void EnumerateComponents_should_be_empty_when_type_was_never_added()
+    public void GetComponents_should_reflect_later_changes()
     {
-        _manager.EnumerateComponents<Base>().ShouldBeEmpty();
+        var components = _manager.GetComponents<Base>();
+
+        var component = Add();
+
+        components.ShouldBe([component]);
+        components.Count.ShouldBe(1);
     }
 
     [Fact]
-    public void EnumerateComponents_should_throw_when_component_is_destroyed_during_enumeration()
+    public void GetComponents_should_continue_when_current_component_is_destroyed()
     {
-        _manager.AddComponent<Base>(EntityId.NewEntityId());
-        _manager.AddComponent<Base>(EntityId.NewEntityId());
+        Base[] added = [Add(), Add(), Add()];
+        var visited = new List<Base>();
 
-        Should.Throw<InvalidOperationException>(() =>
+        foreach (var component in _manager.GetComponents<Base>())
         {
-            foreach (var component in _manager.EnumerateComponents<Base>())
+            visited.Add(component);
+            component.Destroy();
+        }
+
+        visited.ShouldBe([added[2], added[1], added[0]]);
+        _manager.GetComponents<Base>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GetComponents_should_skip_components_which_are_destroyed_before_they_are_reached()
+    {
+        Base[] added = [Add(), Add(), Add(), Add()];
+        var visited = new List<Base>();
+
+        foreach (var component in _manager.GetComponents<Base>())
+        {
+            visited.Add(component);
+
+            if (component == added[3])
             {
-                component.Destroy();
+                added[2].Destroy();
+                added[1].Destroy();
             }
-        });
+        }
+
+        visited.ShouldBe([added[3], added[0]]);
+    }
+
+    [Fact]
+    public void GetComponents_should_not_enumerate_components_which_are_added_during_enumeration()
+    {
+        var first = Add();
+        var visited = new List<Base>();
+
+        foreach (var component in _manager.GetComponents<Base>())
+        {
+            visited.Add(component);
+            Add();
+        }
+
+        visited.ShouldBe([first]);
+    }
+
+    private Base Add()
+    {
+        return _manager.AddComponent<Base>(EntityId.NewEntityId());
     }
 
     private class Base : Component;
