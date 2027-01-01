@@ -5,7 +5,7 @@ namespace SampSharp.Entities.SAMP.Commands;
 
 internal class PlayerCommandService : IPlayerCommandService
 {
-    private readonly CommandDispatcher _dispatcher = new();
+    private readonly CommandDispatcher _dispatcher;
     private readonly IEntityManager _entityManager;
     private readonly CommandExecutor _executor;
     private readonly IPermissionChecker[] _permissionCheckers;
@@ -19,6 +19,7 @@ internal class PlayerCommandService : IPlayerCommandService
     {
         _entityManager = entityManager;
         _unhandledExceptionHandler = unhandledExceptionHandler;
+        _dispatcher = new CommandDispatcher(unhandledExceptionHandler);
         _messageService = messageService;
         _permissionCheckers = permissionCheckers.ToArray();
 

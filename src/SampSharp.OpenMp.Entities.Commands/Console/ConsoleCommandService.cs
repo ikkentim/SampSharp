@@ -9,7 +9,7 @@ namespace SampSharp.Entities.SAMP.Commands;
 /// </summary>
 internal class ConsoleCommandService : IConsoleCommandService
 {
-    private readonly CommandDispatcher _dispatcher = new();
+    private readonly CommandDispatcher _dispatcher;
     private readonly CommandExecutor _executor;
     private readonly CommandRegistry _registry;
     private readonly IUnhandledExceptionHandler _unhandledExceptionHandler;
@@ -20,6 +20,7 @@ internal class ConsoleCommandService : IConsoleCommandService
         ILoggerFactory loggerFactory)
     {
         _unhandledExceptionHandler = unhandledExceptionHandler;
+        _dispatcher = new CommandDispatcher(unhandledExceptionHandler);
         _messageService = messageService;
 
         _executor = new CommandExecutor(entityManager);
