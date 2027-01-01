@@ -12,13 +12,8 @@ namespace SampSharp.Entities;
 internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
 #pragma warning restore CS0618 // Type or member is obsolete
 {
-    private const string ComponentAddedEvent = "OnComponentAdded";
-    private const string ComponentDestroyingEvent = "OnComponentDestroying";
-
-    private static readonly Type[] _defaultParameterTypes =
-    [
-        typeof(string)
-    ];
+    internal const string ComponentAddedEvent = "OnComponentAdded";
+    internal const string ComponentDestroyingEvent = "OnComponentDestroying";
 
     private readonly IEntityManager _entityManager;
 
@@ -119,7 +114,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             return;
         }
 
-        InnerInvokeUnboxed(@event, null, arguments);
+        InvokeTargetSites(@event, arguments, null);
     }
 
     /// <summary>
@@ -138,7 +133,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             return InvokeAs(name, defaultValue, EventDispatcherExtensions.Box(arguments));
         }
 
-        return ConvertResult(InnerInvokeUnboxed(@event, BoxedBool.From(defaultValue), arguments), defaultValue);
+        return ConvertResult(InvokeTargetSites(@event, arguments, BoxedBool.From(defaultValue)), defaultValue);
     }
 
     [return: NotNullIfNotNull(nameof(defaultValue))]
@@ -166,8 +161,14 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         }
     }
 
-    private void HandleTask(Task task)
+    // Reports the exception of an asynchronous handler, which nothing else awaits.
+    private void ObserveTask(object? result)
     {
+        if (result is not Task task)
+        {
+            return;
+        }
+
         if (task.IsCompleted)
         {
             HandleTaskException(task);
@@ -204,29 +205,25 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
     }
 
     [DebuggerHidden]
-    private object? InnerInvoke(EventContext context, Event @event, object? defaultResult)
+    private object? InvokeTargetSites(Event @event, EventContext context, object? defaultResult)
     {
         var results = new EventResults(defaultResult);
 
         foreach (var targetSite in @event.TargetSites)
         {
-            targetSite.Target ??= _serviceProvider.GetService(targetSite.TargetType);
-
-            // System is not loaded. Skip target site
-            if (targetSite.Target == null)
+            if (targetSite.IsLoaded(_serviceProvider))
             {
-                continue;
+                var result = targetSite.Invoke(context, _entityManager);
+                ObserveTask(result);
+                results.Add(result);
             }
-
-            var targetResult = targetSite.Invoke(targetSite.Target, context);
-            Add(ref results, targetResult);
         }
 
         return results.Result;
     }
 
     [DebuggerHidden]
-    private object? InnerInvokeUnboxed<TArgs>(Event @event, object? defaultResult, TArgs arguments) where TArgs : struct, ITuple
+    private object? InvokeTargetSites<TArgs>(Event @event, TArgs arguments, object? defaultResult) where TArgs : struct, ITuple
     {
         var results = new EventResults(defaultResult);
 
@@ -234,12 +231,11 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         {
             foreach (var targetSite in @event.TargetSites)
             {
-                targetSite.Target ??= _serviceProvider.GetService(targetSite.TargetType);
-
-                // System is not loaded. Skip target site
-                if (targetSite.Target != null)
+                if (targetSite.IsLoaded(_serviceProvider))
                 {
-                    Add(ref results, InvokeTargetSite(targetSite, @event.Name, arguments));
+                    var result = targetSite.Invoke(@event.Name, arguments, _serviceProvider, _entityManager);
+                    ObserveTask(result);
+                    results.Add(result);
                 }
             }
         }
@@ -250,70 +246,6 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         }
 
         return results.Result;
-    }
-
-    [DebuggerHidden]
-    private object? InvokeTargetSite<TArgs>(TargetSiteData targetSite, string eventName, TArgs arguments) where TArgs : struct, ITuple
-    {
-        try
-        {
-            if (targetSite.ParameterCount != arguments.Length)
-            {
-                LogArgumentsCountMismatch(targetSite, eventName, arguments.Length);
-                return null;
-            }
-
-            if (!targetSite.TupleInvokers.TryGetValue(typeof(TArgs), out var invoker))
-            {
-                invoker = MethodInvokerFactory.CompileTuple<TArgs>(targetSite.Method, targetSite.ParameterSources);
-                targetSite.TupleInvokers.TryAdd(typeof(TArgs), invoker);
-            }
-
-            return ((Func<object, TArgs, IServiceProvider, IEntityManager?, object?>)invoker)(targetSite.Target!, arguments, _serviceProvider,
-                _entityManager);
-        }
-        catch (Exception ex)
-        {
-            SampSharpExceptionHandler.HandleException(targetSite.Name, ex);
-            return null;
-        }
-    }
-
-    private void Add(ref EventResults results, object? targetResult)
-    {
-        if (targetResult is Task task)
-        {
-            HandleTask(task);
-
-            if (results.DefaultResult is bool)
-            {
-                if (task is Task<bool> { IsCompletedSuccessfully: true } boolTask)
-                {
-                    targetResult = BoxedBool.From(boolTask.Result);
-                }
-                else
-                {
-                    // The task has no bool value, so it must not override the result of another handler.
-                    results.TaskResult = task;
-                    return;
-                }
-            }
-        }
-
-        if (targetResult is null)
-        {
-            return;
-        }
-
-        // A default result does not override the result of another handler. It is still remembered, so middleware
-        // receives the result of a handler if none of the handlers returned a different value.
-        if (targetResult.Equals(results.DefaultResult))
-        {
-            results.ExplicitDefaultResult = targetResult;
-            return;
-        }
-
-        results.Value = targetResult;
     }
 
     private void ReloadTargetSites(ISystemRegistry systemRegistry)
@@ -344,84 +276,8 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             }
 
             var name = attribute.Name ?? method.Name;
-            var @event = GetOrCreateEvent(name);
-
-            var (paramCount, paramSources) = GetParameterSources(method);
-
-            var targetSite = CreateTargetSite(target, method, paramSources, paramCount);
-            @event.TargetSites.Add(targetSite);
+            GetOrCreateEvent(name).TargetSites.Add(new EventTargetSite(target, method, _logger));
         }
-    }
-
-    private static (int paramCount, MethodParameterSource[] paramSources) GetParameterSources(MethodInfo method)
-    {
-        var paramIndex = 0; // The current pointer in the event arguments array.
-        var parameterSources = method.GetParameters()
-            .Select(info => new MethodParameterSource(info))
-            .ToArray();
-
-        // Determine the source of each parameter.
-        foreach (var source in parameterSources)
-        {
-            var type = source.Info.ParameterType;
-
-            if (typeof(Component).IsAssignableFrom(type))
-            {
-                // Components are provided by the entity in the arguments array of the event.
-                source.ParameterIndex = paramIndex++;
-                source.IsComponent = true;
-            }
-            else if (type.IsValueType || type.IsArray || _defaultParameterTypes.Contains(type) || type.GetCustomAttribute<EventParameterAttribute>() != null)
-            {
-                // Default types are passed straight through.
-                source.ParameterIndex = paramIndex++;
-            }
-            else
-            {
-                // Other types are provided trough Dependency Injection.
-                source.IsService = true;
-            }
-        }
-
-        return (paramIndex, parameterSources);
-    }
-
-    private TargetSiteData CreateTargetSite(Type target, MethodInfo method, MethodParameterSource[] parameterInfos, int sourceParamCount)
-    {
-        var compiled = MethodInvokerFactory.Compile(method, parameterInfos);
-        var targetSiteName = $"{method.DeclaringType?.FullName}.{method.Name}";
-
-        var targetSite = new TargetSiteData(target, targetSiteName, method, parameterInfos, sourceParamCount);
-
-        targetSite.Invoke = [DebuggerHidden](instance, eventContext) =>
-        {
-            try
-            {
-                var args = eventContext.Arguments;
-                // The owner argument of the component events is optional.
-                if (sourceParamCount == args.Length ||
-                    sourceParamCount == 1 && eventContext.Name is ComponentAddedEvent or ComponentDestroyingEvent)
-                {
-                    return compiled.Invoke(instance, args, eventContext.EventServices, _entityManager);
-                }
-
-                LogArgumentsCountMismatch(targetSite, eventContext.Name, args.Length);
-            }
-            catch (Exception ex)
-            {
-                SampSharpExceptionHandler.HandleException(targetSiteName, ex);
-            }
-
-            return null;
-        };
-
-        return targetSite;
-    }
-
-    private void LogArgumentsCountMismatch(TargetSiteData targetSite, string eventName, int argsLength)
-    {
-        LogEventArgumentsCountMismatch(eventName, argsLength, targetSite.Name,
-            string.Join(", ", targetSite.Method.GetParameters().Select(p => $"{p.ParameterType.Name} {p.Name}")), targetSite.ParameterCount);
     }
 
     /// <summary>
@@ -432,7 +288,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         var context = new EventContextImpl(@event.Name, _serviceProvider);
 
         // In order to chain the middleware from first to last, the middleware must be nested from last to first
-        EventDelegate invoke = [DebuggerHidden](ctx) => InnerInvoke(ctx, @event, defaultResult);
+        EventDelegate invoke = [DebuggerHidden](ctx) => InvokeTargetSites(@event, ctx, defaultResult);
         for (var i = @event.Middleware.Count - 1; i >= 0; i--)
         {
             invoke = @event.Middleware[i](invoke);
@@ -467,12 +323,11 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         };
     }
 
-
     private delegate object? EventInvokeDelegate(ReadOnlySpan<object> args);
 
     private sealed record Event(string Name)
     {
-        public List<TargetSiteData> TargetSites { get; } = [];
+        public List<EventTargetSite> TargetSites { get; } = [];
         public List<Func<EventDelegate, EventDelegate>> Middleware { get; } = [];
         public ConcurrentDictionary<object, EventInvokeDelegate> Cache { get; } = new();
 
@@ -487,30 +342,6 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         public static NullValue Instance { get; } = new();
     }
 
-    private sealed record TargetSiteData(Type TargetType, string Name, MethodInfo Method, MethodParameterSource[] ParameterSources,
-        int ParameterCount)
-    {
-        public object? Target { get; set; }
-        public Func<object, EventContext, object?> Invoke { get; set; } = null!;
-
-        // The invokers which read the arguments from a tuple, by the type of the tuple.
-        public ConcurrentDictionary<Type, Delegate> TupleInvokers { get; } = new();
-    }
-
-    private ref struct EventResults(object? defaultResult)
-    {
-        public readonly object? DefaultResult = defaultResult;
-        public object? Value;
-        public object? ExplicitDefaultResult;
-        public Task? TaskResult;
-
-        public readonly object? Result => Value ?? ExplicitDefaultResult ?? TaskResult ?? DefaultResult;
-    }
-
     [LoggerMessage(LogLevel.Debug, "Adding event listener on {Type}.{Method}.")]
     private partial void LogAddingEventListener(Type? type, string method);
-
-    [LoggerMessage(LogLevel.Error,
-        "Event \"{EventName}\" argument count mismatch: dispatcher passed {ArgsLength} arg(s), handler {TargetSite}({HandlerParams}) expects {SourceParamCount}")]
-    partial void LogEventArgumentsCountMismatch(string eventName, int argsLength, string targetSite, string handlerParams, int sourceParamCount);
 }
