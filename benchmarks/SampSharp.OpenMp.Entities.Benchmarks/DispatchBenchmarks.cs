@@ -45,17 +45,29 @@ public class DispatchBenchmarks
         return _entityHandler.InvokeAs(EventName, true, _entity, _time);
     }
 
-    // As the systems which raise an event every tick do it.
-    [Benchmark]
-    public bool UnhandledFromHotSystem()
-    {
-        return !_unhandled.IsHandled(EventName) || _unhandled.InvokeAs(EventName, true, _entity, _time);
-    }
-
     [Benchmark]
     public bool HandledWithComponent()
     {
         return _componentHandler.InvokeAs(EventName, true, _entity, _time);
+    }
+
+    // As the systems which raise an event every tick do it: the arguments are a tuple, so they are not boxed.
+    [Benchmark]
+    public bool UnboxedUnhandled()
+    {
+        return _unhandled.InvokeAsUnboxed(EventName, true, (_entity, _time));
+    }
+
+    [Benchmark]
+    public bool UnboxedHandledWithEntity()
+    {
+        return _entityHandler.InvokeAsUnboxed(EventName, true, (_entity, _time));
+    }
+
+    [Benchmark]
+    public bool UnboxedHandledWithComponent()
+    {
+        return _componentHandler.InvokeAsUnboxed(EventName, true, (_entity, _time));
     }
 
     private EventDispatcher CreateDispatcher(params Type[] systemTypes)

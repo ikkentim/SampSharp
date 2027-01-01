@@ -21,8 +21,7 @@ internal sealed class PlayerUpdateSystem : DisposableSystem, IPlayerUpdateEventH
         {
             // The entity is obtained either way, as that creates the player component if it does not exist yet.
             var entity = _entityProvider.GetEntity(player);
-            return !_eventDispatcher.IsHandled("OnPlayerUpdate") ||
-                   _eventDispatcher.InvokeAs("OnPlayerUpdate", true, entity, now);
+            return _eventDispatcher.InvokeAsUnboxed("OnPlayerUpdate", true, (entity, now));
         }
     }
 }

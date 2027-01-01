@@ -18,9 +18,9 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnVehicleStreamIn", 
-                _entityProvider.GetEntity(vehicle), 
-                _entityProvider.GetEntity(player));
+            _eventDispatcher.InvokeUnboxed("OnVehicleStreamIn",
+                (_entityProvider.GetEntity(vehicle),
+                 _entityProvider.GetEntity(player)));
         }
     }
 
@@ -28,9 +28,9 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnVehicleStreamOut", 
-                _entityProvider.GetEntity(vehicle), 
-                _entityProvider.GetEntity(player));
+            _eventDispatcher.InvokeUnboxed("OnVehicleStreamOut",
+                (_entityProvider.GetEntity(vehicle),
+                 _entityProvider.GetEntity(player)));
         }
     }
 
@@ -69,9 +69,9 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnVehicleDamageStatusUpdate",
-                _entityProvider.GetEntity(vehicle),
-                _entityProvider.GetEntity(player));
+            _eventDispatcher.InvokeUnboxed("OnVehicleDamageStatusUpdate",
+                (_entityProvider.GetEntity(vehicle),
+                 _entityProvider.GetEntity(player)));
         }
     }
 
@@ -134,13 +134,12 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
         {
             var vehicleEntity = _entityProvider.GetEntity(vehicle);
             var playerEntity = _entityProvider.GetEntity(player);
-            return !_eventDispatcher.IsHandled("OnUnoccupiedVehicleUpdate") ||
-                   _eventDispatcher.InvokeAs("OnUnoccupiedVehicleUpdate", true,
-                       vehicleEntity,
-                       playerEntity,
-                       updateData.position,
-                       updateData.velocity,
-                       (int)updateData.seat);
+            return _eventDispatcher.InvokeAsUnboxed("OnUnoccupiedVehicleUpdate", true,
+                (vehicleEntity,
+                 playerEntity,
+                 updateData.position,
+                 updateData.velocity,
+                 (int)updateData.seat));
         }
     }
 
@@ -150,8 +149,7 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
         {
             var playerEntity = _entityProvider.GetEntity(player);
             var trailerEntity = _entityProvider.GetEntity(trailer);
-            return !_eventDispatcher.IsHandled("OnTrailerUpdate") ||
-                   _eventDispatcher.InvokeAs("OnTrailerUpdate", true, playerEntity, trailerEntity);
+            return _eventDispatcher.InvokeAsUnboxed("OnTrailerUpdate", true, (playerEntity, trailerEntity));
         }
     }
 

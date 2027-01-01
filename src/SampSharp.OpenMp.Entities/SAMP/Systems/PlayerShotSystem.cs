@@ -18,7 +18,7 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnPlayerShotMissed", true, _entityProvider.GetEntity(player), bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnPlayerShotMissed", true, (_entityProvider.GetEntity(player), bulletData));
         }
     }
 
@@ -26,7 +26,10 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnPlayerShotPlayer", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnPlayerShotPlayer", true,
+                (_entityProvider.GetEntity(player),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 
@@ -34,7 +37,10 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnPlayerShotVehicle", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnPlayerShotVehicle", true,
+                (_entityProvider.GetEntity(player),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 
@@ -42,7 +48,10 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnPlayerShotObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target), bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnPlayerShotObject", true,
+                (_entityProvider.GetEntity(player),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 
@@ -50,7 +59,10 @@ internal sealed class PlayerShotSystem : DisposableSystem, IPlayerShotEventHandl
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnPlayerShotPlayerObject", true, _entityProvider.GetEntity(player), _entityProvider.GetEntity(target, player), bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnPlayerShotPlayerObject", true,
+                (_entityProvider.GetEntity(player),
+                 _entityProvider.GetEntity(target, player),
+                 bulletData));
         }
     }
 }

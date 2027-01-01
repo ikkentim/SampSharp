@@ -42,7 +42,7 @@ internal sealed class PlayerChangeSystem : DisposableSystem, IPlayerChangeEventH
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnPlayerStateChange", _entityProvider.GetEntity(player), newState, oldState);
+            _eventDispatcher.InvokeUnboxed("OnPlayerStateChange", (_entityProvider.GetEntity(player), newState, oldState));
         }
     }
 
@@ -50,7 +50,7 @@ internal sealed class PlayerChangeSystem : DisposableSystem, IPlayerChangeEventH
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnPlayerKeyStateChange", _entityProvider.GetEntity(player), newKeys, oldKeys);
+            _eventDispatcher.InvokeUnboxed("OnPlayerKeyStateChange", (_entityProvider.GetEntity(player), newKeys, oldKeys));
         }
     }
 }
