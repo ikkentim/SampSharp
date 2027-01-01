@@ -22,7 +22,7 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnNPCFinishMove", _entityProvider.GetEntity(npc));
+            _eventDispatcher.InvokeUnboxed("OnNPCFinishMove", ValueTuple.Create(_entityProvider.GetEntity(npc)));
         }
     }
 
@@ -79,12 +79,12 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCTakeDamage", true,
-                _entityProvider.GetEntity(npc),
-                _entityProvider.GetEntity(damager),
-                damage,
-                weapon,
-                bodyPart);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCTakeDamage", true,
+                (_entityProvider.GetEntity(npc),
+                 _entityProvider.GetEntity(damager),
+                 damage,
+                 weapon,
+                 bodyPart));
         }
     }
 
@@ -92,12 +92,12 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCGiveDamage", true,
-                _entityProvider.GetEntity(npc),
-                _entityProvider.GetEntity(damaged),
-                damage,
-                weapon,
-                bodyPart);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCGiveDamage", true,
+                (_entityProvider.GetEntity(npc),
+                 _entityProvider.GetEntity(damaged),
+                 damage,
+                 weapon,
+                 bodyPart));
         }
     }
 
@@ -116,9 +116,9 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCShotMissed", true,
-                _entityProvider.GetEntity(npc),
-                bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCShotMissed", true,
+                (_entityProvider.GetEntity(npc),
+                 bulletData));
         }
     }
 
@@ -126,10 +126,10 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCShotPlayer", true,
-                _entityProvider.GetEntity(npc),
-                _entityProvider.GetEntity(target),
-                bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCShotPlayer", true,
+                (_entityProvider.GetEntity(npc),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 
@@ -137,10 +137,10 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCShotNPC", true,
-                _entityProvider.GetEntity(npc),
-                _entityProvider.GetEntity(target),
-                bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCShotNPC", true,
+                (_entityProvider.GetEntity(npc),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 
@@ -148,10 +148,10 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCShotVehicle", true,
-                _entityProvider.GetEntity(npc),
-                _entityProvider.GetEntity(target),
-                bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCShotVehicle", true,
+                (_entityProvider.GetEntity(npc),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 
@@ -159,10 +159,10 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCShotObject", true,
-                _entityProvider.GetEntity(npc),
-                _entityProvider.GetEntity(target),
-                bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCShotObject", true,
+                (_entityProvider.GetEntity(npc),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 
@@ -170,10 +170,10 @@ internal sealed class NpcSystem : DisposableSystem, INPCEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnNPCShotPlayerObject", true,
-                _entityProvider.GetEntity(npc),
-                _entityProvider.GetEntity(target),
-                bulletData);
+            return _eventDispatcher.InvokeAsUnboxed("OnNPCShotPlayerObject", true,
+                (_entityProvider.GetEntity(npc),
+                 _entityProvider.GetEntity(target),
+                 bulletData));
         }
     }
 

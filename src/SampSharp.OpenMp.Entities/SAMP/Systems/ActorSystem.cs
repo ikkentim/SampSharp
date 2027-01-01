@@ -32,7 +32,7 @@ internal sealed class ActorSystem : DisposableSystem, IActorEventHandler
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnActorStreamOut", _entityProvider.GetEntity(actor), _entityProvider.GetEntity(forPlayer));
+            _eventDispatcher.InvokeUnboxed("OnActorStreamOut", (_entityProvider.GetEntity(actor), _entityProvider.GetEntity(forPlayer)));
         }
     }
 
@@ -40,7 +40,7 @@ internal sealed class ActorSystem : DisposableSystem, IActorEventHandler
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnActorStreamIn", _entityProvider.GetEntity(actor), _entityProvider.GetEntity(forPlayer));
+            _eventDispatcher.InvokeUnboxed("OnActorStreamIn", (_entityProvider.GetEntity(actor), _entityProvider.GetEntity(forPlayer)));
         }
     }
 }

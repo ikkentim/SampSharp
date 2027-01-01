@@ -48,7 +48,39 @@ public class EventDispatcherTests
         public Task<bool> OnTest() => Task.FromResult(false);
     }
 
+    private sealed class ValuesSystem : ISystem
+    {
+        public List<object> Received { get; } = [];
+
+        [Event]
+        public void OnValues(int number, long widened, DayOfWeek day, IServiceProvider services)
+        {
+            Received.AddRange([number, widened, day]);
+        }
+
+        [Event]
+        public bool OnEntity(TestComponent component, int number)
+        {
+            Received.AddRange([component, number]);
+            return true;
+        }
+    }
+
+    private sealed class ThrowingSystem : ISystem
+    {
+        [Event]
+        public bool OnTest() => throw new InvalidOperationException();
+    }
+
+    private sealed class TestComponent : Component;
+
     private static EventDispatcher CreateDispatcher(params Type[] systemTypes)
+    {
+        return CreateDispatcher(new EntityManager(), out _, systemTypes);
+    }
+
+    private static EventDispatcher CreateDispatcher(IEntityManager entityManager, out IServiceProvider serviceProvider,
+        params Type[] systemTypes)
     {
         var services = new ServiceCollection();
         foreach (var type in systemTypes)
@@ -61,7 +93,8 @@ public class EventDispatcherTests
         registry.Setup(r => r.GetSystemTypes()).Returns(systemTypes);
         registry.Setup(r => r.Register(It.IsAny<Action>())).Callback<Action>(a => load = a);
 
-        var dispatcher = new EventDispatcher(services.BuildServiceProvider(), Mock.Of<IEntityManager>(),
+        serviceProvider = services.BuildServiceProvider();
+        var dispatcher = new EventDispatcher(serviceProvider, entityManager,
             NullLogger<EventDispatcher>.Instance, registry.Object, Mock.Of<IUnhandledExceptionHandler>());
         load!();
 
@@ -111,31 +144,6 @@ public class EventDispatcherTests
         dispatcher.InvokeAs(EventName, defaultValue).ShouldBe(expected);
     }
 
-    [Fact]
-    public void IsHandled_should_be_false_for_event_without_handlers_or_middleware()
-    {
-        var dispatcher = CreateDispatcher(typeof(TrueSystem));
-
-        dispatcher.IsHandled("OnOther").ShouldBeFalse();
-    }
-
-    [Fact]
-    public void IsHandled_should_be_true_for_event_with_handler()
-    {
-        var dispatcher = CreateDispatcher(typeof(TrueSystem));
-
-        dispatcher.IsHandled(EventName).ShouldBeTrue();
-    }
-
-    [Fact]
-    public void IsHandled_should_be_true_for_event_with_middleware_only()
-    {
-        var dispatcher = CreateDispatcher();
-        dispatcher.UseMiddleware(EventName, next => next);
-
-        dispatcher.IsHandled(EventName).ShouldBeTrue();
-    }
-
     [Theory]
     [InlineData(true, typeof(TrueSystem))]
     [InlineData(true, typeof(FalseSystem))]
@@ -165,5 +173,95 @@ public class EventDispatcherTests
         dispatcher.InvokeAs(EventName, false).ShouldBeFalse();
 
         seen.ShouldBeAssignableTo<Task>();
+    }
+
+    [Theory]
+    [InlineData(true, typeof(FalseSystem), typeof(TrueSystem), false)]
+    [InlineData(false, typeof(TrueSystem), typeof(FalseSystem), true)]
+    [InlineData(true, typeof(FalseSystem), typeof(TrueTaskSystem), false)]
+    [InlineData(false, typeof(TrueSystem), typeof(PendingTaskSystem), true)]
+    [InlineData(true, typeof(ThrowingSystem), typeof(ThrowingSystem), true)]
+    public void InvokeAsUnboxed_should_return_the_same_as_InvokeAs(bool defaultValue, Type first, Type second, bool expected)
+    {
+        var dispatcher = CreateDispatcher(first, second);
+
+        dispatcher.InvokeAsUnboxed(EventName, defaultValue, default(ValueTuple)).ShouldBe(expected);
+        dispatcher.InvokeAs(EventName, defaultValue).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void InvokeUnboxed_should_pass_and_convert_arguments()
+    {
+        var dispatcher = CreateDispatcher(new EntityManager(), out var services, typeof(ValuesSystem));
+
+        dispatcher.InvokeUnboxed("OnValues", (1, 2, DayOfWeek.Friday));
+
+        services.GetRequiredService<ValuesSystem>().Received.ShouldBe([1, 2L, DayOfWeek.Friday]);
+    }
+
+    [Fact]
+    public void InvokeAsUnboxed_should_pass_component_of_entity()
+    {
+        var manager = new EntityManager();
+        var entity = EntityId.NewEntityId();
+        var component = manager.AddComponent<TestComponent>(entity);
+        var dispatcher = CreateDispatcher(manager, out var services, typeof(ValuesSystem));
+
+        dispatcher.InvokeAsUnboxed("OnEntity", false, (entity, 3)).ShouldBeTrue();
+        dispatcher.InvokeAsUnboxed("OnEntity", false, (component, 4)).ShouldBeTrue();
+
+        services.GetRequiredService<ValuesSystem>().Received.ShouldBe([component, 3, component, 4]);
+    }
+
+    [Fact]
+    public void InvokeAsUnboxed_should_skip_handler_when_entity_lacks_component()
+    {
+        var dispatcher = CreateDispatcher(new EntityManager(), out var services, typeof(ValuesSystem));
+
+        dispatcher.InvokeAsUnboxed("OnEntity", false, (EntityId.NewEntityId(), 3)).ShouldBeFalse();
+
+        services.GetRequiredService<ValuesSystem>().Received.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void InvokeAsUnboxed_should_pass_boxed_arguments_to_middleware()
+    {
+        var dispatcher = CreateDispatcher(new EntityManager(), out var services, typeof(ValuesSystem));
+        object[]? seen = null;
+        dispatcher.UseMiddleware("OnValues", next => context =>
+        {
+            seen = context.Arguments;
+            return next(context);
+        });
+
+        dispatcher.InvokeUnboxed("OnValues", (1, 2, DayOfWeek.Friday));
+
+        seen.ShouldBe([1, 2, DayOfWeek.Friday]);
+        services.GetRequiredService<ValuesSystem>().Received.Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public void InvokeAsUnboxed_should_not_allocate()
+    {
+        var manager = new EntityManager();
+        var entity = EntityId.NewEntityId();
+        manager.AddComponent<TestComponent>(entity);
+        var dispatcher = CreateDispatcher(manager, out _, typeof(AllocationFreeSystem));
+        dispatcher.InvokeAsUnboxed(EventName, true, (entity, 1.5f));
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+        {
+            dispatcher.InvokeAsUnboxed(EventName, true, (entity, 1.5f));
+            dispatcher.InvokeAsUnboxed("OnOther", true, (entity, 1.5f));
+        }
+
+        (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBe(0);
+    }
+
+    private sealed class AllocationFreeSystem : ISystem
+    {
+        [Event]
+        public bool OnTest(TestComponent component, float amount) => true;
     }
 }

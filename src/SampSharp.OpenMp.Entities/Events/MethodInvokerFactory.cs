@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace SampSharp.Entities;
@@ -25,6 +26,28 @@ public static class MethodInvokerFactory
     /// <returns>The method invoker.</returns>
     public static MethodInvoker Compile(MethodInfo methodInfo, MethodParameterSource[] parameterSources, object? uninvokedReturnValue = null)
     {
+        var argsArg = Expression.Parameter(typeof(object[]), "args");
+
+        return Compile<MethodInvoker>(methodInfo, parameterSources, argsArg,
+            index => Expression.ArrayIndex(argsArg, Expression.Constant(index)), uninvokedReturnValue);
+    }
+
+    /// <summary>
+    /// Compiles an invoker which reads the arguments from the fields of a value tuple, so they are not boxed. The tuple
+    /// must have an item for every argument of the method, and at most seven.
+    /// </summary>
+    internal static Func<object, TArgs, IServiceProvider, IEntityManager?, object?> CompileTuple<TArgs>(MethodInfo methodInfo,
+        MethodParameterSource[] parameterSources) where TArgs : struct, ITuple
+    {
+        var argsArg = Expression.Parameter(typeof(TArgs), "args");
+
+        return Compile<Func<object, TArgs, IServiceProvider, IEntityManager?, object?>>(methodInfo, parameterSources, argsArg,
+            index => Expression.Field(argsArg, $"Item{index + 1}"), null);
+    }
+
+    private static TDelegate Compile<TDelegate>(MethodInfo methodInfo, MethodParameterSource[] parameterSources,
+        ParameterExpression argsArg, Func<int, Expression> getArgument, object? uninvokedReturnValue)
+    {
         ArgumentNullException.ThrowIfNull(methodInfo);
         ArgumentNullException.ThrowIfNull(parameterSources);
 
@@ -35,7 +58,6 @@ public static class MethodInvokerFactory
 
         // Input arguments
         var instanceArg = Expression.Parameter(typeof(object), "instance");
-        var argsArg = Expression.Parameter(typeof(object[]), "args");
         var serviceProviderArg = Expression.Parameter(typeof(IServiceProvider), "serviceProvider");
         var entityManagerArg = Expression.Parameter(typeof(IEntityManager), "entityManager");
         var entityEmpty = Expression.Constant(EntityId.Empty, typeof(EntityId));
@@ -68,24 +90,28 @@ public static class MethodInvokerFactory
                 locals.Add(entityArg);
                 locals.Add(componentArg);
 
-                // Constant index in args array
-                Expression index = Expression.Constant(source.ParameterIndex);
+                // The argument is either a component itself, or an entity of which the component must be obtained. An
+                // argument which is typed as an entity cannot be a component, so it does not need to be boxed to check.
+                var argument = getArgument(source.ParameterIndex);
+                var isEntity = argument.Type == typeof(EntityId);
+                if (!isEntity)
+                {
+                    argument = Expression.Convert(argument, typeof(object));
+                }
 
-                // The argument is either a component itself, or an entity of which the component must be obtained.
-                var argument = Expression.ArrayIndex(argsArg, index);
-                var isComponent = Expression.TypeIs(argument, typeof(Component));
+                Expression isComponent = isEntity ? Expression.Constant(false) : Expression.TypeIs(argument, typeof(Component));
 
-                // Assign entity from args array to entity variable.
+                // Assign entity from the argument to entity variable.
                 var getEntityExpression = Expression.Assign(entityArg,
-                    Expression.Condition(isComponent, entityEmpty, Expression.Convert(argument, typeof(EntityId))));
+                    isEntity ? argument : Expression.Condition(isComponent, entityEmpty, Expression.Convert(argument, typeof(EntityId))));
                 expressions.Add(getEntityExpression);
 
                 // If entity is not null, convert entity to component. Assign component to component variable.
                 var getComponentInfo = _getComponentInfo.MakeGenericMethod(source.Info.ParameterType);
+                Expression getFromEntity = Expression.Condition(Expression.Equal(entityArg, entityEmpty), componentNull,
+                    Expression.Call(entityManagerArg, getComponentInfo, entityArg));
                 var getComponentExpression = Expression.Assign(componentArg,
-                    Expression.Condition(isComponent, Expression.TypeAs(argument, parameterType),
-                        Expression.Condition(Expression.Equal(entityArg, entityEmpty), componentNull,
-                            Expression.Call(entityManagerArg, getComponentInfo, entityArg))));
+                    isEntity ? getFromEntity : Expression.Condition(isComponent, Expression.TypeAs(argument, parameterType), getFromEntity));
                 expressions.Add(getComponentExpression);
 
                 // If an entity was provided in the args list, the entity must be convertible to the component. Add
@@ -110,14 +136,21 @@ public static class MethodInvokerFactory
             }
             else if (source.ParameterIndex >= 0)
             {
-                // Pass through. Args come in as boxed object[]; an exact unbox-to-T cast
+                // Pass through. An argument of the type of the parameter needs no conversion.
+                var argument = getArgument(source.ParameterIndex);
+                if (argument.Type == parameterType)
+                {
+                    methodArguments[i] = argument;
+                    continue;
+                }
+
+                // Other arguments are converted as a boxed object; an exact unbox-to-T cast
                 // (Expression.Convert(object, T)) only succeeds when the boxed value's
                 // runtime type is exactly T. open.mp dispatchers commonly hand us a
                 // uint where the [Event] handler signature wants int (and similar
                 // numeric mismatches across enums) — for those we route through
                 // Convert.ChangeType so a boxed uint → int conversion succeeds.
-                Expression index = Expression.Constant(source.ParameterIndex);
-                var getValue = Expression.ArrayIndex(argsArg, index);
+                var getValue = Expression.Convert(argument, typeof(object));
 
                 if (RequiresPrimitiveConversion(parameterType))
                 {
@@ -161,7 +194,7 @@ public static class MethodInvokerFactory
             body = Expression.Block(locals, expressions);
         }
 
-        var lambda = Expression.Lambda<MethodInvoker>(body, instanceArg, argsArg, serviceProviderArg, entityManagerArg);
+        var lambda = Expression.Lambda<TDelegate>(body, instanceArg, argsArg, serviceProviderArg, entityManagerArg);
 
         return lambda.Compile();
     }

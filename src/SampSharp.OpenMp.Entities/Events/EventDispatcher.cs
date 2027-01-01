@@ -79,15 +79,6 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         invoke(arguments);
     }
 
-    /// <summary>
-    /// Returns whether an event with the specified <paramref name="name" /> has handlers or middleware. Invoking an event
-    /// which has neither only returns the default value.
-    /// </summary>
-    public bool IsHandled(string name)
-    {
-        return _events.TryGetValue(name, out var @event) && (@event.TargetSites.Count > 0 || @event.Middleware.Count > 0);
-    }
-
     [return: NotNullIfNotNull(nameof(defaultValue))]
     public T InvokeAs<T>(string name, T defaultValue, params ReadOnlySpan<object> arguments)
     {
@@ -108,8 +99,51 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             @event.Cache.TryAdd(defaultKey, invoke);
         }
 
-        var result = invoke(arguments);
+        return ConvertResult(invoke(arguments), defaultValue);
+    }
 
+    /// <summary>
+    /// Invokes the event like <see cref="Invoke" />, without boxing the arguments. An event with middleware boxes them
+    /// anyway, as middleware reads them from the <see cref="EventContext" />.
+    /// </summary>
+    public void InvokeUnboxed<TArgs>(string name, TArgs arguments) where TArgs : struct, ITuple
+    {
+        if (!_events.TryGetValue(name, out var @event))
+        {
+            return;
+        }
+
+        if (@event.Middleware.Count > 0)
+        {
+            Invoke(name, EventDispatcherExtensions.Box(arguments));
+            return;
+        }
+
+        InnerInvokeUnboxed(@event, null, arguments);
+    }
+
+    /// <summary>
+    /// Invokes the event like <see cref="InvokeAs{T}" />, without boxing the arguments. An event with middleware boxes them
+    /// anyway, as middleware reads them from the <see cref="EventContext" />.
+    /// </summary>
+    public bool InvokeAsUnboxed<TArgs>(string name, bool defaultValue, TArgs arguments) where TArgs : struct, ITuple
+    {
+        if (!_events.TryGetValue(name, out var @event))
+        {
+            return defaultValue;
+        }
+
+        if (@event.Middleware.Count > 0)
+        {
+            return InvokeAs(name, defaultValue, EventDispatcherExtensions.Box(arguments));
+        }
+
+        return ConvertResult(InnerInvokeUnboxed(@event, BoxedBool.From(defaultValue), arguments), defaultValue);
+    }
+
+    [return: NotNullIfNotNull(nameof(defaultValue))]
+    private static T ConvertResult<T>(object? result, T defaultValue)
+    {
         if (result is T resultAsT)
         {
             return resultAsT;
@@ -172,9 +206,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
     [DebuggerHidden]
     private object? InnerInvoke(EventContext context, Event @event, object? defaultResult)
     {
-        object? result = null;
-        object? explicitDefaultResult = null;
-        Task? taskResult = null;
+        var results = new EventResults(defaultResult);
 
         foreach (var targetSite in @event.TargetSites)
         {
@@ -187,43 +219,101 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             }
 
             var targetResult = targetSite.Invoke(targetSite.Target, context);
-
-            if (targetResult is Task task)
-            {
-                HandleTask(task);
-
-                if (defaultResult is bool)
-                {
-                    if (task is Task<bool> { IsCompletedSuccessfully: true } boolTask)
-                    {
-                        targetResult = BoxedBool.From(boolTask.Result);
-                    }
-                    else
-                    {
-                        // The task has no bool value, so it must not override the result of another handler.
-                        taskResult = task;
-                        continue;
-                    }
-                }
-            }
-
-            if (targetResult is null)
-            {
-                continue;
-            }
-
-            // A default result does not override the result of another handler. It is still remembered, so middleware
-            // receives the result of a handler if none of the handlers returned a different value.
-            if (targetResult.Equals(defaultResult))
-            {
-                explicitDefaultResult = targetResult;
-                continue;
-            }
-
-            result = targetResult;
+            Add(ref results, targetResult);
         }
 
-        return result ?? explicitDefaultResult ?? taskResult ?? defaultResult;
+        return results.Result;
+    }
+
+    [DebuggerHidden]
+    private object? InnerInvokeUnboxed<TArgs>(Event @event, object? defaultResult, TArgs arguments) where TArgs : struct, ITuple
+    {
+        var results = new EventResults(defaultResult);
+
+        try
+        {
+            foreach (var targetSite in @event.TargetSites)
+            {
+                targetSite.Target ??= _serviceProvider.GetService(targetSite.TargetType);
+
+                // System is not loaded. Skip target site
+                if (targetSite.Target != null)
+                {
+                    Add(ref results, InvokeTargetSite(targetSite, @event.Name, arguments));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            SampSharpExceptionHandler.HandleException(@event.Name, ex);
+            return null;
+        }
+
+        return results.Result;
+    }
+
+    [DebuggerHidden]
+    private object? InvokeTargetSite<TArgs>(TargetSiteData targetSite, string eventName, TArgs arguments) where TArgs : struct, ITuple
+    {
+        try
+        {
+            if (targetSite.ParameterCount != arguments.Length)
+            {
+                LogArgumentsCountMismatch(targetSite, eventName, arguments.Length);
+                return null;
+            }
+
+            if (!targetSite.TupleInvokers.TryGetValue(typeof(TArgs), out var invoker))
+            {
+                invoker = MethodInvokerFactory.CompileTuple<TArgs>(targetSite.Method, targetSite.ParameterSources);
+                targetSite.TupleInvokers.TryAdd(typeof(TArgs), invoker);
+            }
+
+            return ((Func<object, TArgs, IServiceProvider, IEntityManager?, object?>)invoker)(targetSite.Target!, arguments, _serviceProvider,
+                _entityManager);
+        }
+        catch (Exception ex)
+        {
+            SampSharpExceptionHandler.HandleException(targetSite.Name, ex);
+            return null;
+        }
+    }
+
+    private void Add(ref EventResults results, object? targetResult)
+    {
+        if (targetResult is Task task)
+        {
+            HandleTask(task);
+
+            if (results.DefaultResult is bool)
+            {
+                if (task is Task<bool> { IsCompletedSuccessfully: true } boolTask)
+                {
+                    targetResult = BoxedBool.From(boolTask.Result);
+                }
+                else
+                {
+                    // The task has no bool value, so it must not override the result of another handler.
+                    results.TaskResult = task;
+                    return;
+                }
+            }
+        }
+
+        if (targetResult is null)
+        {
+            return;
+        }
+
+        // A default result does not override the result of another handler. It is still remembered, so middleware
+        // receives the result of a handler if none of the handlers returned a different value.
+        if (targetResult.Equals(results.DefaultResult))
+        {
+            results.ExplicitDefaultResult = targetResult;
+            return;
+        }
+
+        results.Value = targetResult;
     }
 
     private void ReloadTargetSites(ISystemRegistry systemRegistry)
@@ -301,7 +391,9 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         var compiled = MethodInvokerFactory.Compile(method, parameterInfos);
         var targetSiteName = $"{method.DeclaringType?.FullName}.{method.Name}";
 
-        return new TargetSiteData(target, [DebuggerHidden](instance, eventContext) =>
+        var targetSite = new TargetSiteData(target, targetSiteName, method, parameterInfos, sourceParamCount);
+
+        targetSite.Invoke = [DebuggerHidden](instance, eventContext) =>
         {
             try
             {
@@ -313,8 +405,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
                     return compiled.Invoke(instance, args, eventContext.EventServices, _entityManager);
                 }
 
-                LogEventArgumentsCountMismatch(eventContext.Name, args.Length, targetSiteName,
-                    string.Join(", ", method.GetParameters().Select(p => $"{p.ParameterType.Name} {p.Name}")), sourceParamCount);
+                LogArgumentsCountMismatch(targetSite, eventContext.Name, args.Length);
             }
             catch (Exception ex)
             {
@@ -322,7 +413,15 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             }
 
             return null;
-        });
+        };
+
+        return targetSite;
+    }
+
+    private void LogArgumentsCountMismatch(TargetSiteData targetSite, string eventName, int argsLength)
+    {
+        LogEventArgumentsCountMismatch(eventName, argsLength, targetSite.Name,
+            string.Join(", ", targetSite.Method.GetParameters().Select(p => $"{p.ParameterType.Name} {p.Name}")), targetSite.ParameterCount);
     }
 
     /// <summary>
@@ -388,9 +487,24 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         public static NullValue Instance { get; } = new();
     }
 
-    private sealed record TargetSiteData(Type TargetType, Func<object, EventContext, object?> Invoke)
+    private sealed record TargetSiteData(Type TargetType, string Name, MethodInfo Method, MethodParameterSource[] ParameterSources,
+        int ParameterCount)
     {
         public object? Target { get; set; }
+        public Func<object, EventContext, object?> Invoke { get; set; } = null!;
+
+        // The invokers which read the arguments from a tuple, by the type of the tuple.
+        public ConcurrentDictionary<Type, Delegate> TupleInvokers { get; } = new();
+    }
+
+    private ref struct EventResults(object? defaultResult)
+    {
+        public readonly object? DefaultResult = defaultResult;
+        public object? Value;
+        public object? ExplicitDefaultResult;
+        public Task? TaskResult;
+
+        public readonly object? Result => Value ?? ExplicitDefaultResult ?? TaskResult ?? DefaultResult;
     }
 
     [LoggerMessage(LogLevel.Debug, "Adding event listener on {Type}.{Method}.")]

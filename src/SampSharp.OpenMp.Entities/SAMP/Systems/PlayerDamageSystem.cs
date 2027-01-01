@@ -26,7 +26,12 @@ internal sealed class PlayerDamageSystem : DisposableSystem, IPlayerDamageEventH
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnPlayerTakeDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(from), amount, weapon, part);
+            _eventDispatcher.InvokeUnboxed("OnPlayerTakeDamage",
+                (_entityProvider.GetEntity(player),
+                 _entityProvider.GetEntity(from),
+                 amount,
+                 weapon,
+                 part));
         }
     }
 
@@ -34,7 +39,12 @@ internal sealed class PlayerDamageSystem : DisposableSystem, IPlayerDamageEventH
     {
         unsafe
         {
-            _eventDispatcher.Invoke("OnPlayerGiveDamage", _entityProvider.GetEntity(player), _entityProvider.GetEntity(to), amount, weapon, part);
+            _eventDispatcher.InvokeUnboxed("OnPlayerGiveDamage",
+                (_entityProvider.GetEntity(player),
+                 _entityProvider.GetEntity(to),
+                 amount,
+                 weapon,
+                 part));
         }
     }
 }
