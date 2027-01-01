@@ -40,11 +40,12 @@ public readonly struct HybridString16
             return;
         }
 
-        var length = Encoding.GetByteCount(inp);
+        var encoding = Encoding;
+        var length = encoding.GetByteCount(inp);
 
         if (length < Size) // last byte is for null terminator
         {
-            Encoding.GetBytes(inp, 0, inp.Length, _static, 0);
+            encoding.GetBytes(inp, 0, inp.Length, _static, 0);
             _lenDynamic = new Size(new nint((long)length << 1));
         }
         else
@@ -54,7 +55,7 @@ public readonly struct HybridString16
             unsafe
             {
                 var data = new Span<byte>(storage.Data, length + 1);
-                Encoding.GetBytes(inp, data);
+                encoding.GetBytes(inp, data);
                 data[length] = 0;
             }
 
@@ -164,5 +165,5 @@ public readonly struct HybridString16
         return $"HybridString<{Size}> {{Length = {Length}, IsDynamic = {IsDynamic}, Value = {value}}}";
     }
 
-    private static Encoding Encoding => Encoding.UTF8;
+    private static Encoding Encoding => StringViewMarshaller.Encoding;
 }
