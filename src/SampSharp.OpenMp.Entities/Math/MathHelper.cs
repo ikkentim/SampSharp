@@ -137,6 +137,26 @@ public static class MathHelper
     }
 
     /// <summary>
+    /// Gets the facing angle of the specified <paramref name="rotation" />, as used by the angle of actors and players.
+    /// </summary>
+    /// <param name="rotation">The rotation to get the facing angle of.</param>
+    /// <returns>The facing angle in degrees, at least 0 and less than 360.</returns>
+    public static float GetHeading(Quaternion rotation)
+    {
+        // The Z angle of the rotation matrix of the quaternion, computing only the two elements which it needs
+        var q = rotation;
+        var angle = float.RadiansToDegrees(MathF.Atan2(2 * (q.W * q.Z - q.X * q.Y), 1 - 2 * (q.Y * q.Y + q.Z * q.Z)));
+
+        if (angle < 0)
+        {
+            angle += 360;
+        }
+
+        // Adding 360 to an angle just below 0 rounds to 360
+        return angle >= 360 ? 0 : angle;
+    }
+
+    /// <summary>
     /// Gets the yaw, pitch and roll in radians from the specified <paramref name="quat" />.
     /// </summary>
     /// <param name="quat">The quaternion</param>
