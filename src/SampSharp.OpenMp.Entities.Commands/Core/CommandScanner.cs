@@ -182,7 +182,7 @@ internal partial class CommandScanner(ISystemRegistry systemRegistry, IUnhandled
 
     private CommandInvoker CompileCommandInvoker(MethodInfo method, MethodParameterSource[] sources)
     {
-        var methodInvoker = MethodInvokerFactory.Compile(method, sources, MethodResult.False);
+        var methodInvoker = MethodInvokerFactory.Compile(method, sources, false);
 
         return ToCommandInvoker(methodInvoker, method);
     }
@@ -232,14 +232,14 @@ internal partial class CommandScanner(ISystemRegistry systemRegistry, IUnhandled
         {
             return [StackTraceHidden](target, args, services, manager) =>
             {
-                var result = (MethodResult?)methodInvoker(target, args, services, manager);
-                return result?.Value ?? true;
+                var result = (bool?)methodInvoker(target, args, services, manager);
+                return result ?? true;
             };
         }
 
         if (method.ReturnType == typeof(bool))
         {
-            return [StackTraceHidden] (target, args, services, manager) => ((MethodResult)methodInvoker(target, args, services, manager)!).Value;
+            return [StackTraceHidden] (target, args, services, manager) => (bool)methodInvoker(target, args, services, manager)!;
         }
 
         if (method.ReturnType == typeof(Task))
@@ -254,9 +254,9 @@ internal partial class CommandScanner(ISystemRegistry systemRegistry, IUnhandled
                     return true;
                 }
 
-                if (result is MethodResult methodResult)
+                if (result is bool value)
                 {
-                    return methodResult.Value;
+                    return value;
                 }
 
                 return true;
@@ -280,9 +280,9 @@ internal partial class CommandScanner(ISystemRegistry systemRegistry, IUnhandled
                     return true;
                 }
 
-                if (result is MethodResult methodResult)
+                if (result is bool value)
                 {
-                    return methodResult.Value;
+                    return value;
                 }
 
                 return true;

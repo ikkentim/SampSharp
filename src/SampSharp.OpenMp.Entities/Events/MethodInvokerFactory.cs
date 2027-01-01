@@ -142,7 +142,7 @@ public static class MethodInvokerFactory
         }
         else if (body.Type == typeof(bool))
         {
-            var boxMethod = typeof(MethodResult).GetMethod(nameof(MethodResult.From))!;
+            var boxMethod = typeof(BoxedBool).GetMethod(nameof(BoxedBool.From))!;
             body = Expression.Call(boxMethod, body);
         }
         else if (body.Type != typeof(object))

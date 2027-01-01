@@ -20,10 +20,6 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         typeof(string)
     ];
 
-    // Boxing a bool default on every invocation would allocate.
-    private static readonly object _boxedTrue = true;
-    private static readonly object _boxedFalse = false;
-
     private readonly IEntityManager _entityManager;
 
     private readonly Dictionary<string, Event> _events = new();
@@ -103,7 +99,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         }
 
         var defaultResult = typeof(T) == typeof(bool)
-            ? Unsafe.As<T, bool>(ref defaultValue) ? _boxedTrue : _boxedFalse
+            ? BoxedBool.From(Unsafe.As<T, bool>(ref defaultValue))
             : (object?)defaultValue;
         var defaultKey = defaultResult ?? NullValue.Instance;
         if (!@event.Cache.TryGetValue(defaultKey, out var invoke))
@@ -113,12 +109,6 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         }
 
         var result = invoke(arguments);
-
-        if (typeof(T) == typeof(bool) && result is MethodResult m)
-        {
-            var value = m.Value;
-            return Unsafe.As<bool, T>(ref value);
-        }
 
         if (result is T resultAsT)
         {
@@ -206,7 +196,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
                 {
                     if (task is Task<bool> { IsCompletedSuccessfully: true } boolTask)
                     {
-                        targetResult = MethodResult.From(boolTask.Result);
+                        targetResult = BoxedBool.From(boolTask.Result);
                     }
                     else
                     {
@@ -223,8 +213,8 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             }
 
             // A default result does not override the result of another handler. It is still remembered, so middleware
-            // receives the MethodResult of a handler if none of the handlers returned a different value.
-            if (IsDefaultResult(targetResult, defaultResult))
+            // receives the result of a handler if none of the handlers returned a different value.
+            if (targetResult.Equals(defaultResult))
             {
                 explicitDefaultResult = targetResult;
                 continue;
@@ -234,14 +224,6 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         }
 
         return result ?? explicitDefaultResult ?? taskResult ?? defaultResult;
-    }
-
-    private static bool IsDefaultResult(object targetResult, object? defaultResult)
-    {
-        // Invokers wrap bool results in a MethodResult, while the default result is the boxed value itself.
-        return targetResult is MethodResult methodResult
-            ? defaultResult is bool defaultBool && methodResult.Value == defaultBool
-            : targetResult.Equals(defaultResult);
     }
 
     private void ReloadTargetSites(ISystemRegistry systemRegistry)

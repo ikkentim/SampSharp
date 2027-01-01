@@ -84,7 +84,7 @@ public class EventDispatcherTests
     [Theory]
     [InlineData(true, typeof(TrueSystem))]
     [InlineData(false, typeof(FalseSystem))]
-    public void Middleware_should_receive_MethodResult_when_handlers_return_default(bool defaultValue, Type system)
+    public void Middleware_should_receive_bool_when_handlers_return_default(bool defaultValue, Type system)
     {
         var dispatcher = CreateDispatcher(system);
         object? seen = null;
@@ -92,7 +92,7 @@ public class EventDispatcherTests
 
         dispatcher.InvokeAs(EventName, defaultValue).ShouldBe(defaultValue);
 
-        seen.ShouldBe(MethodResult.From(defaultValue));
+        seen.ShouldBe(defaultValue);
     }
 
     [Theory]
