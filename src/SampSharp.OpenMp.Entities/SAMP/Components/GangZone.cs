@@ -32,7 +32,7 @@ public class GangZone : BaseGangZone
     /// </summary>
     public virtual void Show()
     {
-        foreach (var player in Manager.GetComponents<Player>())
+        foreach (var player in Manager.EnumerateComponents<Player>())
         {
             Show(player);
         }
@@ -74,7 +74,7 @@ public class GangZone : BaseGangZone
     /// </summary>
     public virtual void Hide()
     {
-        foreach (var player in Manager.GetComponents<Player>())
+        foreach (var player in Manager.EnumerateComponents<Player>())
         {
             Hide(player);
         }
@@ -100,7 +100,7 @@ public class GangZone : BaseGangZone
     /// <param name="color">The <see cref="Color" /> to flash.</param>
     public virtual void Flash(Color color)
     {
-        foreach (var player in Manager.GetComponents<Player>())
+        foreach (var player in Manager.EnumerateComponents<Player>())
         {
             Flash(player, color);
         }
@@ -127,7 +127,7 @@ public class GangZone : BaseGangZone
     /// </summary>
     public virtual void StopFlash()
     {
-        foreach (var player in Manager.GetComponents<Player>())
+        foreach (var player in Manager.EnumerateComponents<Player>())
         {
             StopFlash(player);
         }

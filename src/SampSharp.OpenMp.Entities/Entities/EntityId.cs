@@ -10,9 +10,11 @@ public readonly record struct EntityId
     /// </summary>
     public static readonly EntityId Empty;
 
-    private readonly Guid _id;
+    private static long _lastId;
 
-    private EntityId(Guid id)
+    private readonly long _id;
+
+    private EntityId(long id)
     {
         _id = id;
     }
@@ -20,14 +22,14 @@ public readonly record struct EntityId
     /// <summary>
     /// Gets a value indicating whether this handle is empty.
     /// </summary>
-    public bool IsEmpty => _id == Guid.Empty;
+    public bool IsEmpty => _id == 0;
 
     /// <summary>
-    /// Creates a fresh entity handle backed by a new <see cref="Guid" />.
+    /// Creates a fresh entity handle which is unique for the lifetime of the process.
     /// </summary>
     public static EntityId NewEntityId()
     {
-        return new EntityId(Guid.NewGuid());
+        return new EntityId(Interlocked.Increment(ref _lastId));
     }
 
     /// <inheritdoc />

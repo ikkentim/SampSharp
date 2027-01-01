@@ -2,192 +2,97 @@
 
 namespace SampSharp.Entities;
 
-internal sealed class ComponentStore(ObjectPool<ComponentNode> componentPool)
+/// <summary>
+/// Keeps track of the components of all entities by component type. A component is listed under its own type and every
+/// base type of its type.
+/// </summary>
+internal sealed class ComponentStore(ObjectPool<ComponentNode> nodePool)
 {
-    /// A list of components attached to the entity by component type. Components are stored in a linked list
-    /// and are stored in the list associated with their type and every base type of their type.
-    private readonly Dictionary<Type, Data> _components = new();
+    private readonly Dictionary<Type, ComponentTypeList> _lists = new();
 
-    public bool IsEmpty => _components.All(x => x.Value.Count == 0);
-
-    public void ReturnComponents()
+    public T? Get<T>() where T : Component
     {
-        foreach (var kv in _components)
-        {
-            var entry = kv.Value.First;
-            while (entry != null)
-            {
-                var current = entry;
-                entry = entry.Next;
-
-                componentPool.Return(current);
-            }
-        }
-
-        _components.Clear();
-    }
-
-    public int GetCount<T>() where T : Component
-    {
-        return !_components.TryGetValue(typeof(T), out var data)
-            ? 0
-            : data.Count;
+        return _lists.TryGetValue(typeof(T), out var list)
+            ? (T?)list.First?.Component
+            : null;
     }
 
     public T[] GetAll<T>() where T : Component
     {
-        if (!_components.TryGetValue(typeof(T), out var data))
+        if (!_lists.TryGetValue(typeof(T), out var list) || list.Count == 0)
         {
             return [];
         }
 
-        var result = new T[data.Count];
-
+        var result = new T[list.Count];
         var index = 0;
-        var current = data.First;
 
-        while (current != null)
+        for (var node = list.First; node != null; node = node.Next)
         {
-            result[index++] = (T)current.Component!;
-            current = current.Next;
+            result[index++] = (T)node.Component!;
         }
 
         return result;
     }
 
-    public int GetAll<T>(T[] array, int startIndex) where T : Component
+    public ComponentEnumerable<T> Enumerate<T>() where T : Component
     {
-        if (!_components.TryGetValue(typeof(T), out var data))
-        {
-            return 0;
-        }
-
-        var index = startIndex;
-        var current = data.First;
-
-        if (array.Length < index + data.Count)
-        {
-            throw new ArgumentException("The length of the array is less than the number of elements to be copied.", nameof(array));
-        }
-
-        while (current != null)
-        {
-            array[index++] = (T)current.Component!;
-            current = current.Next;
-        }
-
-        return index - startIndex;
+        return new ComponentEnumerable<T>(_lists.GetValueOrDefault(typeof(T)));
     }
 
-    public T? Get<T>() where T : Component
+    public void Add(Component component)
     {
-        return !_components.TryGetValue(typeof(T), out var data)
-            ? null
-            : data.First?.Component as T;
-    }
+        ComponentNode? previousLevel = null;
+        var type = component.GetType();
 
-    public void Add<T>(T component) where T : Component
-    {
-        var current = component.GetType();
-
-        Add(current, component);
-        do
+        while (true)
         {
-            current = current.BaseType!;
+            var node = nodePool.Get();
+            node.Component = component;
+            GetList(type).AddFirst(node);
 
-            Add(current, component);
-        } while (current != typeof(Component));
+            // The component remembers its nodes, so it can be removed without searching the lists.
+            if (previousLevel == null)
+            {
+                component.FirstNode = node;
+            }
+            else
+            {
+                previousLevel.NextLevel = node;
+            }
+
+            previousLevel = node;
+
+            if (type == typeof(Component))
+            {
+                break;
+            }
+
+            type = type.BaseType!;
+        }
     }
 
     public void Remove(Component component)
     {
-        var current = component.GetType();
+        var node = component.FirstNode;
+        component.FirstNode = null;
 
-        // Remove the component in every type list
-        Remove(current, component);
-        do
+        while (node != null)
         {
-            current = current.BaseType!;
-
-            Remove(current, component);
-        } while (current != typeof(Component));
-    }
-
-    private void Add(Type type, Component component)
-    {
-        var newEntry = componentPool.Get();
-        newEntry.Component = component;
-
-        if (_components.TryGetValue(type, out var data))
-        {
-            newEntry.Next = data.First;
-            if (data.First != null)
-            {
-                data.First.Previous = newEntry;
-            }
-
-            data.First = newEntry;
-            data.Count++;
-            _components[type] = data;
-        }
-        else
-        {
-            _components[type] = new Data
-            {
-                First = newEntry,
-                Count = 1
-            };
+            var nextLevel = node.NextLevel;
+            node.List!.Remove(node);
+            nodePool.Return(node);
+            node = nextLevel;
         }
     }
 
-    private void Remove(Type type, Component component)
+    private ComponentTypeList GetList(Type type)
     {
-        if (!_components.TryGetValue(type, out var data))
+        if (!_lists.TryGetValue(type, out var list))
         {
-            return;
+            _lists[type] = list = new ComponentTypeList();
         }
 
-        var entry = data.First;
-        while (entry != null)
-        {
-            if (entry.Component != component)
-            {
-                entry = entry.Next;
-                continue;
-            }
-
-            if (entry.Previous != null)
-            {
-                entry.Previous.Next = entry.Next;
-            }
-
-            if (entry.Next != null)
-            {
-                entry.Next.Previous = entry.Previous;
-            }
-
-            if (data.First == entry)
-            {
-                data.First = entry.Next;
-            }
-
-            componentPool.Return(entry);
-            data.Count--;
-            _components[type] = data;
-            return;
-        }
-    }
-
-    private struct Data
-    {
-        /// <summary>
-        /// First linked list node.
-        /// </summary>
-        public ComponentNode? First;
-
-        /// <summary>
-        /// Number of components in the list.
-        /// </summary>
-        public int Count;
+        return list;
     }
 }

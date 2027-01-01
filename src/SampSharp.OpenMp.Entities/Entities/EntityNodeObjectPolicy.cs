@@ -2,11 +2,11 @@
 
 namespace SampSharp.Entities;
 
-internal sealed class EntityNodeObjectPolicy(ObjectPool<ComponentNode> componentPool) : PooledObjectPolicy<EntityNode>
+internal sealed class EntityNodeObjectPolicy : PooledObjectPolicy<EntityNode>
 {
     public override EntityNode Create()
     {
-        return new EntityNode(new ComponentStore(componentPool));
+        return new EntityNode();
     }
 
     public override bool Return(EntityNode obj)
