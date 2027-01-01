@@ -145,6 +145,9 @@ public interface IWorldService
     /// <param name="virtualWorld">The virtual world ID of the pickup. Use -1 for all worlds.</param>
     /// <param name="parent">The parent of the entity to be created.</param>
     /// <returns>The created pickup.</returns>
+    /// <remarks>
+    /// open.mp cannot remove a static pickup. Destroying the component leaves the pickup in the world.
+    /// </remarks>
     Pickup CreateStaticPickup(int model, PickupType type, Vector3 position, int virtualWorld = -1, EntityId parent = default);
 
     /// <summary>

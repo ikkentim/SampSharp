@@ -48,4 +48,14 @@ public class PickupTests : TestBase
     {
         Should.NotThrow(() => _pickup.SetPositionNoUpdate(new Vector3(50, 60, 70)));
     }
+
+    [Fact]
+    public void CreateStaticPickup_should_set_properties()
+    {
+        var pickup = Services.GetRequiredService<IWorldService>().CreateStaticPickup(1239, PickupType.ShowButNotPickupable, new Vector3(1, 2, 3));
+
+        pickup.Model.ShouldBe(1239);
+        pickup.Position.ShouldBe(new Vector3(1, 2, 3));
+        pickup.DestroyEntity();
+    }
 }

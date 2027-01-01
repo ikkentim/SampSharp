@@ -314,9 +314,7 @@ internal sealed class EntityManager : IEntityManager
             while (current != null)
             {
                 var components = current.Components.GetCount<T>();
-                result += components;
-
-                Count(current);
+                result += components + Count(current);
 
                 current = current.Next;
             }

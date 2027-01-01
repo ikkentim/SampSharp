@@ -374,6 +374,22 @@ public class EntityManagerTests
         results.ShouldContain(c2);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GetComponentsInChildren_should_include_grandchildren(bool childHasComponent)
+    {
+        var manager = CreateManager();
+        var parent = EntityId.NewEntityId();
+        var child = EntityId.NewEntityId();
+
+        manager.AddComponent<ComponentA>(child, parent);
+        var grandchild = manager.AddComponent<ComponentB>(EntityId.NewEntityId(), child);
+        var expected = childHasComponent ? new[] { manager.AddComponent<ComponentB>(child), grandchild } : [grandchild];
+
+        manager.GetComponentsInChildren<ComponentB>(parent).ShouldBe(expected, ignoreOrder: true);
+    }
+
     [Fact]
     public void GetComponentsInChildren_NonExistentEntity_ReturnsEmpty()
     {

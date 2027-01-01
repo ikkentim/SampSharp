@@ -18,6 +18,10 @@ public class EntryPointSourceGenerator : IIncrementalGenerator
     /// </summary>
     public const string TrackingName = "EntryPointModels";
 
+    // Includes the classes which contain a nested class.
+    private static readonly SymbolDisplayFormat _nameFormat =
+        SymbolDisplayFormat.FullyQualifiedFormat.WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted);
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var provider = context.SyntaxProvider.CreateSyntaxProvider(
@@ -27,12 +31,12 @@ public class EntryPointSourceGenerator : IIncrementalGenerator
                     var classDeclaration = (ClassDeclarationSyntax)ctx.Node;
                     var semanticModel = ctx.SemanticModel;
 
-                    if (semanticModel.GetDeclaredSymbol(classDeclaration, ct) is { } classSymbol)
+                    if (semanticModel.GetDeclaredSymbol(classDeclaration, ct) is { IsAbstract: false } classSymbol)
                     {
                         var interf = semanticModel.Compilation.GetTypeByMetadataName("SampSharp.OpenMp.Core.IStartup");
                         if (interf != null && classSymbol.AllInterfaces.Contains(interf))
                         {
-                            return GetFQN(classDeclaration);
+                            return classSymbol.ToDisplayString(_nameFormat);
                         }
                     }
 
@@ -41,28 +45,8 @@ public class EntryPointSourceGenerator : IIncrementalGenerator
             .Where(name => name != null)
             .WithTrackingName(TrackingName);
 
-        context.RegisterSourceOutput(provider, Execute);
-    }
-
-    private static string GetFQN(ClassDeclarationSyntax classDeclaration)
-    {
-        // Start with the class name
-        var className = classDeclaration.Identifier.Text;
-
-        // Traverse upwards to find all namespaces
-        var currentNode = classDeclaration.Parent;
-        while (currentNode != null)
-        {
-            className = currentNode switch
-            {
-                BaseNamespaceDeclarationSyntax ns => ns.Name + "." + className,
-                _ => className
-            };
-
-            currentNode = currentNode.Parent;
-        }
-
-        return className;
+        // A partial class is found once for every part which has a base list.
+        context.RegisterSourceOutput(provider.Collect().SelectMany((names, _) => names.Distinct()), Execute);
     }
 
     private static void Execute(SourceProductionContext ctx, string? startupName)

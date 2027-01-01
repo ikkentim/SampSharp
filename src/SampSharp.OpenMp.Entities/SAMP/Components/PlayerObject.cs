@@ -142,7 +142,8 @@ public class PlayerObject : WorldEntity
             Resource.Move(ref moveDat);
         }
 
-        return TimeSpan.FromSeconds(time);
+        // No time for a move without distance and speed, and a finite time for a move without speed.
+        return TimeSpan.FromSeconds(float.IsNaN(time) ? 0 : Math.Min(time, int.MaxValue));
     }
 
     /// <summary>

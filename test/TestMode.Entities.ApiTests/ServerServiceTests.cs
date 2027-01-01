@@ -71,9 +71,14 @@ public class ServerServiceTests : TestBase
     }
 
     [Fact]
-    public void EnableVehicleFriendlyFire_should_succeed()
+    public void EnableVehicleFriendlyFire_should_enable_friendly_fire()
     {
+        var config = Services.GetRequiredService<SampSharpEnvironment>().Core.GetConfig();
+
         Sut.EnableVehicleFriendlyFire();
+
+        config.GetBool("game.use_vehicle_friendly_fire").Value.ShouldBeTrue();
+        config.GetBool("game.use_vehicle_friendly_fire").Value = false;
     }
 
     [Fact]
@@ -101,6 +106,14 @@ public class ServerServiceTests : TestBase
     {
         var result = Sut.GetConsoleVarAsString("some_var");
         result.ShouldBeNull();
+    }
+
+    [Fact]
+    public void GetConsoleVarAsString_should_read_a_name_which_starts_with_gamemode()
+    {
+        var expected = Services.GetRequiredService<SampSharpEnvironment>().Core.GetConfig().GetString("game.mode");
+
+        Sut.GetConsoleVarAsString("gamemodetext").ShouldNotBeNull().ShouldBe(expected);
     }
 
     [Fact]

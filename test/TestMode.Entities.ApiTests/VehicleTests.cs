@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using SampSharp.Entities;
+using SampSharp.OpenMp.Core.Api;
+using System.Numerics;
 using Microsoft.Extensions.DependencyInjection;
 using SampSharp.Entities.SAMP;
 using Shouldly;
@@ -555,5 +557,55 @@ public class VehicleTests : TestBase
     public void LastDriverPoolID_should_succeed()
     {
         _ = _vehicle.LastDriverPoolID;
+    }
+
+    [Fact]
+    public void RespawnDelay_should_be_never_by_default()
+    {
+        _vehicle.RespawnDelay.ShouldBe(TimeSpan.FromSeconds(-1));
+    }
+
+    [Fact]
+    public void CreateVehicle_should_throw_and_leave_no_component_for_invalid_model()
+    {
+        var entities = Services.GetRequiredService<IEntityManager>();
+        var count = entities.GetComponents<Vehicle>().Length;
+
+        Should.Throw<InvalidOperationException>(() =>
+            Services.GetRequiredService<IWorldService>().CreateVehicle((VehicleModelType)1, new Vector3(0, 0, 5), 0, 1, 1));
+
+        entities.GetComponents<Vehicle>().Length.ShouldBe(count);
+    }
+
+    [Fact]
+    public void Destroy_should_remove_the_last_entry_of_a_pool_which_has_been_enumerated()
+    {
+        var pool = Services.GetRequiredService<SampSharpEnvironment>().Components.QueryComponent<IVehiclesComponent>().AsPool();
+        var other = Services.GetRequiredService<IWorldService>().CreateVehicle(VehicleModelType.Landstalker, new Vector3(20, 0, 5), 0, 1, 1);
+        var last = -1;
+
+        unsafe
+        {
+            using var enumerator = pool.GetEnumerator();
+            while (enumerator.MoveNext())
+            {
+                last = enumerator.Current.GetID();
+            }
+
+            enumerator.MoveNext().ShouldBeFalse();
+            Should.Throw<InvalidOperationException>(() => _ = enumerator.Current);
+        }
+
+        Services.GetRequiredService<IEntityManager>().GetComponents<Vehicle>().Single(x => x.Id == last).Destroy();
+
+        unsafe
+        {
+            pool.Get(last).HasValue.ShouldBeFalse();
+        }
+
+        if (other)
+        {
+            other.Destroy();
+        }
     }
 }
