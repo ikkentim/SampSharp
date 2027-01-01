@@ -132,12 +132,15 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnUnoccupiedVehicleUpdate", true,
-                _entityProvider.GetEntity(vehicle),
-                _entityProvider.GetEntity(player),
-                updateData.position,
-                updateData.velocity,
-                (int)updateData.seat);
+            var vehicleEntity = _entityProvider.GetEntity(vehicle);
+            var playerEntity = _entityProvider.GetEntity(player);
+            return !_eventDispatcher.IsHandled("OnUnoccupiedVehicleUpdate") ||
+                   _eventDispatcher.InvokeAs("OnUnoccupiedVehicleUpdate", true,
+                       vehicleEntity,
+                       playerEntity,
+                       updateData.position,
+                       updateData.velocity,
+                       (int)updateData.seat);
         }
     }
 
@@ -145,9 +148,10 @@ internal sealed class VehicleSystem : DisposableSystem, IVehicleEventHandler
     {
         unsafe
         {
-            return _eventDispatcher.InvokeAs("OnTrailerUpdate", true,
-                _entityProvider.GetEntity(player),
-                _entityProvider.GetEntity(trailer));
+            var playerEntity = _entityProvider.GetEntity(player);
+            var trailerEntity = _entityProvider.GetEntity(trailer);
+            return !_eventDispatcher.IsHandled("OnTrailerUpdate") ||
+                   _eventDispatcher.InvokeAs("OnTrailerUpdate", true, playerEntity, trailerEntity);
         }
     }
 

@@ -84,7 +84,7 @@ public class EventDispatcherTests
     [Theory]
     [InlineData(true, typeof(TrueSystem))]
     [InlineData(false, typeof(FalseSystem))]
-    public void Middleware_should_receive_MethodResult_when_handlers_return_default(bool defaultValue, Type system)
+    public void Middleware_should_receive_bool_when_handlers_return_default(bool defaultValue, Type system)
     {
         var dispatcher = CreateDispatcher(system);
         object? seen = null;
@@ -92,7 +92,7 @@ public class EventDispatcherTests
 
         dispatcher.InvokeAs(EventName, defaultValue).ShouldBe(defaultValue);
 
-        seen.ShouldBe(MethodResult.From(defaultValue));
+        seen.ShouldBe(defaultValue);
     }
 
     [Theory]
@@ -109,6 +109,50 @@ public class EventDispatcherTests
         var dispatcher = CreateDispatcher(first, second);
 
         dispatcher.InvokeAs(EventName, defaultValue).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void IsHandled_should_be_false_for_event_without_handlers_or_middleware()
+    {
+        var dispatcher = CreateDispatcher(typeof(TrueSystem));
+
+        dispatcher.IsHandled("OnOther").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void IsHandled_should_be_true_for_event_with_handler()
+    {
+        var dispatcher = CreateDispatcher(typeof(TrueSystem));
+
+        dispatcher.IsHandled(EventName).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void IsHandled_should_be_true_for_event_with_middleware_only()
+    {
+        var dispatcher = CreateDispatcher();
+        dispatcher.UseMiddleware(EventName, next => next);
+
+        dispatcher.IsHandled(EventName).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(true, typeof(TrueSystem))]
+    [InlineData(true, typeof(FalseSystem))]
+    [InlineData(false, typeof(TrueSystem))]
+    [InlineData(false, typeof(FalseSystem))]
+    public void InvokeAs_should_not_allocate_for_bool_result(bool defaultValue, Type system)
+    {
+        var dispatcher = CreateDispatcher(system);
+        dispatcher.InvokeAs(EventName, defaultValue);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+        {
+            dispatcher.InvokeAs(EventName, defaultValue);
+        }
+
+        (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBe(0);
     }
 
     [Fact]

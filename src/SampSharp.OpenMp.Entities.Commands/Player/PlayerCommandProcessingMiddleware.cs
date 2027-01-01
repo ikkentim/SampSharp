@@ -29,7 +29,6 @@ internal class PlayerCommandProcessingMiddleware(EventDelegate next)
         {
             null => false,
             bool b => b,
-            MethodResult mr => mr.Value,
             _ => true
         };
     }

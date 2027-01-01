@@ -70,7 +70,7 @@ public class MethodInvokerFactoryTests
     }
 
     [Fact]
-    public void Compile_BoolMethod_ReturnsMethodResult()
+    public void Compile_BoolMethod_ReturnsCachedBoxedBool()
     {
         var instance = new SimpleService();
         var method = typeof(SimpleService).GetMethod(nameof(SimpleService.BoolMethod))!;
@@ -78,8 +78,8 @@ public class MethodInvokerFactoryTests
 
         var result = invoker(instance, [], EmptyServiceProvider(), CreateEntityManager());
 
-        result.ShouldBeOfType<MethodResult>();
-        ((MethodResult)result!).Value.ShouldBeTrue();
+        result.ShouldBe(true);
+        result.ShouldBeSameAs(invoker(instance, [], EmptyServiceProvider(), CreateEntityManager()));
     }
 
     [Fact]

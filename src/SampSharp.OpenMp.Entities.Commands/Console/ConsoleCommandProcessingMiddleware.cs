@@ -47,7 +47,6 @@ internal class ConsoleCommandProcessingMiddleware(EventDelegate next)
         {
             null => false,
             bool b => b,
-            MethodResult mr => mr.Value,
             _ => true
         };
     }

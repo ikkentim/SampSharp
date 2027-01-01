@@ -79,6 +79,15 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         invoke(arguments);
     }
 
+    /// <summary>
+    /// Returns whether an event with the specified <paramref name="name" /> has handlers or middleware. Invoking an event
+    /// which has neither only returns the default value.
+    /// </summary>
+    public bool IsHandled(string name)
+    {
+        return _events.TryGetValue(name, out var @event) && (@event.TargetSites.Count > 0 || @event.Middleware.Count > 0);
+    }
+
     [return: NotNullIfNotNull(nameof(defaultValue))]
     public T InvokeAs<T>(string name, T defaultValue, params ReadOnlySpan<object> arguments)
     {
@@ -89,20 +98,17 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             return defaultValue;
         }
 
-        var defaultKey = defaultValue ?? (object)NullValue.Instance;
+        var defaultResult = typeof(T) == typeof(bool)
+            ? BoxedBool.From(Unsafe.As<T, bool>(ref defaultValue))
+            : (object?)defaultValue;
+        var defaultKey = defaultResult ?? NullValue.Instance;
         if (!@event.Cache.TryGetValue(defaultKey, out var invoke))
         {
-            invoke = CreateEventInvoke(@event, defaultValue);
+            invoke = CreateEventInvoke(@event, defaultResult);
             @event.Cache.TryAdd(defaultKey, invoke);
         }
 
         var result = invoke(arguments);
-
-        if (typeof(T) == typeof(bool) && result is MethodResult m)
-        {
-            var value = m.Value;
-            return Unsafe.As<bool, T>(ref value);
-        }
 
         if (result is T resultAsT)
         {
@@ -190,7 +196,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
                 {
                     if (task is Task<bool> { IsCompletedSuccessfully: true } boolTask)
                     {
-                        targetResult = MethodResult.From(boolTask.Result);
+                        targetResult = BoxedBool.From(boolTask.Result);
                     }
                     else
                     {
@@ -207,8 +213,8 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             }
 
             // A default result does not override the result of another handler. It is still remembered, so middleware
-            // receives the MethodResult of a handler if none of the handlers returned a different value.
-            if (IsDefaultResult(targetResult, defaultResult))
+            // receives the result of a handler if none of the handlers returned a different value.
+            if (targetResult.Equals(defaultResult))
             {
                 explicitDefaultResult = targetResult;
                 continue;
@@ -218,13 +224,6 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         }
 
         return result ?? explicitDefaultResult ?? taskResult ?? defaultResult;
-    }
-
-    private static bool IsDefaultResult(object targetResult, object? defaultResult)
-    {
-        // Invokers wrap bool results in a MethodResult, while the default result is the boxed value itself.
-        var value = targetResult is MethodResult methodResult ? methodResult.Value : targetResult;
-        return value.Equals(defaultResult);
     }
 
     private void ReloadTargetSites(ISystemRegistry systemRegistry)

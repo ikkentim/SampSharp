@@ -1,6 +1,6 @@
-# Entity manager benchmarks
+# Entities benchmarks
 
-[BenchmarkDotNet](https://benchmarkdotnet.org/) benchmarks of the entity manager. They run without an open.mp server.
+[BenchmarkDotNet](https://benchmarkdotnet.org/) benchmarks of the entity manager and of event dispatching. They run without an open.mp server.
 
 Run all benchmarks from the repository root:
 

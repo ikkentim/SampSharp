@@ -19,6 +19,9 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
     private readonly Dictionary<(Type, MethodInfo), TimerInfo> _attributeTimers = [];
     private long _lastTick;
 
+    // The index of the timer which Tick is invoking, which Stop adjusts when it removes a timer
+    private int _tickIndex;
+
     public TimerSystem(IServiceProvider serviceProvider, ILogger<TimerSystem> logger, ISystemRegistry systemRegistry)
     {
         _serviceProvider = serviceProvider;
@@ -49,9 +52,9 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
 
         // Don't user foreach for performance reasons
         // ReSharper disable once ForCanBeConvertedToForeach
-        for (var i = 0; i < _timers.Count; i++)
+        for (_tickIndex = 0; _tickIndex < _timers.Count; _tickIndex++)
         {
-            var timer = _timers[i];
+            var timer = _timers[_tickIndex];
 
             // IMPORTANT:
             // Both NextTick and timestamp are in Stopwatch ticks, so the comparison is valid across platforms.
@@ -94,7 +97,20 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
     {
         ArgumentNullException.ThrowIfNull(timer);
         timer.Info.IsActive = false;
-        _timers.Remove(timer.Info);
+
+        var index = _timers.IndexOf(timer.Info);
+        if (index < 0)
+        {
+            return;
+        }
+
+        _timers.RemoveAt(index);
+
+        // The timers after the removed one move down, and Tick must not skip one of them
+        if (index <= _tickIndex)
+        {
+            _tickIndex--;
+        }
     }
 
     public TimerReference Start(Action<IServiceProvider> action, TimeSpan interval)
