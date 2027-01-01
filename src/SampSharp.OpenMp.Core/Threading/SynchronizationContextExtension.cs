@@ -51,9 +51,9 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
         return _mainThreadId == Environment.CurrentManagedThreadId;
     }
 
-    public void Invoke(Action continuation)
+    public void Post(Action continuation)
     {
-        _context.Send(_ => continuation(), null);
+        _context.Post(_ => continuation(), null);
     }
 
     protected override void Cleanup()

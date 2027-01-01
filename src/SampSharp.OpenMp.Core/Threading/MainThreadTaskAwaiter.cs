@@ -26,6 +26,6 @@ public readonly struct MainThreadTaskAwaiter : INotifyCompletion
             return;
         }
 
-        SynchronizationContextExtension.Active.Invoke(continuation);
+        SynchronizationContextExtension.Active.Post(continuation);
     }
 }

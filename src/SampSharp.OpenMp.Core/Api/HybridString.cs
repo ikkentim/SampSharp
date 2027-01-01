@@ -27,29 +27,27 @@ public readonly struct HybridString16
     /// <summary>
     /// Initializes a new instance of the <see cref="HybridString16" /> struct.
     /// </summary>
-    /// <param name="inp">The value to set.</param>
-    /// <exception cref="NotImplementedException">Throw if heap allocation is required; this has not been implemented.</exception>
+    /// <param name="inp">The value to set. A value which does not fit is truncated.</param>
     public HybridString16(string? inp)
     {
+        _static = new byte[Size];
+
         if (inp == null)
         {
-            _static = new byte[Size];
+            return;
         }
-        else
-        {
-            var requiredSize = Encoding.GetByteCount(inp);
-            if (requiredSize < Size) // last byte is for null terminator
-            {
-                _static = new byte[Size];
-                Encoding.GetBytes(inp, 0, inp.Length, _static, 0);
 
-                _lenDynamic = new Size(new nint((long)inp.Length << 1));
-            }
-            else
-            {
-                throw new NotImplementedException("dynamic string size not implemented");
-            }
+        var bytes = Encoding.GetBytes(inp);
+        var length = Math.Min(bytes.Length, Size - 1); // last byte is for null terminator
+
+        // Do not cut a character in half: step back over the continuation bytes of UTF-8
+        while (length > 0 && length < bytes.Length && (bytes[length] & 0xC0) == 0x80)
+        {
+            length--;
         }
+
+        bytes.AsSpan(0, length).CopyTo(_static);
+        _lenDynamic = new Size(new nint((long)length << 1));
     }
 
     /// <summary>
