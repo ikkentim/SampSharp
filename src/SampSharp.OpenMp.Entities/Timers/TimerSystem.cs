@@ -55,7 +55,8 @@ internal sealed partial class TimerSystem : ITickingSystem, ITimerService
 
             // IMPORTANT:
             // Both NextTick and timestamp are in Stopwatch ticks, so the comparison is valid across platforms.
-            while (timer.NextTick <= timestamp)
+            // A stopped timer must not catch up on the intervals which it missed
+            while (timer.IsActive && timer.NextTick <= timestamp)
             {
                 try
                 {

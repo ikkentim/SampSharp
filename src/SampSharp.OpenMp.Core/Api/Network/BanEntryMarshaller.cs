@@ -33,6 +33,26 @@ public static class BanEntryMarshaller
             }
         }
 
+        /// <safety>
+        /// <paramref name="unmanaged" /> must be zero or have been returned by <c>ConvertToUnmanaged</c>, and must not have been freed already.
+        /// </safety>
+        public static unsafe void Free(BlittableStructRef<Native> unmanaged)
+        {
+            if (!unmanaged.HasValue)
+            {
+                return;
+            }
+
+            var native = unmanaged.Value;
+
+            unsafe
+            {
+                native.AddressString.Free();
+                native.Name.Free();
+                native.Reason.Free();
+            }
+        }
+
         private static Native ToNative(BanEntry entry)
         {
             return new Native(new HybridString46(entry.Address), 

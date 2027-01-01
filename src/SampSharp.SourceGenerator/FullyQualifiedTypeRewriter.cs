@@ -61,6 +61,12 @@ public class FullyQualifiedTypeRewriter : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node)
     {
+        // The type of a "var" cannot always be written as a name, such as for an array of a predefined type
+        if (node.IsVar)
+        {
+            return node;
+        }
+
         var symbolInfo = _semanticModel.GetSymbolInfo(node);
         var symbol = symbolInfo.Symbol;
 

@@ -71,13 +71,30 @@ internal class CommandDispatcher
             return result;
         }
 
-        // No overload matched
+        // No overload matched. The usage is only shown for the overloads which the player may invoke.
+        var allowedOverloads = overloads;
+        if (prefixArgs is [EntityId player, ..])
         {
-            var result = DispatchResult.CreateInvalidArguments();
-            result.AllOverloads = overloads;
-            result.UsedCommandName = usedCommandName;
-            return result;
+            // There are no parsed arguments, so only the requirements of the player itself can be checked
+            allowedOverloads = overloads
+                .Where(overload => PermissionCheck(services, prefixArgs, permissionCheckers, overload,
+                    Enumerable.Repeat<object?>(EntityId.Empty, overload.ParsedParameters.Length).ToArray(), player))
+                .ToArray();
+
+            if (allowedOverloads.Count == 0)
+            {
+                var denied = DispatchResult.CreatePermissionDenied();
+                denied.CommandOverload = overloads[0];
+                denied.AllOverloads = overloads;
+                denied.UsedCommandName = usedCommandName;
+                return denied;
+            }
         }
+
+        var invalid = DispatchResult.CreateInvalidArguments();
+        invalid.AllOverloads = allowedOverloads;
+        invalid.UsedCommandName = usedCommandName;
+        return invalid;
     }
 
     private static bool PermissionCheck(IServiceProvider services, object[] prefixArgs, IReadOnlyList<IPermissionChecker>? permissionCheckers, CommandDefinition overload,
