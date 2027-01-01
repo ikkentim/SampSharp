@@ -33,7 +33,10 @@ public static class BanEntryMarshaller
             }
         }
 
-        public static void Free(BlittableStructRef<Native> unmanaged)
+        /// <safety>
+        /// <paramref name="unmanaged" /> must be zero or have been returned by <c>ConvertToUnmanaged</c>, and must not have been freed already.
+        /// </safety>
+        public static unsafe void Free(BlittableStructRef<Native> unmanaged)
         {
             if (!unmanaged.HasValue)
             {
