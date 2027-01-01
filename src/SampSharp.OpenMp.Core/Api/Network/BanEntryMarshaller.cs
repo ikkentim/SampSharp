@@ -33,6 +33,23 @@ public static class BanEntryMarshaller
             }
         }
 
+        public static void Free(BlittableStructRef<Native> unmanaged)
+        {
+            if (!unmanaged.HasValue)
+            {
+                return;
+            }
+
+            var native = unmanaged.Value;
+
+            unsafe
+            {
+                native.AddressString.Free();
+                native.Name.Free();
+                native.Reason.Free();
+            }
+        }
+
         private static Native ToNative(BanEntry entry)
         {
             return new Native(new HybridString46(entry.Address), 

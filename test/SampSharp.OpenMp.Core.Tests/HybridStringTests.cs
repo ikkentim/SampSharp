@@ -7,20 +7,49 @@ namespace SampSharp.OpenMp.Core.Tests;
 public class HybridStringTests
 {
     [Theory]
-    [InlineData(null, "")]
-    [InlineData("", "")]
-    [InlineData("hello", "hello")]
-    [InlineData("héé", "héé")]
-    [InlineData("123456789012345", "123456789012345")]
-    [InlineData("1234567890123456", "123456789012345")]
-    [InlineData("12345678901234é", "12345678901234")]
-    [InlineData("1234567890123€", "1234567890123")]
-    [InlineData("123456789012😀", "123456789012")]
-    public void Ctor_should_truncate_at_a_character_boundary(string? input, string expected)
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("héé", false)]
+    [InlineData("123456789012345", false)]
+    [InlineData("1234567890123456", true)]
+    [InlineData("12345678901234é", true)]
+    [InlineData("a much longer string with 😀 and € in it", true)]
+    public void Ctor_should_allocate_only_when_value_does_not_fit(string? input, bool expectDynamic)
     {
         var sut = new HybridString16(input);
 
-        sut.ToString().ShouldBe(expected);
-        sut.IsDynamic.ShouldBeFalse();
+        try
+        {
+            sut.IsDynamic.ShouldBe(expectDynamic);
+            sut.ToString().ShouldBe(input ?? string.Empty);
+        }
+        finally
+        {
+            unsafe
+            {
+                sut.Free();
+            }
+        }
+    }
+
+    [Fact]
+    public void BanEntryMarshaller_should_round_trip_long_values()
+    {
+        var entry = new BanEntry("127.0.0.1", DateTimeOffset.UnixEpoch, new string('n', 40), new string('r', 500));
+        Span<byte> buffer = stackalloc byte[BanEntryMarshaller.ManagedToNative.BufferSize];
+
+        unsafe
+        {
+            var native = BanEntryMarshaller.ManagedToNative.ConvertToUnmanaged(entry, buffer);
+
+            try
+            {
+                BanEntryMarshaller.NativeToManaged.ConvertToManaged(native).ShouldBe(entry);
+            }
+            finally
+            {
+                BanEntryMarshaller.ManagedToNative.Free(native);
+            }
+        }
     }
 }

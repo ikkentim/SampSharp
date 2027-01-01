@@ -40,6 +40,28 @@ public class ConfigTests : TestBase
     }
 
     [Fact]
+    public void AddBan_should_keep_long_values()
+    {
+        var entry = new BanEntry("192.0.2.1", DateTimeOffset.UnixEpoch, new string('n', 40), "Reden met é: " + new string('r', 500));
+        _config.AddBan(entry);
+
+        try
+        {
+            _config.IsBanned(entry).ShouldBeTrue();
+
+            var stored = _config.GetBan(new Size((int)_config.GetBansCount() - 1)).ShouldNotBeNull();
+            stored.Name.ShouldBe(entry.Name);
+            stored.Reason.ShouldBe(entry.Reason);
+        }
+        finally
+        {
+            _config.RemoveBan(entry);
+        }
+
+        _config.IsBanned(entry).ShouldBeFalse();
+    }
+
+    [Fact]
     public void ConfigService_GetOptions_should_return_non_empty_dictionary()
     {
         var options = _configService.GetOptions();

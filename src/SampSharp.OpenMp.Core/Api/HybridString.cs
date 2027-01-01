@@ -27,7 +27,10 @@ public readonly struct HybridString16
     /// <summary>
     /// Initializes a new instance of the <see cref="HybridString16" /> struct.
     /// </summary>
-    /// <param name="inp">The value to set. A value which does not fit is truncated.</param>
+    /// <param name="inp">The value to set.</param>
+    /// <remarks>
+    /// A value which does not fit in the static storage is stored in unmanaged memory, which must be freed with <see cref="Free" />.
+    /// </remarks>
     public HybridString16(string? inp)
     {
         _static = new byte[Size];
@@ -37,17 +40,49 @@ public readonly struct HybridString16
             return;
         }
 
-        var bytes = Encoding.GetBytes(inp);
-        var length = Math.Min(bytes.Length, Size - 1); // last byte is for null terminator
+        var length = Encoding.GetByteCount(inp);
 
-        // Do not cut a character in half: step back over the continuation bytes of UTF-8
-        while (length > 0 && length < bytes.Length && (bytes[length] & 0xC0) == 0x80)
+        if (length < Size) // last byte is for null terminator
         {
-            length--;
+            Encoding.GetBytes(inp, 0, inp.Length, _static, 0);
+            _lenDynamic = new Size(new nint((long)length << 1));
+        }
+        else
+        {
+            var storage = HybridStringDynamicStorage.Allocate(length + 1);
+
+            unsafe
+            {
+                var data = new Span<byte>(storage.Data, length + 1);
+                Encoding.GetBytes(inp, data);
+                data[length] = 0;
+            }
+
+            MemoryMarshal.Write(_static, in storage);
+            _lenDynamic = new Size(new nint(((long)length << 1) | 1));
+        }
+    }
+
+    /// <summary>
+    /// Frees the unmanaged memory of a dynamic string. Does nothing for a static string.
+    /// </summary>
+    /// <safety>
+    /// This string and its copies share the memory, so none of them may be used or freed afterwards. A string which has
+    /// been read from open.mp must not be freed, as open.mp owns its memory.
+    /// </safety>
+    public unsafe void Free()
+    {
+        if (!IsDynamic)
+        {
+            return;
         }
 
-        bytes.AsSpan(0, length).CopyTo(_static);
-        _lenDynamic = new Size(new nint((long)length << 1));
+        var storage = GetDynamicStorage();
+
+        unsafe
+        {
+            storage.FreePointer((nint)storage.Data);
+        }
     }
 
     /// <summary>

@@ -32,6 +32,22 @@ public static class AnimationDataMarshaller
             }
         }
 
+        public static void Free(BlittableStructRef<Native> unmanaged)
+        {
+            if (!unmanaged.HasValue)
+            {
+                return;
+            }
+
+            var native = unmanaged.Value;
+
+            unsafe
+            {
+                native.Lib.Free();
+                native.Name.Free();
+            }
+        }
+
         private static Native ToNative(AnimationData managed)
         {
             return new Native(managed.Delta, managed.Loop, managed.LockX, managed.LockY, managed.Freeze, managed.Time, new HybridString16(managed.Library),
