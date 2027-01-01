@@ -569,12 +569,12 @@ public class VehicleTests : TestBase
     public void CreateVehicle_should_throw_and_leave_no_component_for_invalid_model()
     {
         var entities = Services.GetRequiredService<IEntityManager>();
-        var count = entities.GetComponents<Vehicle>().Count;
+        var count = entities.GetComponents<Vehicle>().Length;
 
         Should.Throw<InvalidOperationException>(() =>
             Services.GetRequiredService<IWorldService>().CreateVehicle((VehicleModelType)1, new Vector3(0, 0, 5), 0, 1, 1));
 
-        entities.GetComponents<Vehicle>().Count.ShouldBe(count);
+        entities.GetComponents<Vehicle>().Length.ShouldBe(count);
     }
 
     [Fact]

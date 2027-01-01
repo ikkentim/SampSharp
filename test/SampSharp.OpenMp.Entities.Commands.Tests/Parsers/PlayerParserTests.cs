@@ -26,7 +26,7 @@ public class PlayerParserTests
     {
         var entityProviderMock = new Mock<IOmpEntityProvider>();
         var entityManagerMock = new Mock<IEntityManager>();
-        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns(default(ComponentCollection<Player>));
+        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns([]);
         entityProviderMock.Setup(p => p.GetPlayer(It.IsAny<int>())).Returns((Player?)null);
 
         var services = CreateServices(entityProviderMock.Object, entityManagerMock.Object);
@@ -46,7 +46,7 @@ public class PlayerParserTests
         entityProviderMock.Setup(p => p.GetPlayer(99)).Returns((Player?)null);
 
         var entityManagerMock = new Mock<IEntityManager>();
-        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns(default(ComponentCollection<Player>));
+        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns([]);
 
         var services = CreateServices(entityProviderMock.Object, entityManagerMock.Object);
         var parser = new PlayerParser();
@@ -63,7 +63,7 @@ public class PlayerParserTests
     {
         var entityProviderMock = new Mock<IOmpEntityProvider>();
         var entityManagerMock = new Mock<IEntityManager>();
-        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns(default(ComponentCollection<Player>));
+        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns([]);
 
         var services = CreateServices(entityProviderMock.Object, entityManagerMock.Object);
         var parser = new PlayerParser();
@@ -82,7 +82,7 @@ public class PlayerParserTests
         entityProviderMock.Setup(p => p.GetPlayer(It.IsAny<int>())).Returns((Player?)null);
 
         var entityManagerMock = new Mock<IEntityManager>();
-        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns(default(ComponentCollection<Player>));
+        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns([]);
 
         var services = CreateServices(entityProviderMock.Object, entityManagerMock.Object);
         var parser = new PlayerParser();
@@ -101,7 +101,7 @@ public class PlayerParserTests
         entityProviderMock.Setup(p => p.GetPlayer(5)).Returns((Player?)null);
 
         var entityManagerMock = new Mock<IEntityManager>();
-        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns(default(ComponentCollection<Player>));
+        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns([]);
 
         var services = CreateServices(entityProviderMock.Object, entityManagerMock.Object);
         var parser = new PlayerParser();
@@ -121,7 +121,7 @@ public class PlayerParserTests
 
         // Can't easily create Player instances that are not alive; test by returning empty array
         var entityManagerMock = new Mock<IEntityManager>();
-        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns(default(ComponentCollection<Player>));
+        entityManagerMock.Setup(m => m.GetComponents<Player>()).Returns([]);
 
         var services = CreateServices(entityProviderMock.Object, entityManagerMock.Object);
         var parser = new PlayerParser();

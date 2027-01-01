@@ -283,9 +283,14 @@ internal sealed class EntityManager : IEntityManager
         return null;
     }
 
-    public ComponentCollection<T> GetComponents<T>() where T : Component
+    public T[] GetComponents<T>() where T : Component
     {
         return _components.GetAll<T>();
+    }
+
+    public ComponentCollection<T> EnumerateComponents<T>() where T : Component
+    {
+        return _components.Enumerate<T>();
     }
 
     public T[] GetComponents<T>(EntityId entity) where T : Component

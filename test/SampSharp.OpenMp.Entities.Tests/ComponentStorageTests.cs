@@ -59,16 +59,16 @@ public class ComponentStorageTests
     }
 
     [Fact]
-    public void GetComponents_should_be_empty_when_type_was_never_added()
+    public void EnumerateComponents_should_be_empty_when_type_was_never_added()
     {
-        _manager.GetComponents<Base>().ShouldBeEmpty();
-        _manager.GetComponents<Base>().Count.ShouldBe(0);
+        _manager.EnumerateComponents<Base>().ShouldBeEmpty();
+        _manager.EnumerateComponents<Base>().Count.ShouldBe(0);
     }
 
     [Fact]
-    public void GetComponents_should_reflect_later_changes()
+    public void EnumerateComponents_should_reflect_later_changes()
     {
-        var components = _manager.GetComponents<Base>();
+        var components = _manager.EnumerateComponents<Base>();
 
         var component = Add();
 
@@ -77,28 +77,28 @@ public class ComponentStorageTests
     }
 
     [Fact]
-    public void GetComponents_should_continue_when_current_component_is_destroyed()
+    public void EnumerateComponents_should_continue_when_current_component_is_destroyed()
     {
         Base[] added = [Add(), Add(), Add()];
         var visited = new List<Base>();
 
-        foreach (var component in _manager.GetComponents<Base>())
+        foreach (var component in _manager.EnumerateComponents<Base>())
         {
             visited.Add(component);
             component.Destroy();
         }
 
         visited.ShouldBe([added[2], added[1], added[0]]);
-        _manager.GetComponents<Base>().ShouldBeEmpty();
+        _manager.EnumerateComponents<Base>().ShouldBeEmpty();
     }
 
     [Fact]
-    public void GetComponents_should_skip_components_which_are_destroyed_before_they_are_reached()
+    public void EnumerateComponents_should_skip_components_which_are_destroyed_before_they_are_reached()
     {
         Base[] added = [Add(), Add(), Add(), Add()];
         var visited = new List<Base>();
 
-        foreach (var component in _manager.GetComponents<Base>())
+        foreach (var component in _manager.EnumerateComponents<Base>())
         {
             visited.Add(component);
 
@@ -113,12 +113,12 @@ public class ComponentStorageTests
     }
 
     [Fact]
-    public void GetComponents_should_not_enumerate_components_which_are_added_during_enumeration()
+    public void EnumerateComponents_should_not_enumerate_components_which_are_added_during_enumeration()
     {
         var first = Add();
         var visited = new List<Base>();
 
-        foreach (var component in _manager.GetComponents<Base>())
+        foreach (var component in _manager.EnumerateComponents<Base>())
         {
             visited.Add(component);
             Add();

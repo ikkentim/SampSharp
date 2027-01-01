@@ -15,7 +15,25 @@ internal sealed class ComponentStore
             : null;
     }
 
-    public ComponentCollection<T> GetAll<T>() where T : Component
+    public T[] GetAll<T>() where T : Component
+    {
+        if (!_lists.TryGetValue(typeof(T), out var list) || list.Count == 0)
+        {
+            return [];
+        }
+
+        var result = new T[list.Count];
+        var index = 0;
+
+        for (var node = list.First; node != null; node = node.Next)
+        {
+            result[index++] = (T)node.Component!;
+        }
+
+        return result;
+    }
+
+    public ComponentCollection<T> Enumerate<T>() where T : Component
     {
         return new ComponentCollection<T>(GetList(typeof(T)));
     }

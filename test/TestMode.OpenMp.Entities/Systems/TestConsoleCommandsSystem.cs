@@ -21,7 +21,7 @@ public class TestConsoleCommandsSystem(IEntityManager entityManager) : ISystem
     [ConsoleCommand(Name = "server_info")]
     public void ConsoleServerInfo()
     {
-        var playerCount = entityManager.GetComponents<Player>().Count;
+        var playerCount = entityManager.GetComponents<Player>().Length;
         Console.WriteLine("=== Server Info ===");
         Console.WriteLine($"Active Players: {playerCount}");
         Console.WriteLine($"Current Time: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");

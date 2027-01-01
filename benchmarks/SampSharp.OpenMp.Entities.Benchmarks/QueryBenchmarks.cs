@@ -61,11 +61,17 @@ public class QueryBenchmarks
     }
 
     [Benchmark]
+    public object[] GetAllComponents()
+    {
+        return _manager.GetComponents<WorldComponent>();
+    }
+
+    [Benchmark]
     public int EnumerateAllComponents()
     {
         var count = 0;
 
-        foreach (var _ in _manager.GetComponents<WorldComponent>())
+        foreach (var _ in _manager.EnumerateComponents<WorldComponent>())
         {
             count++;
         }
