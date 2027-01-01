@@ -7,6 +7,9 @@
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/SampSharp.OpenMp.Entities.Benchmarks/SampSharp.OpenMp.Entities.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/SampSharp.OpenMp.Core/SampSharp.OpenMp.Core.csproj" />
     <Project Path="src/SampSharp.OpenMp.Entities.Commands/SampSharp.OpenMp.Entities.Commands.csproj" />
