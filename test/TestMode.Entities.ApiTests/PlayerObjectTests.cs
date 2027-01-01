@@ -234,4 +234,14 @@ public class PlayerObjectTests : TestBase
         data.ShouldNotBeNull();
         data!.Model.ShouldBe(123);
     }
+
+    [Fact]
+    public void Move_should_return_a_duration_shorter_than_a_second()
+    {
+        _object.Position = new Vector3(100, 0, 0);
+        var result = _object.Move(new Vector3(109, 0, 0), 10, Vector3.Zero);
+        _object.Stop();
+
+        result.TotalSeconds.ShouldBe(0.9, 0.001);
+    }
 }

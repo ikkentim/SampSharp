@@ -49,6 +49,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
         {
             var native = Actors.Create(modelId, position, rotation);
 
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create actor.");
+            }
+
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<Actor>(entityId, parent, Actors, native);
 
@@ -136,6 +141,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
         unsafe
         {
             var native = GangZones.Create(new GangZonePos(min, max));
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create gang zone.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<GangZone>(entityId, parent, entityProvider, GangZones, native);
 
@@ -153,6 +163,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             ArgumentNullException.ThrowIfNull(owner);
 
             var native = GangZones.Create(new GangZonePos(min, max));
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create gang zone.");
+            }
             native.SetLegacyPlayer(owner);
 
             var entityId = EntityId.NewEntityId();
@@ -179,6 +194,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
         unsafe
         {
             var native = Pickups.Create(model, (byte)type, position, (uint)virtualWorld, false);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create pickup.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<Pickup>(entityId, parent, Pickups, native);
 
@@ -196,6 +216,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             ArgumentNullException.ThrowIfNull(owner);
 
             var native = Pickups.Create(model, (byte)type, position, (uint)virtualWorld, false);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create pickup.");
+            }
             native.SetLegacyPlayer(owner);
 
             var entityId = EntityId.NewEntityId();
@@ -213,8 +238,13 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
         unsafe
         {
             var native = Pickups.Create(model, (byte)type, position, (uint)virtualWorld, true);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create pickup.");
+            }
             var entityId = EntityId.NewEntityId();
-            var component = entityManager.AddComponent<Pickup>(entityId, parent, Objects, native);
+            var component = entityManager.AddComponent<Pickup>(entityId, parent, Pickups, native);
 
             var extension = new ComponentExtension(component);
             native.AddExtension(extension);
@@ -228,6 +258,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
         unsafe
         {
             var native = Objects.Create(modelId, position, rotation, drawDistance);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create object.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<GlobalObject>(entityId, parent, entityProvider, Objects, native);
 
@@ -249,6 +284,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             }
 
             var native = playerObjectData.Create(modelId, position, rotation, drawDistance);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create player object.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<PlayerObject>(entityId, parent, entityProvider, playerObjectData, native);
 
@@ -266,6 +306,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             ArgumentNullException.ThrowIfNull(text);
 
             var native = TextLabels.Create(text, color, position, drawDistance, virtualWorld, testLos);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create text label.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<TextLabel>(entityId, parent, entityProvider, TextLabels, native);
 
@@ -291,6 +336,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             }
 
             var native = playerTextLabels.Create(text, color, position, drawDistance, testLos);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create player text label.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<PlayerTextLabel>(entityId, parent, entityProvider, playerTextLabels, native);
 
@@ -308,6 +358,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             ArgumentNullException.ThrowIfNull(text);
 
             var native = TextDraws.Create(position, text);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create text draw.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<TextDraw>(entityId, parent, TextDraws, native);
 
@@ -332,6 +387,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             }
 
             var native = playerTextDrawData.Create(position, text);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create player text draw.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<PlayerTextDraw>(entityId, parent, playerTextDrawData, native);
 
@@ -349,6 +409,11 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
             ArgumentNullException.ThrowIfNull(title);
 
             var native = Menus.Create(title, position, col1Width.HasValue ? (byte)2 : (byte)1, col0Width, col1Width ?? 0);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create menu.");
+            }
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<Menu>(entityId, parent, Menus, native, title);
 
@@ -437,8 +502,13 @@ internal sealed class WorldService(SampSharpEnvironment environment, IEntityMana
     {
         unsafe
         {
-            var respawnDelaySpan = respawnDelay < 0 ? TimeSpan.Zero : TimeSpan.FromSeconds(respawnDelay);
+            var respawnDelaySpan = TimeSpan.FromSeconds(respawnDelay < 0 ? -1 : respawnDelay);
             var native = Vehicles.Create(isStatic, (int)type, position, rotation, color1, color2, respawnDelaySpan, addSiren);
+
+            if (!native.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create vehicle.");
+            }
 
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<Vehicle>(entityId, parent, entityProvider, Vehicles, native);

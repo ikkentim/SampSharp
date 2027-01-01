@@ -131,15 +131,6 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
         }
     }
 
-    private MarkedPoolIterator<T> End()
-    {
-        var entries = Entries();
-        unsafe
-        {
-            return new MarkedPoolIterator<T>(this, entries, entries.End());
-        }
-    }
-
     /// <summary>
     /// Gets an enumerator that iterates through the pool.
     /// </summary>
@@ -198,22 +189,23 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
             if (!_iterator.HasValue)
             {
                 _iterator = _pool.Begin();
-                return _iterator != _pool.End();
+                return !_iterator.Value.IsAtEnd;
             }
 
             var iter = _iterator.Value;
+            if (iter.IsAtEnd)
+            {
+                return false;
+            }
+
             unsafe
             {
                 iter.Advance();
             }
 
-            if (iter == _pool.End())
-            {
-                return false;
-            }
-
+            // Stored at the end too: advancing released the lock of the previous entry, which Dispose must not do again.
             _iterator = iter;
-            return true;
+            return !iter.IsAtEnd;
         }
 
         /// <summary>
@@ -234,7 +226,7 @@ public readonly partial struct IPool<T> : IEnumerable<T> where T : unmanaged, II
             {
                 unsafe
                 {
-                    return _iterator?.Current ?? throw new InvalidOperationException();
+                    return _iterator is { IsAtEnd: false } iterator ? iterator.Current : throw new InvalidOperationException();
                 }
             }
         }

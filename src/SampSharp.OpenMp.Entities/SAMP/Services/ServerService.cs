@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Globalization;
+using System.Numerics;
 using Microsoft.Extensions.Logging;
 using SampSharp.OpenMp.Core;
 using SampSharp.OpenMp.Core.Api;
@@ -128,6 +129,11 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
             var @class = Classes.Create(modelId, teamId, spawnPosition, angle, ref weapons);
 
+            if (!@class.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create player class.");
+            }
+
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<Class>(entityId, Classes, @class);
 
@@ -152,6 +158,11 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
             var weapons = spawnData.Weapons.ToOmpData();
             var @class = Classes.Create(spawnData.Skin, spawnData.Team, spawnData.Location, spawnData.Angle, ref weapons);
+
+            if (!@class.HasValue)
+            {
+                throw new InvalidOperationException("Failed to create player class.");
+            }
 
             var entityId = EntityId.NewEntityId();
             var component = entityManager.AddComponent<Class>(entityId, Classes, @class);
@@ -196,7 +207,7 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
     public void EnableVehicleFriendlyFire()
     {
         ref var fld = ref Core.GetConfig().GetBool("game.use_vehicle_friendly_fire").Value;
-        fld = false;
+        fld = true;
     }
 
     public void GameModeExit()
@@ -306,7 +317,10 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
         {
             ArgumentNullException.ThrowIfNull(variableName);
 
-            var gm = variableName.StartsWith("gamemode", StringComparison.Ordinal);
+            // "gamemode0", "gamemode1", etc. are the entries of the main scripts. Other names may start with "gamemode" too.
+            var num = 0;
+            var gm = variableName.StartsWith("gamemode", StringComparison.Ordinal) &&
+                     int.TryParse(variableName.AsSpan(8), NumberStyles.None, CultureInfo.InvariantCulture, out num);
             var res = Config.GetNameFromAlias(gm ? "gamemode" : variableName);
 
             if (!string.IsNullOrEmpty(res.Item2))
@@ -318,13 +332,10 @@ internal sealed partial class ServerService(SampSharpEnvironment environment, IE
 
                 if (gm)
                 {
-                    if (int.TryParse(variableName[8..], out var num))
+                    var mainScripts = Config.GetStrings(res.Item2);
+                    if (num < mainScripts.Length)
                     {
-                        var mainScripts = Config.GetStrings(res.Item2);
-                        if (num < mainScripts.Length)
-                        {
-                            return mainScripts[num];
-                        }
+                        return mainScripts[num];
                     }
                 }
                 else

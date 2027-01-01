@@ -57,6 +57,9 @@ internal struct MarkedPoolIterator<T> : IDisposable, IEquatable<MarkedPoolIterat
         }
     }
 
+    // Only an entry is locked, the end is not.
+    public readonly bool IsAtEnd => _lockedId == -1;
+
     public readonly unsafe T Current
     {
         get
