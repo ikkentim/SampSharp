@@ -136,10 +136,16 @@ public static class MathHelper
         return WrapAngle(-MathF.Atan2(rotationMatrix.M21, rotationMatrix.M11));
     }
 
-    // The facing angle in degrees from 0 up to 360, the range which open.mp uses
-    internal static float GetHeading(Quaternion rotation)
+    /// <summary>
+    /// Gets the facing angle of the specified <paramref name="rotation" />, as used by the angle of actors and players.
+    /// </summary>
+    /// <param name="rotation">The rotation to get the facing angle of.</param>
+    /// <returns>The facing angle in degrees, at least 0 and less than 360.</returns>
+    public static float GetHeading(Quaternion rotation)
     {
-        var angle = float.RadiansToDegrees(GetZAngleFromRotationMatrix(Matrix4x4.CreateFromQuaternion(rotation)));
+        // The Z angle of the rotation matrix of the quaternion, computing only the two elements which it needs
+        var q = rotation;
+        var angle = float.RadiansToDegrees(MathF.Atan2(2 * (q.W * q.Z - q.X * q.Y), 1 - 2 * (q.Y * q.Y + q.Z * q.Z)));
 
         if (angle < 0)
         {

@@ -201,6 +201,22 @@ public class MathHelperTests
         MathF.IEEERemainder(result - expected, 360).ShouldBe(0, 0.001f);
     }
 
+    [Fact]
+    public void GetHeading_should_match_the_z_angle_of_the_rotation_matrix_for_tilted_rotations()
+    {
+        var random = new Random(1);
+
+        for (var i = 0; i < 1000; i++)
+        {
+            var rotation = Quaternion.CreateFromYawPitchRoll(random.NextSingle() * 6, random.NextSingle() * 6, random.NextSingle() * 6);
+            var expected = float.RadiansToDegrees(MathHelper.GetZAngleFromRotationMatrix(Matrix4x4.CreateFromQuaternion(rotation)));
+
+            var result = MathHelper.GetHeading(rotation);
+
+            MathF.IEEERemainder(result - expected, 360).ShouldBe(0, 0.001f);
+        }
+    }
+
     [Theory]
     [InlineData(20, 0, 40)]
     [InlineData(30, 10, 40)]
