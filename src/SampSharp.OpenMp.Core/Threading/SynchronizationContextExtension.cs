@@ -8,6 +8,7 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
 {
     private static SynchronizationContextExtension? _active;
     private readonly SampSharpSynchronizationContext _context = new();
+    private readonly MainThreadLogQueue _log = new();
     private readonly ICore _core;
 
     private readonly int _mainThreadId = Environment.CurrentManagedThreadId;
@@ -16,6 +17,7 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
     {
         _core = core;
         _active = this;
+        MainThreadLogQueue.Active = _log;
 
         core.GetEventDispatcher().AddEventHandler(this);
 
@@ -26,6 +28,8 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
 
     public void OnTick(Microseconds elapsed, TimePoint now)
     {
+        _log.Flush();
+
         while (true)
         {
             var message = _context.GetMessage();
@@ -58,6 +62,8 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
 
     protected override void Cleanup()
     {
+        MainThreadLogQueue.Active = null;
+        _log.Flush();
         _active = null;
         
         SynchronizationContext.SetSynchronizationContext(null);

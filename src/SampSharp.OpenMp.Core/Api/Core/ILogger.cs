@@ -42,12 +42,22 @@ public readonly partial struct ILogger
     /// </summary>
     /// <param name="level">The severity level at which to log the line.</param>
     /// <param name="msg">The message to log.</param>
+    /// <remarks>
+    /// The logger of open.mp is not thread-safe. When the synchronization context is used, a line from another thread than
+    /// the main thread is written during the next tick.
+    /// </remarks>
     public void LogLine(LogLevel level, string msg)
     {
         HandleGuard.ThrowIfEmpty(_handle, "ILogger.LogLine");
         HandleGuard.ThrowIfFreed(_handle, "ILogger.LogLine");
 
         ArgumentNullException.ThrowIfNull(msg);
+
+        if (MainThreadLogQueue.Active is { IsMainThread: false } queue)
+        {
+            EnqueueLogLine(queue, this, level, msg);
+            return;
+        }
 
         var arr = new byte[Encoding.UTF8.GetByteCount(msg) + 1];
         Encoding.UTF8.GetBytes(msg, arr);
@@ -65,12 +75,22 @@ public readonly partial struct ILogger
     /// Prints a new line to the console.
     /// </summary>
     /// <param name="msg">The message to log.</param>
+    /// <remarks>
+    /// The logger of open.mp is not thread-safe. When the synchronization context is used, a line from another thread than
+    /// the main thread is written during the next tick.
+    /// </remarks>
     public void PrintLine(string msg)
     {
         HandleGuard.ThrowIfEmpty(_handle, "ILogger.PrintLine");
         HandleGuard.ThrowIfFreed(_handle, "ILogger.PrintLine");
 
         ArgumentNullException.ThrowIfNull(msg);
+
+        if (MainThreadLogQueue.Active is { IsMainThread: false } queue)
+        {
+            EnqueuePrintLine(queue, this, msg);
+            return;
+        }
 
         var arr = new byte[Encoding.UTF8.GetByteCount(msg) + 1];
         Encoding.UTF8.GetBytes(msg, arr);
@@ -82,5 +102,16 @@ public readonly partial struct ILogger
                 PrintLn(msgPtr);
             }
         }
+    }
+
+    // Separate methods, so the closure is only allocated for lines which are queued
+    private static void EnqueueLogLine(MainThreadLogQueue queue, ILogger logger, LogLevel level, string msg)
+    {
+        queue.Enqueue(() => logger.LogLine(level, msg));
+    }
+
+    private static void EnqueuePrintLine(MainThreadLogQueue queue, ILogger logger, string msg)
+    {
+        queue.Enqueue(() => logger.PrintLine(msg));
     }
 }

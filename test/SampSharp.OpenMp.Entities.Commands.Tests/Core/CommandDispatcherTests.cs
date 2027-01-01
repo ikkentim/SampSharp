@@ -1,4 +1,5 @@
 using Moq;
+using SampSharp.Entities;
 using SampSharp.Entities.SAMP.Commands;
 using Shouldly;
 using Xunit;
@@ -67,6 +68,30 @@ public class CommandDispatcherTests
 
     private void DummyMethod() { }
 
+    private static CommandDispatcher CreateDispatcher()
+    {
+        return new CommandDispatcher(new Mock<IUnhandledExceptionHandler>().Object);
+    }
+
+    [Fact]
+    public void Dispatch_should_report_exception_of_parser()
+    {
+        var exception = new InvalidOperationException();
+        var parser = new Mock<ICommandParameterParser>();
+        parser.Setup(p => p.TryParse(It.IsAny<IServiceProvider>(), ref It.Ref<StringSpan>.IsAny, out It.Ref<object?>.IsAny)).Throws(exception);
+        var template = CreateCommand();
+        var command = new CommandDefinition("test", null, template.Method, template.MethodParameters, typeof(CommandDispatcherTests),
+            [new CommandParameterInfo("value", parser.Object, true, null, 0)], new Mock<CommandInvoker>().Object, 0, [], [],
+            new Mock<CommandComponentMatcher>().Object);
+        var handler = new Mock<IUnhandledExceptionHandler>();
+
+        var result = new CommandDispatcher(handler.Object).Dispatch(CreateRegistry(command), new Mock<IServiceProvider>().Object,
+            StringSpan.For("test value"), []);
+
+        result.Response.ShouldBe(DispatchResponse.InvalidArguments);
+        handler.Verify(h => h.Handle("command-parser", exception), Times.Once);
+    }
+
     private CommandRegistry CreateRegistry(params CommandDefinition[] commands)
     {
         var registry = new CommandRegistry(StringComparison.OrdinalIgnoreCase);
@@ -81,7 +106,7 @@ public class CommandDispatcherTests
     public void Dispatch_SimpleCommand_Succeeds()
     {
         var registry = CreateRegistry(CreateCommand());
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("test"), []);
@@ -94,7 +119,7 @@ public class CommandDispatcherTests
     public void Dispatch_UnknownCommand_ReturnNotFound()
     {
         var registry = CreateRegistry(CreateCommand());
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("unknown"), []);
@@ -106,7 +131,7 @@ public class CommandDispatcherTests
     public void Dispatch_EmptyInput_ReturnNotFound()
     {
         var registry = CreateRegistry(CreateCommand());
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.Empty, []);
@@ -118,7 +143,7 @@ public class CommandDispatcherTests
     public void Dispatch_WhitespaceInput_ReturnNotFound()
     {
         var registry = CreateRegistry(CreateCommand());
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("   \t  "), []);
@@ -130,7 +155,7 @@ public class CommandDispatcherTests
     public void Dispatch_CaseInsensitive()
     {
         var registry = CreateRegistry(CreateCommand("Test"));
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("test"), []);
@@ -145,7 +170,7 @@ public class CommandDispatcherTests
     {
         var cmd = CreateCommand("give", 0, new CommandGroup("admin", "money"));
         var registry = CreateRegistry(cmd);
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("admin money give"), []);
@@ -159,7 +184,7 @@ public class CommandDispatcherTests
     {
         var cmd = CreateCommand(paramCount: 2);
         var registry = CreateRegistry(cmd);
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("test arg1 arg2"), []);
@@ -174,7 +199,7 @@ public class CommandDispatcherTests
         var cmd1 = CreateCommand(paramCount: 1);
         var cmd2 = CreateCommand(paramCount: 2);
         var registry = CreateRegistry(cmd1, cmd2);
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("test arg1"), []);
@@ -186,7 +211,7 @@ public class CommandDispatcherTests
     public void Dispatch_LeadingWhitespace_Trimmed()
     {
         var registry = CreateRegistry(CreateCommand());
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("   test"), []);
@@ -198,7 +223,7 @@ public class CommandDispatcherTests
     public void Dispatch_TrailingWhitespace_Ignored()
     {
         var registry = CreateRegistry(CreateCommand());
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("test   "), []);
@@ -209,7 +234,7 @@ public class CommandDispatcherTests
     [Fact]
     public void Dispatch_NullRegistry_ThrowsArgumentNullException()
     {
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         Should.Throw<ArgumentNullException>(() => dispatcher.Dispatch(null!, services, StringSpan.For("test"), []));
@@ -219,7 +244,7 @@ public class CommandDispatcherTests
     public void Dispatch_NullServices_ThrowsArgumentNullException()
     {
         var registry = CreateRegistry(CreateCommand());
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
 
         Should.Throw<ArgumentNullException>(() => dispatcher.Dispatch(registry, null!, StringSpan.For("test"), []));
     }
@@ -229,7 +254,7 @@ public class CommandDispatcherTests
     {
         var cmd = CreateCommand("test", 0, new CommandGroup("admin"));
         var registry = CreateRegistry(cmd);
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("admin   test"), []);
@@ -242,7 +267,7 @@ public class CommandDispatcherTests
     {
         var cmd = CreateCommand("mycommand");
         var registry = CreateRegistry(cmd);
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("mycommand"), []);
@@ -255,7 +280,7 @@ public class CommandDispatcherTests
     {
         var cmd = CreateCommand("give", 0, new CommandGroup("admin", "money"));
         var registry = CreateRegistry(cmd);
-        var dispatcher = new CommandDispatcher();
+        var dispatcher = CreateDispatcher();
         var services = new Mock<IServiceProvider>().Object;
 
         var result = dispatcher.Dispatch(registry, services, StringSpan.For("admin money give"), []);

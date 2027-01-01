@@ -6,7 +6,7 @@ namespace SampSharp.Entities.SAMP.Commands;
 /// Core command dispatcher. Handles parsing command input and matching to registered commands.
 /// Used by both PlayerCommandService and ConsoleCommandService.
 /// </summary>
-internal class CommandDispatcher
+internal class CommandDispatcher(IUnhandledExceptionHandler unhandledExceptionHandler)
 {
     /// <summary>
     /// Dispatches a command from input with full overload matching and permission checking.
@@ -186,9 +186,12 @@ internal class CommandDispatcher
                     parsedValues.Add(param.DefaultValue);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Parser threw exception - treat as parse failure
+                // A parser reports invalid input by returning false, so an exception is a fault which must not go unnoticed.
+                // The input is still treated as invalid.
+                unhandledExceptionHandler.Handle("command-parser", ex);
+
                 if (param.IsRequired)
                 {
                     return (false, null);
