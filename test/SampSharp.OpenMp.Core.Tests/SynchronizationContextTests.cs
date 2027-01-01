@@ -18,20 +18,6 @@ public class SynchronizationContextTests
     }
 
     [Fact]
-    public void IsMainThread_should_be_false_on_another_thread()
-    {
-        var sut = new MainThreadLogQueue();
-        var onOtherThread = true;
-        var thread = new Thread(() => onOtherThread = sut.IsMainThread);
-
-        thread.Start();
-        thread.Join();
-
-        sut.IsMainThread.ShouldBeTrue();
-        onOtherThread.ShouldBeFalse();
-    }
-
-    [Fact]
     public void Flush_should_write_queued_lines_in_order()
     {
         var sut = new MainThreadLogQueue();

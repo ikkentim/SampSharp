@@ -53,9 +53,9 @@ public readonly partial struct ILogger
 
         ArgumentNullException.ThrowIfNull(msg);
 
-        if (MainThreadLogQueue.Active is { IsMainThread: false } queue)
+        if (SynchronizationContextExtension.ActiveOrNull is { } context && !context.IsMainThread())
         {
-            EnqueueLogLine(queue, this, level, msg);
+            EnqueueLogLine(context.Log, this, level, msg);
             return;
         }
 
@@ -86,9 +86,9 @@ public readonly partial struct ILogger
 
         ArgumentNullException.ThrowIfNull(msg);
 
-        if (MainThreadLogQueue.Active is { IsMainThread: false } queue)
+        if (SynchronizationContextExtension.ActiveOrNull is { } context && !context.IsMainThread())
         {
-            EnqueuePrintLine(queue, this, msg);
+            EnqueuePrintLine(context.Log, this, msg);
             return;
         }
 

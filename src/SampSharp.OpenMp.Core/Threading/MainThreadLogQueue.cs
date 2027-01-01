@@ -7,13 +7,7 @@ namespace SampSharp.OpenMp.Core;
 /// </summary>
 internal sealed class MainThreadLogQueue
 {
-    private readonly int _mainThreadId = Environment.CurrentManagedThreadId;
     private readonly ConcurrentQueue<Action> _queue = new();
-
-    // Set while the synchronization context is active. Without it there is nothing to write the queued lines.
-    public static volatile MainThreadLogQueue? Active;
-
-    public bool IsMainThread => _mainThreadId == Environment.CurrentManagedThreadId;
 
     public void Enqueue(Action write)
     {

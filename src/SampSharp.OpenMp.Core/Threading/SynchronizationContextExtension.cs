@@ -6,9 +6,8 @@ namespace SampSharp.OpenMp.Core;
 [Extension(0x05e87f7adbdc0b7d)]
 internal sealed class SynchronizationContextExtension : Extension, ICoreEventHandler
 {
-    private static SynchronizationContextExtension? _active;
+    private static volatile SynchronizationContextExtension? _active;
     private readonly SampSharpSynchronizationContext _context = new();
-    private readonly MainThreadLogQueue _log = new();
     private readonly ICore _core;
 
     private readonly int _mainThreadId = Environment.CurrentManagedThreadId;
@@ -17,7 +16,6 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
     {
         _core = core;
         _active = this;
-        MainThreadLogQueue.Active = _log;
 
         core.GetEventDispatcher().AddEventHandler(this);
 
@@ -26,9 +24,15 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
 
     public static SynchronizationContextExtension Active => _active ?? throw new InvalidOperationException("No active synchronization context.");
 
+    // For callers which also work without a synchronization context
+    public static SynchronizationContextExtension? ActiveOrNull => _active;
+
+    // Lines of other threads, written on the next tick
+    public MainThreadLogQueue Log { get; } = new();
+
     public void OnTick(Microseconds elapsed, TimePoint now)
     {
-        _log.Flush();
+        Log.Flush();
 
         while (true)
         {
@@ -62,9 +66,9 @@ internal sealed class SynchronizationContextExtension : Extension, ICoreEventHan
 
     protected override void Cleanup()
     {
-        MainThreadLogQueue.Active = null;
-        _log.Flush();
+        // Lines which are logged from now on are written directly, as there are no more ticks
         _active = null;
+        Log.Flush();
         
         SynchronizationContext.SetSynchronizationContext(null);
 
