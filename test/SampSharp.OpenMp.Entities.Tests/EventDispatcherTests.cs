@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -73,6 +74,23 @@ public class EventDispatcherTests
     }
 
     private sealed class TestComponent : Component;
+
+    private sealed class NumberSystem : ISystem
+    {
+        [Event]
+        public int OnNumber(int number) => number * 2;
+
+        [Event]
+        public void OnComponentAdded(TestComponent component)
+        {
+        }
+    }
+
+    private struct CustomTuple : ITuple
+    {
+        public readonly int Length => 0;
+        public readonly object this[int index] => throw new IndexOutOfRangeException();
+    }
 
     private static EventDispatcher CreateDispatcher(params Type[] systemTypes)
     {
@@ -257,6 +275,31 @@ public class EventDispatcherTests
         }
 
         (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBe(0);
+    }
+
+    [Fact]
+    public void InvokeAsUnboxed_should_return_result_of_any_type()
+    {
+        var dispatcher = CreateDispatcher(typeof(NumberSystem));
+
+        dispatcher.InvokeAsUnboxed("OnNumber", 0, ValueTuple.Create(21)).ShouldBe(42);
+        dispatcher.InvokeAsUnboxed("OnOther", "none", ValueTuple.Create(21)).ShouldBe("none");
+    }
+
+    [Fact]
+    public void InvokeUnboxed_should_reject_tuple_of_more_than_seven_items()
+    {
+        var dispatcher = CreateDispatcher();
+
+        Should.Throw<ArgumentException>(() => dispatcher.InvokeUnboxed(EventName, (1, 2, 3, 4, 5, 6, 7, 8)));
+    }
+
+    [Fact]
+    public void InvokeAsUnboxed_should_reject_other_type_of_tuple()
+    {
+        var dispatcher = CreateDispatcher();
+
+        Should.Throw<ArgumentException>(() => dispatcher.InvokeAsUnboxed(EventName, true, new CustomTuple()));
     }
 
     private sealed class AllocationFreeSystem : ISystem

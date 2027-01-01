@@ -54,11 +54,7 @@ internal sealed partial class EventTargetSite
         {
             var arguments = context.Arguments;
 
-            // The owner argument of the component events is optional.
-            var ownerOmitted = _argumentCount == 1 &&
-                               context.Name is EventDispatcher.ComponentAddedEvent or EventDispatcher.ComponentDestroyingEvent;
-
-            if (ownerOmitted || AcceptsArgumentCount(context.Name, arguments.Length))
+            if (AcceptsArgumentCount(context.Name, arguments.Length))
             {
                 return _invoker(_target!, arguments, context.EventServices, entityManager);
             }
@@ -105,7 +101,9 @@ internal sealed partial class EventTargetSite
 
     private bool AcceptsArgumentCount(string eventName, int count)
     {
-        if (count == _argumentCount)
+        // The owner argument of the component events is optional.
+        if (count == _argumentCount ||
+            _argumentCount == 1 && eventName is EventDispatcher.ComponentAddedEvent or EventDispatcher.ComponentDestroyingEvent)
         {
             return true;
         }

@@ -84,9 +84,7 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
             return defaultValue;
         }
 
-        var defaultResult = typeof(T) == typeof(bool)
-            ? BoxedBool.From(Unsafe.As<T, bool>(ref defaultValue))
-            : (object?)defaultValue;
+        var defaultResult = BoxResult(defaultValue);
         var defaultKey = defaultResult ?? NullValue.Instance;
         if (!@event.Cache.TryGetValue(defaultKey, out var invoke))
         {
@@ -97,12 +95,12 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
         return ConvertResult(invoke(arguments), defaultValue);
     }
 
-    /// <summary>
-    /// Invokes the event like <see cref="Invoke" />, without boxing the arguments. An event with middleware boxes them
-    /// anyway, as middleware reads them from the <see cref="EventContext" />.
-    /// </summary>
+    /// <inheritdoc />
     public void InvokeUnboxed<TArgs>(string name, TArgs arguments) where TArgs : struct, ITuple
     {
+        ArgumentNullException.ThrowIfNull(name);
+        EventArgumentsTuple.ThrowIfUnsupported<TArgs>();
+
         if (!_events.TryGetValue(name, out var @event))
         {
             return;
@@ -110,19 +108,20 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
 
         if (@event.Middleware.Count > 0)
         {
-            Invoke(name, EventDispatcherExtensions.Box(arguments));
+            Invoke(name, EventArgumentsTuple.Box(arguments));
             return;
         }
 
         InvokeTargetSites(@event, arguments, null);
     }
 
-    /// <summary>
-    /// Invokes the event like <see cref="InvokeAs{T}" />, without boxing the arguments. An event with middleware boxes them
-    /// anyway, as middleware reads them from the <see cref="EventContext" />.
-    /// </summary>
-    public bool InvokeAsUnboxed<TArgs>(string name, bool defaultValue, TArgs arguments) where TArgs : struct, ITuple
+    /// <inheritdoc />
+    [return: NotNullIfNotNull(nameof(defaultValue))]
+    public TResult InvokeAsUnboxed<TArgs, TResult>(string name, TResult defaultValue, TArgs arguments) where TArgs : struct, ITuple
     {
+        ArgumentNullException.ThrowIfNull(name);
+        EventArgumentsTuple.ThrowIfUnsupported<TArgs>();
+
         if (!_events.TryGetValue(name, out var @event))
         {
             return defaultValue;
@@ -130,10 +129,15 @@ internal sealed partial class EventDispatcher : IEventDispatcher, IEventService
 
         if (@event.Middleware.Count > 0)
         {
-            return InvokeAs(name, defaultValue, EventDispatcherExtensions.Box(arguments));
+            return InvokeAs(name, defaultValue, EventArgumentsTuple.Box(arguments));
         }
 
-        return ConvertResult(InvokeTargetSites(@event, arguments, BoxedBool.From(defaultValue)), defaultValue);
+        return ConvertResult(InvokeTargetSites(@event, arguments, BoxResult(defaultValue)), defaultValue);
+    }
+
+    private static object? BoxResult<T>(T value)
+    {
+        return typeof(T) == typeof(bool) ? BoxedBool.From(Unsafe.As<T, bool>(ref value)) : value;
     }
 
     [return: NotNullIfNotNull(nameof(defaultValue))]
