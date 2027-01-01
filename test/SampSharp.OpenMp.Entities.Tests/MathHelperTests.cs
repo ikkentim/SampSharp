@@ -200,4 +200,21 @@ public class MathHelperTests
         result.ShouldBeInRange(0, 359.9999f);
         MathF.IEEERemainder(result - expected, 360).ShouldBe(0, 0.001f);
     }
+
+    [Theory]
+    [InlineData(20, 0, 40)]
+    [InlineData(30, 10, 40)]
+    [InlineData(0, 30, 100)]
+    [InlineData(-45, -60, -135)]
+    [InlineData(20, 30, 40)]
+    public void CreateYawPitchRollFromQuaternion_should_return_the_angles_of_the_quaternion(float x, float y, float z)
+    {
+        var quat = MathHelper.CreateQuaternionFromYawPitchRoll(Vector3.DegreesToRadians(new Vector3(x, y, z)));
+
+        var result = Vector3.RadiansToDegrees(MathHelper.CreateYawPitchRollFromQuaternion(quat));
+
+        result.X.ShouldBe(x, 0.01f);
+        result.Y.ShouldBe(y, 0.01f);
+        result.Z.ShouldBe(z, 0.01f);
+    }
 }

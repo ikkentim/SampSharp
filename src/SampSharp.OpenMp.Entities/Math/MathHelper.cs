@@ -179,7 +179,7 @@ public static class MathHelper
             default:
                 roll = float.Asin(float.Clamp(r, -1.0f, 1.0f));
                 pitch = -float.Atan2(float.Clamp(q.X * q.Z + -q.Y * q.W, -1.0f, 1.0f), float.Clamp(0.5f - q.X * q.X - q.Y * q.Y, -1.0f, 1.0f));
-                yaw = -float.Atan2(float.Clamp(q.X * q.Y + -q.Z * q.W, -1.0f, 1.0f), float.Clamp(0.5f - q.X *-q.X - q.Z * q.Z, -1.0f, 1.0f));
+                yaw = -float.Atan2(float.Clamp(q.X * q.Y + -q.Z * q.W, -1.0f, 1.0f), float.Clamp(0.5f - q.X * q.X - q.Z * q.Z, -1.0f, 1.0f));
                 break;
         }
 
