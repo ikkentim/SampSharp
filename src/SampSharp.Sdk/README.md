@@ -13,6 +13,8 @@ cd MyFirstGameMode
 dotnet run
 ```
 
+Follow the [quick start](https://sampsharp.net/docs/getting-started/quick-start.html) for a step-by-step guide to your first gamemode.
+
 ## Running your gamemode
 
 The package brings the open.mp server with the SampSharp component along (`SampSharp.OpenMp.Runtime`). In a project with `<OutputType>Exe</OutputType>`, a build copies the server to `bin/openmp`, and `dotnet run` and F5 in Visual Studio and Rider start it with your gamemode. You do not write a `Main` method: the server loads your gamemode.
